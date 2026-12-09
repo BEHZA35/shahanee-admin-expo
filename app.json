@@ -1,0 +1,18 @@
+
+{
+  "expo": {
+    "name": "Shahane Admin",
+    "slug": "shahane-admin",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/logo.png",
+    "android": {
+      "package": "ir.shahanee.admin"
+    },
+    "ios": {
+      "bundleIdentifier": "ir.shahanee.admin",
+      "supportsTablet": false
+    }
+  }
+}

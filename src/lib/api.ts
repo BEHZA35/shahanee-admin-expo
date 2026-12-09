@@ -1,0 +1,140 @@
+
+import { encode } from 'base-64';
+
+export type Credentials = { siteUrl: string; username: string; appPassword: string };
+
+export type WpUser = {
+  id: number;
+  name: string;
+  roles: string[];
+  avatar_urls?: Record<string, string>;
+};
+
+export type WcOrder = {
+  id: number;
+  status: string;
+  total: string;
+  date_created: string;
+};
+
+export type DashboardData = {
+  totalOrders: number;
+  revenue: number;
+  revenueDelta: number | null;
+  ordersDelta: number | null;
+  newCustomers: number;
+  activeProducts: number;
+  pendingOrders: number;
+  weekly: { labels: string[]; values: number[] };
+};
+
+// سفارش‌هایی که پول آن‌ها حساب می‌شود
+const PAID = ['completed', 'processing', 'on-hold'];
+// ترتیب هفته فارسی: شنبه تا جمعه
+const WEEKDAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+const DAY = 24 * 60 * 60 * 1000;
+
+let creds: Credentials | null = null;
+
+async function request<T>(path: string, query: Record<string, string | number> = {}) {
+  if (!creds) throw new Error('not_logged_in');
+
+  const qs = Object.entries(query)
+    .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
+    .join('&');
+  const url = `${creds.siteUrl.replace(/\/+$/, '')}/wp-json${path}${qs ? `?${qs}` : ''}`;
+
+  const res = await fetch(url, {
+    headers: {
+      Authorization: 'Basic ' + encode(`${creds.username}:${creds.appPassword}`),
+      Accept: 'application/json',
+    },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  return {
+    data: (await res.json()) as T,
+    total: Number(res.headers.get('X-WP-Total') ?? 0),
+    totalPages: Number(res.headers.get('X-WP-TotalPages') ?? 1),
+  };
+}
+
+export async function login(c: Credentials): Promise<WpUser> {
+  creds = c;
+  try {
+    const { data } = await request<WpUser>('/wp/v2/users/me', { context: 'edit' });
+    return data;
+  } catch (e) {
+    creds = null;
+    throw e;
+  }
+}
+
+export function logout() {
+  creds = null;
+}
+
+async function fetchOrdersSince(since: number): Promise<WcOrder[]> {
+  const out: WcOrder[] = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const r = await request<WcOrder[]>('/wc/v3/orders', {
+      per_page: 100,
+      page,
+      status: 'any',
+      after: new Date(since).toISOString(),
+    });
+    out.push(...r.data);
+    totalPages = r.totalPages;
+    page++;
+  } while (page <= totalPages && page <= 10);
+  return out;
+}
+
+const pct = (cur: number, prev: number) => (prev ? Math.round(((cur - prev) / prev) * 100) : null);
+
+export async function fetchDashboard(): Promise<DashboardData> {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const last7From = today - 6 * DAY;
+  const prev7From = today - 13 * DAY;
+
+  const [all, recent, sales, products, customers] = await Promise.all([
+    request<WcOrder[]>('/wc/v3/orders', { per_page: 1 }),
+    fetchOrdersSince(prev7From),
+    request<{ total_sales: string }>('/wc/v3/reports/sales', { period: 'year' }),
+    request<unknown[]>('/wc/v3/products', { per_page: 1, status: 'publish' }),
+    request<unknown[]>('/wc/v3/customers', { per_page: 1 }),
+  ]);
+
+  const paid = recent.filter((o) => PAID.includes(o.status));
+  const inRange = (from: number, to: number) =>
+    paid.filter((o) => {
+      const t = Date.parse(o.date_created);
+      return t >= from && t < to;
+    });
+  const sum = (xs: WcOrder[]) => xs.reduce((s, o) => s + Number(o.total), 0);
+
+  const curOrders = inRange(last7From, Infinity);
+  const prevOrders = inRange(prev7From, last7From);
+
+  const labels: string[] = [];
+  const values: number[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const from = today - i * DAY;
+    labels.push(WEEKDAYS[(new Date(from).getDay() + 1) % 7]);
+    values.push(sum(inRange(from, from + DAY)));
+  }
+
+  return {
+    totalOrders: all.total,
+    revenue: Number(sales.data.total_sales) || 0,
+    revenueDelta: pct(sum(curOrders), sum(prevOrders)),
+    ordersDelta: pct(curOrders.length, prevOrders.length),
+    newCustomers: customers.total, // فعلاً کل مشتریان است
+    activeProducts: products.total,
+    pendingOrders: recent.filter((o) => o.status === 'processing' || o.status === 'on-hold').length,
+    weekly: { labels, values },
+  };
+}
