@@ -280,10 +280,10 @@ export default function DashboardScreen() {
 
   // ترتیب آرایه در RTL: اولین آیتم هر ردیف سمت راست است
   const stats: Stat[] = [
-    { label: 'درآمد کل (تومان)', value: val(data?.revenue), delta: data?.revenueDelta ?? null, icon: 'wallet', color: t.orange },
+    { label: 'فروش سال جاری (تومان)', value: val(data?.revenue), delta: data?.revenueDelta ?? null, icon: 'wallet', color: t.orange },
     { label: 'کل سفارشات', value: val(data?.totalOrders), delta: data?.ordersDelta ?? null, icon: 'cart', color: t.teal },
     { label: 'محصولات فعال', value: val(data?.activeProducts), delta: null, icon: 'cube', color: t.green },
-    { label: 'مشتریان', value: val(data?.newCustomers), delta: null, icon: 'people', color: t.purple },
+    { label: 'کل مشتریان', value: val(data?.newCustomers), delta: null, icon: 'people', color: t.purple },
   ];
 
   // ترتیب آرایه در RTL: از راست به چپ
