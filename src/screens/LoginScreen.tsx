@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState } from 'react';
 import { View, Text, TextInput, Pressable, Image, ActivityIndicator, StyleSheet } from 'react-native';
 import { useTheme, Palette } from '../theme';
@@ -25,6 +24,15 @@ const makeStyles = (t: Palette) =>
     hint: { color: t.muted, fontSize: 12, textAlign: 'center', marginTop: 18, lineHeight: 20 },
   });
 
+function loginErrorMessage(message: string) {
+  if (message === 'no_access') return 'این حساب دسترسی مدیر کل یا مدیر فروشگاه ندارد.';
+  if (message.includes('HTTP 401')) return 'وردپرس نام کاربری یا رمز برنامه را نپذیرفت. نام کاربری باید نام ورود وردپرس باشد، نه نام نمایشی.';
+  if (message.includes('HTTP 403')) return 'وردپرس دسترسی این حساب به REST API را رد کرد. نقش کاربر یا افزونه امنیتی سایت را بررسی کنید.';
+  if (message.includes('HTTP 404')) return 'مسیر REST API پیدا نشد. آدرس سایت یا فعال‌بودن REST API را بررسی کنید.';
+  if (message.includes('Network request failed')) return 'ارتباط با سایت برقرار نشد. اینترنت و آدرس سایت را بررسی کنید.';
+  return 'ورود انجام نشد. لطفاً اطلاعات ورود و دسترسی REST API سایت را بررسی کنید.';
+}
+
 export default function LoginScreen() {
   const t = useTheme();
   const s = useMemo(() => makeStyles(t), [t]);
@@ -46,11 +54,7 @@ export default function LoginScreen() {
         appPassword: appPassword.trim(),
       });
     } catch (e: any) {
-      setError(
-        e?.message === 'no_access'
-          ? 'این حساب دسترسی مدیریت ندارد.'
-          : 'ورود ناموفق بود. نام کاربری یا رمز برنامه را بررسی کنید.'
-      );
+      setError(loginErrorMessage(String(e?.message ?? '')));
     } finally {
       setBusy(false);
     }
@@ -75,7 +79,7 @@ export default function LoginScreen() {
         value={username}
         onChangeText={setUsername}
         autoCapitalize="none"
-        placeholder="نام کاربری"
+        placeholder="نام کاربری وردپرس"
         placeholderTextColor={t.muted}
       />
       <TextInput
