@@ -79,12 +79,19 @@ function Root() {
 
 export default function App() {
   const scheme = useColorScheme();
-  const [loaded] = useFonts({
+  const [loaded, fontError] = useFonts({
     IRANYekanX: require('./assets/fonts/IRANYekanX-Regular.ttf'),
     'IRANYekanX-Bold': require('./assets/fonts/IRANYekanX-Bold.ttf'),
   });
 
-  if (!loaded) return null;
+  if (!loaded && !fontError) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDF6EE' }}>
+        <ActivityIndicator size="large" color="#0799A5" />
+        <Text style={{ marginTop: 14, color: '#1F2A30' }}>در حال آماده‌سازی شاهانه…</Text>
+      </View>
+    );
+  }
 
   return (
     <AuthProvider>
