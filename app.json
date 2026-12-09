@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "Shahane Admin",
@@ -7,6 +6,16 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/logo.png",
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ]
+    ],
     "android": {
       "package": "ir.shahanee.admin"
     },
