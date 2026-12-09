@@ -35,11 +35,24 @@ jobs:
         env:
           CI: 1
 
-      - name: Build release APK
+      - name: Build release APK (retry transient Maven errors)
         working-directory: android
+        shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          for attempt in 1 2 3 4; do
+            echo "Gradle build attempt ${attempt}/4"
+            if ./gradlew assembleRelease --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              delay=$((attempt * 30))
+              echo "Build failed; waiting ${delay}s before retrying..."
+              sleep "$delay"
+            fi
+          done
+          echo "Gradle build failed after 4 attempts."
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
