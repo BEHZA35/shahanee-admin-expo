@@ -1,4 +1,3 @@
-
 import { encode } from 'base-64';
 
 export type Credentials = { siteUrl: string; username: string; appPassword: string };
@@ -28,9 +27,7 @@ export type DashboardData = {
   weekly: { labels: string[]; values: number[] };
 };
 
-// سفارش‌هایی که پول آن‌ها حساب می‌شود
 const PAID = ['completed', 'processing', 'on-hold'];
-// ترتیب هفته فارسی: شنبه تا جمعه
 const WEEKDAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -50,7 +47,14 @@ async function request<T>(path: string, query: Record<string, string | number> =
       Accept: 'application/json',
     },
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    let code = '';
+    try {
+      const body = await res.json();
+      code = body?.code ? ` (${body.code})` : '';
+    } catch {}
+    throw new Error(`HTTP ${res.status}${code}`);
+  }
 
   return {
     data: (await res.json()) as T,
@@ -60,7 +64,12 @@ async function request<T>(path: string, query: Record<string, string | number> =
 }
 
 export async function login(c: Credentials): Promise<WpUser> {
-  creds = c;
+  // وردپرس رمز برنامه را با فاصله‌های نمایشی گروه‌بندی می‌کند؛ فاصله‌ها حذف می‌شوند.
+  creds = {
+    siteUrl: c.siteUrl.trim().replace(/\/+$/, ''),
+    username: c.username.trim(),
+    appPassword: c.appPassword.replace(/\s+/g, ''),
+  };
   try {
     const { data } = await request<WpUser>('/wp/v2/users/me', { context: 'edit' });
     return data;
@@ -132,7 +141,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
     revenue: Number(sales.data.total_sales) || 0,
     revenueDelta: pct(sum(curOrders), sum(prevOrders)),
     ordersDelta: pct(curOrders.length, prevOrders.length),
-    newCustomers: customers.total, // فعلاً کل مشتریان است
+    newCustomers: customers.total,
     activeProducts: products.total,
     pendingOrders: recent.filter((o) => o.status === 'processing' || o.status === 'on-hold').length,
     weekly: { labels, values },
