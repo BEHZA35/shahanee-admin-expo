@@ -1,5 +1,5 @@
 import { encode, decode } from 'base-64';
-import * as FileSystem from 'expo-file-system/legacy';
+import * as FileSystem from 'expo-file-system';
 
 export type Credentials = { siteUrl: string; username: string; appPassword: string };
 
