@@ -28,7 +28,6 @@ const Tab = createBottomTabNavigator();
 const ICONS: Record<string, any> = {
   home: 'home-outline',
   reports: 'stats-chart-outline',
-  notifications: 'notifications-outline',
   settings: 'settings-outline',
   more: 'cube-outline',
 };
@@ -69,9 +68,6 @@ function Tabs() {
       <Tab.Screen name="home" component={DashboardScreen} options={{ tabBarLabel: 'خانه' }} />
       <Tab.Screen name="reports" component={ReportsScreen} options={{ tabBarLabel: 'گزارش‌ها' }} />
       <Tab.Screen name="orders" component={OrdersScreen} options={{ tabBarLabel: 'سفارش‌ها', tabBarIcon: ({ color }) => <Ionicons name="bag-handle-outline" size={23} color={color} /> }} />
-      <Tab.Screen name="notifications" options={{ tabBarLabel: 'اعلان‌ها' }}>
-        {() => <Placeholder title="اعلان‌ها" />}
-      </Tab.Screen>
       <Tab.Screen name="settings" component={SettingsScreen} options={{ tabBarLabel: 'تنظیمات' }} />
       <Tab.Screen name="more" component={CatalogScreen} options={{ tabBarLabel: 'کالاها' }} />
     </Tab.Navigator>
