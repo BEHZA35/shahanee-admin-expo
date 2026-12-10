@@ -173,20 +173,19 @@ export default function CatalogScreen() {
                 <Text style={[styles.note, { color: t.muted }]}>ترکیب تمام سایزها و رنگ‌ها به‌صورت تنوع جداگانه در ووکامرس ساخته می‌شود. قیمت و موجودی فعلاً برای هر تنوع یکسان ثبت می‌شود.</Text>
               </> : <>
               <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت اصلی (تومان)</Text>
-              <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت اصلی (تومان)</Text>
               <TextInput value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="مثلاً ۵۵۵۰۰۰" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
               <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت تخفیف (اختیاری)</Text>
               <TextInput value={salePrice} onChangeText={setSalePrice} keyboardType="decimal-pad" placeholder="قیمت با تخفیف" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
-              <Text style={[styles.fieldLabel, { color: t.muted }]}>شناسه محصول (SKU)</Text>
-              <TextInput value={sku} onChangeText={setSku} placeholder="SKU" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
               <Text style={[styles.fieldLabel, { color: t.muted }]}>موجودی</Text>
               <TextInput value={stock} onChangeText={setStock} keyboardType="number-pad" placeholder="خالی = مدیریت موجودی خاموش" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
+              </>}
+              <Text style={[styles.fieldLabel, { color: t.muted }]}>شناسه محصول / پیشوند SKU</Text>
+              <TextInput value={sku} onChangeText={setSku} placeholder="شناسه یکتا" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
               <Text style={[styles.fieldLabel, { color: t.muted }]}>دسته‌بندی</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', gap: 7 }}>
                 <Pressable onPress={() => setCategoryId(0)} style={[styles.chip, { borderColor: t.border, backgroundColor: !categoryId ? t.teal : t.bg }]}><Text style={{ color: !categoryId ? '#fff' : t.text }}>بدون دسته</Text></Pressable>
                 {categories.map(c => <Pressable key={c.id} onPress={() => setCategoryId(c.id)} style={[styles.chip, { borderColor: t.border, backgroundColor: categoryId === c.id ? t.teal : t.bg }]}><Text style={{ color: categoryId === c.id ? '#fff' : t.text }}>{c.name}</Text></Pressable>)}
               </ScrollView>
-              </>}
               <Text style={[styles.fieldLabel, { color: t.muted }]}>تصاویر محصول</Text>
               <Pressable onPress={chooseImages} style={[styles.action, { backgroundColor: t.bg, borderWidth: 1, borderColor: t.border, marginBottom: 4 }]}>
                 <Ionicons name="images-outline" size={19} color={t.teal} />
