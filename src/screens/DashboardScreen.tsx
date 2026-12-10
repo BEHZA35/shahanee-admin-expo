@@ -13,7 +13,7 @@ import {
   useColorScheme,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, Line, Circle } from 'react-native-svg';
+import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, Line, Circle, Rect, Ellipse } from 'react-native-svg';
 import { useTheme, Palette } from '../theme';
 import { useAuth } from '../auth';
 import { fetchDashboard, DashboardData } from '../lib/api';
@@ -29,8 +29,8 @@ const makeStyles = (t: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: t.bg },
     content: { padding: 16, paddingBottom: 110 },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
-    logo: { width: 150, height: 70 },
+    header: { height: 76, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, position: 'relative' },
+    logo: { width: 164, height: 68, position: 'absolute', left: '50%', marginLeft: -82 },
     bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
     badge: {
       position: 'absolute',
@@ -48,34 +48,12 @@ const makeStyles = (t: Palette) =>
     avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: t.border },
 
     // بنر: تصویر پس‌زمینه + متن روی آن
-    banner: {
-      width: '100%',
-      aspectRatio: 3,
-      borderRadius: 20,
-      overflow: 'hidden',
-      marginBottom: 14,
-    },
+    banner: { width: '100%', height: 154, borderRadius: 24, overflow: 'hidden', marginBottom: 18, backgroundColor: t.teal, borderWidth: 1, borderColor: t.orange + '66' },
     bannerImg: { ...StyleSheet.absoluteFillObject },
-    bannerText: {
-      position: 'absolute',
-      start: '6%',
-      top: '20%',
-      bottom: '20%',
-      width: '52%',
-      justifyContent: 'center',
-    },
-    bannerTitle: {
-      fontSize: CONTENT_W * 0.05,
-      fontFamily: 'IRANYekanX-Bold',
-      textAlign: 'right',
-      marginBottom: 4,
-    },
-    bannerSub: {
-      fontSize: CONTENT_W * 0.032,
-      fontFamily: 'IRANYekanX',
-      textAlign: 'right',
-      lineHeight: CONTENT_W * 0.05,
-    },
+    bannerText: { position: 'absolute', right: 18, top: 18, bottom: 18, width: '57%', justifyContent: 'center', alignItems: 'flex-end' },
+    bannerEyebrow: { fontSize: 10, color: '#F6D99A', fontFamily: 'IRANYekanX-Bold', marginBottom: 7, letterSpacing: 0.5 },
+    bannerTitle: { fontSize: 18, color: '#FFFFFF', fontFamily: 'IRANYekanX-Bold', textAlign: 'right', marginBottom: 6 },
+    bannerSub: { fontSize: 11, color: '#E1F5F3', fontFamily: 'IRANYekanX', textAlign: 'right', lineHeight: 18 },
 
     grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
     stat: {
@@ -147,6 +125,45 @@ const makeStyles = (t: Palette) =>
     tileLabel: { fontSize: 11, color: t.text, textAlign: 'center' },
     error: { color: '#E53935', textAlign: 'center', marginBottom: 12 },
   });
+
+function BrandBanner({ userName }: { userName: string }) {
+  const t = useTheme();
+  const s = useMemo(() => makeStyles(t), [t]);
+  return (
+    <View style={s.banner}>
+      <Svg width="100%" height="100%" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid slice" style={s.bannerImg}>
+        <Defs>
+          <SvgGradient id="shahaneeBanner" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#075C64" />
+            <Stop offset="0.52" stopColor="#0799A5" />
+            <Stop offset="1" stopColor="#123D46" />
+          </SvgGradient>
+          <SvgGradient id="shahaneeGold" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#F9E4B0" />
+            <Stop offset="1" stopColor="#C58D3B" />
+          </SvgGradient>
+        </Defs>
+        <Rect width="720" height="300" fill="url(#shahaneeBanner)" />
+        <Circle cx="95" cy="145" r="190" fill="#FFFFFF" opacity="0.035" />
+        <Circle cx="95" cy="145" r="148" fill="none" stroke="url(#shahaneeGold)" strokeWidth="2" opacity="0.8" />
+        <Circle cx="95" cy="145" r="118" fill="none" stroke="#D8F4EF" strokeWidth="1" opacity="0.22" />
+        <Ellipse cx="105" cy="150" rx="72" ry="112" fill="#DDF5F0" opacity="0.08" />
+        <Path d="M22 254 C92 190 135 205 210 112 C264 46 316 52 365 10" stroke="url(#shahaneeGold)" strokeWidth="2" fill="none" opacity="0.65" />
+        <Path d="M5 286 C96 225 160 245 238 160 C285 110 320 94 376 72" stroke="#DDF5F0" strokeWidth="1.5" fill="none" opacity="0.3" />
+        <Path d="M20 20 L150 20 M20 20 L20 92 M700 280 L570 280 M700 280 L700 208" stroke="#F4D99F" strokeWidth="2" opacity="0.5" />
+        <Circle cx="260" cy="52" r="4" fill="#F4D99F" />
+        <Circle cx="300" cy="82" r="2.5" fill="#FFFFFF" opacity="0.8" />
+        <Circle cx="225" cy="238" r="3" fill="#F4D99F" />
+      </Svg>
+      <View style={s.bannerText}>
+        <Text style={s.bannerEyebrow}>SHAHANEE • ADMIN</Text>
+        <Text style={s.bannerTitle}>{`سلام، ${userName || 'مدیر'}`}</Text>
+        <Text style={s.bannerSub}>مدیریت هوشمند فروشگاه شاهانه</Text>
+      </View>
+      <View style={{ position: 'absolute', right: 18, bottom: 12, width: 34, height: 3, borderRadius: 2, backgroundColor: '#F4D99F' }} />
+    </View>
+  );
+}
 
 function StatCard({ label, value, delta, icon, color }: Stat) {
   const t = useTheme();
@@ -312,44 +329,17 @@ export default function DashboardScreen() {
         />
       }
     >
-      {/* RTL: آواتار راست، لوگو وسط، زنگ چپ */}
+      {/* سربرگ با لوگوی واقعاً وسط‌چین */}
       <View style={s.header}>
-        {user?.avatar_urls?.['96'] ? (
-          <Image source={{ uri: user.avatar_urls['96'] }} style={s.avatar} />
-        ) : (
-          <View style={s.avatar} />
-        )}
+        {user?.avatar_urls?.['96'] ? <Image source={{ uri: user.avatar_urls['96'] }} style={s.avatar} /> : <View style={s.avatar} />}
         <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
-        <Pressable style={s.bell}>
-          <Ionicons name="notifications-outline" size={26} color={t.text} />
-          {!!data?.pendingOrders && (
-            <View style={s.badge}>
-              <Text style={s.badgeText}>{faNum(data.pendingOrders)}</Text>
-            </View>
-          )}
+        <Pressable style={[s.bell, { backgroundColor: t.card, borderRadius: 15, borderWidth: 1, borderColor: t.border }]}>
+          <Ionicons name="notifications-outline" size={23} color={t.teal} />
+          {!!data?.pendingOrders && <View style={s.badge}><Text style={s.badgeText}>{faNum(data.pendingOrders)}</Text></View>}
         </Pressable>
       </View>
 
-      {/* بنر: تصویر بدون متن + نام کاربر روی آن */}
-      <View style={s.banner}>
-        <Image
-          source={
-            isDark
-              ? require('../../assets/banner-dark.png')
-              : require('../../assets/banner-light.png')
-          }
-          style={s.bannerImg}
-          resizeMode="cover"
-        />
-        <View style={s.bannerText}>
-          <Text style={[s.bannerTitle, { color: bannerTitleColor }]}>
-            {`سلام، ${user?.name ?? 'مدیر'} 😊`}
-          </Text>
-          <Text style={[s.bannerSub, { color: bannerSubColor }]}>
-            به پنل مدیریت فروشگاه شاهانه خوش آمدید
-          </Text>
-        </View>
-      </View>
+      <BrandBanner userName={user?.name ?? 'مدیر'} />
 
       {!!error && <Text style={s.error}>{error}</Text>}
 
