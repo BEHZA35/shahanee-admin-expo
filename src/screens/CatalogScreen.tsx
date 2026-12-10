@@ -46,7 +46,21 @@ export default function CatalogScreen() {
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<'draft' | 'publish'>('draft');
   const [parent, setParent] = useState(0);
-  const [categoryId, setCategoryId] = useState(0);\n  const [productType, setProductType] = useState<'simple' | 'variable'>('simple');\n  const [sizeOptions, setSizeOptions] = useState('');\n  const [colorOptions, setColorOptions] = useState('');\n  const [variationPrice, setVariationPrice] = useState('');\n  const [variationStock, setVariationStock] = useState('');\n  const [pickedImages, setPickedImages] = useState<ImagePicker.ImagePickerAsset[]>([]);\n  const [variationValues, setVariationValues] = useState<Record<string, { price: string; stock: string; sku: string }>>({});\n  const variationCombos = useMemo(() => {\n    const dims = [\n      ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),\n      ...(colorOptions.trim() ? [{ name: 'رنگ', options: colorOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),\n    ];\n    return dims.reduce((acc, dim) => acc.flatMap(row => dim.options.map(option => [...row, { name: dim.name, option }])), [[]] as { name: string; option: string }[][]);\n  }, [sizeOptions, colorOptions]);
+  const [categoryId, setCategoryId] = useState(0);
+  const [productType, setProductType] = useState<'simple' | 'variable'>('simple');
+  const [sizeOptions, setSizeOptions] = useState('');
+  const [colorOptions, setColorOptions] = useState('');
+  const [variationPrice, setVariationPrice] = useState('');
+  const [variationStock, setVariationStock] = useState('');
+  const [pickedImages, setPickedImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const [variationValues, setVariationValues] = useState<Record<string, { price: string; stock: string; sku: string }>>({});
+  const variationCombos = useMemo(() => {
+    const dims = [
+      ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),
+      ...(colorOptions.trim() ? [{ name: 'رنگ', options: colorOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),
+    ];
+    return dims.reduce((acc, dim) => acc.flatMap(row => dim.options.map(option => [...row, { name: dim.name, option }])), [[]] as { name: string; option: string }[][]);
+  }, [sizeOptions, colorOptions]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -63,12 +77,29 @@ export default function CatalogScreen() {
 
   const resetForm = () => {
     setName(''); setPrice(''); setSalePrice(''); setSku(''); setStock('');
-    setDescription(''); setStatus('draft'); setParent(0); setCategoryId(0);\n    setProductType('simple'); setSizeOptions(''); setColorOptions(''); setVariationPrice(''); setVariationStock(''); setPickedImages([]); setVariationValues({});
+    setDescription(''); setStatus('draft'); setParent(0); setCategoryId(0);
+    setProductType('simple'); setSizeOptions(''); setColorOptions(''); setVariationPrice(''); setVariationStock(''); setPickedImages([]); setVariationValues({});
     setEditingProduct(null); setEditingCategory(null); setShowForm(false);
   };
 
   const startProduct = (p?: WcProduct) => {
-    setEditingProduct(p || null);\n    setProductType(p?.type === 'variable' ? 'variable' : 'simple');\n    setSizeOptions(p?.attributes?.find(a => a.name.toLowerCase().includes('size') || a.name.includes('سایز'))?.options.join(', ') || '');\n    setColorOptions(p?.attributes?.find(a => a.name.toLowerCase().includes('color') || a.name.includes('رنگ'))?.options.join(', ') || '');\n    setVariationPrice(p?.price || ''); setVariationStock(p?.stock_quantity == null ? '' : String(p.stock_quantity));\n    setPickedImages([]);
+    setEditingProduct(p || null);
+    setProductType(p?.type === 'variable' ? 'variable' : 'simple');
+    setSizeOptions(p?.attributes?.find(a => a.name.toLowerCase().includes('size') || a.name.includes('سایز'))?.options.join(', ') || '');
+    setColorOptions(p?.attributes?.find(a => a.name.toLowerCase().includes('color') || a.name.includes('رنگ'))?.options.join(', ') || '');
+    setVariationPrice(p?.price || ''); setVariationStock(p?.stock_quantity == null ? '' : String(p.stock_quantity));
+    setPickedImages([]);
+    setVariationValues({});
+    if (p?.type === 'variable' && p.id) {
+      fetchProductVariations(p.id).then(r => {
+        const next: Record<string, { price: string; stock: string; sku: string }> = {};
+        r.data.forEach(v => {
+          const key = v.attributes.map(a => `${a.name}=${a.option}`).sort().join('|');
+          next[key] = { price: v.regular_price || v.price || '', stock: v.stock_quantity == null ? '' : String(v.stock_quantity), sku: v.sku || '' };
+        });
+        setVariationValues(next);
+      }).catch(() => {});
+    }
     setName(p?.name || ''); setPrice(p?.regular_price || p?.price || '');
     setSalePrice(p?.sale_price || ''); setSku(p?.sku || '');
     setStock(p?.stock_quantity == null ? '' : String(p.stock_quantity));
@@ -95,7 +126,9 @@ export default function CatalogScreen() {
     try {
       if (mode === 'products') {
         if (price && !/^\\d+(\\.\\d{1,2})?$/.test(price)) throw new Error('قیمت باید عددی باشد.');
-        if (productType === 'simple' && salePrice && price && Number(salePrice) >= Number(price)) throw new Error('قیمت تخفیف باید کمتر از قیمت اصلی باشد.');\n        if (productType === 'variable' && (variationCombos.length === 0 || variationCombos.length > 100)) throw new Error('برای محصول متغیر باید حداقل یک ویژگی داشته باشید و تعداد ترکیب‌ها حداکثر ۱۰۰ باشد.');\n        if (productType === 'variable' && variationCombos.some(attrs => { const k = attrs.map(a => `${a.name}=${a.option}`).sort().join('|'); const v = variationValues[k]; return !(v?.price || variationPrice).trim() || !/^[0-9]+$/.test(v?.stock || variationStock); })) throw new Error('قیمت و موجودی تمام تنوع‌ها را تکمیل کنید.');
+        if (productType === 'simple' && salePrice && price && Number(salePrice) >= Number(price)) throw new Error('قیمت تخفیف باید کمتر از قیمت اصلی باشد.');
+        if (productType === 'variable' && (variationCombos.length === 0 || variationCombos.length > 100)) throw new Error('برای محصول متغیر باید حداقل یک ویژگی داشته باشید و تعداد ترکیب‌ها حداکثر ۱۰۰ باشد.');
+        if (productType === 'variable' && variationCombos.some(attrs => { const k = attrs.map(a => `${a.name}=${a.option}`).sort().join('|'); const v = variationValues[k]; return !(v?.price || variationPrice).trim() || !/^[0-9]+$/.test(v?.stock || variationStock); })) throw new Error('قیمت و موجودی تمام تنوع‌ها را تکمیل کنید.');
         const images = [...(await Promise.all(pickedImages.map(async (asset, index) => uploadProductImage(asset.uri, asset.fileName || `shahanee-${Date.now()}-${index}.jpg`, asset.mimeType || 'image/jpeg'))))];
         const attributes = productType === 'variable' ? [
           ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean), variation: true, visible: true }] : []),
@@ -103,7 +136,7 @@ export default function CatalogScreen() {
         ] : [];
         const saved = await saveProduct({
           id: editingProduct?.id, name: name.trim(), type: productType,
-          status, regular_price: productType === 'simple' ? price : '', sale_price: productType === 'simple' ? salePrice : '', sku, description,
+          status, regular_price: productType === 'simple' ? price : '', sale_price: productType === 'simple' ? salePrice : '', sku: productType === 'simple' ? sku : '', description,
           manage_stock: productType === 'simple' && stock.trim() !== '', stock_quantity: productType === 'simple' && stock.trim() ? Number(stock) : null,
           categories: categoryId ? [{ id: categoryId }] : [],
           attributes,
@@ -113,7 +146,7 @@ export default function CatalogScreen() {
           const rows = variationCombos.map(attrs => {
             const key = attrs.map(a => `${a.name}=${a.option}`).sort().join('|');
             const value = variationValues[key] || { price: '', stock: '', sku: '' };
-            const suffix = attrs.map(a => a.option.replace(/[^\\p{L}\\p{N}]+/gu, '-')).join('-').slice(0, 30);
+            const suffix = attrs.map(a => a.option.replace(/[^\p{L}\p{N}]+/gu, '-')).join('-').slice(0, 30);
             return { attributes: attrs, regularPrice: value.price || variationPrice, stockQuantity: Number(value.stock || variationStock), sku: value.sku || (sku ? `${sku}-${suffix}`.slice(0, 100) : '') };
           });
           await saveProductVariations(saved.id, rows);
