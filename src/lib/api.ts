@@ -153,6 +153,8 @@ export async function fetchDashboard(): Promise<DashboardData> {
 export type WcProduct = {
   id: number;
   name: string;
+  description?: string;
+  short_description?: string;
   type: 'simple' | 'variable' | 'grouped' | 'external';
   status: 'draft' | 'pending' | 'private' | 'publish';
   sku: string;
@@ -285,7 +287,7 @@ export async function uploadProductImage(uri: string, filename: string, mimeType
       'Content-Type': mimeType,
       'Content-Disposition': `attachment; filename="${filename.replace(/[^a-zA-Z0-9._-]/g, '-')}"`,
     },
-    body: bytes,
+    body: bytes.buffer as ArrayBuffer,
   });
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`بارگذاری تصویر ناموفق بود: HTTP ${res.status} ${payload?.code || ''}`);
