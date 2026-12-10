@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, Text
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useTheme } from '../theme';
-import { fetchProducts, fetchCategories, saveProduct, saveCategory, saveProductVariations, uploadProductImage, WcProduct, WcCategory } from '../lib/api';
+import { fetchProducts, fetchCategories, saveProduct, saveCategory, saveProductVariations, fetchProductVariations, uploadProductImage, WcProduct, WcCategory } from '../lib/api';
 
 type Mode = 'products' | 'categories';
 const styles = StyleSheet.create({
@@ -46,7 +46,7 @@ export default function CatalogScreen() {
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<'draft' | 'publish'>('draft');
   const [parent, setParent] = useState(0);
-  const [categoryId, setCategoryId] = useState(0);\n  const [productType, setProductType] = useState<'simple' | 'variable'>('simple');\n  const [sizeOptions, setSizeOptions] = useState('');\n  const [colorOptions, setColorOptions] = useState('');\n  const [variationPrice, setVariationPrice] = useState('');\n  const [variationStock, setVariationStock] = useState('');\n  const [pickedImages, setPickedImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const [categoryId, setCategoryId] = useState(0);\n  const [productType, setProductType] = useState<'simple' | 'variable'>('simple');\n  const [sizeOptions, setSizeOptions] = useState('');\n  const [colorOptions, setColorOptions] = useState('');\n  const [variationPrice, setVariationPrice] = useState('');\n  const [variationStock, setVariationStock] = useState('');\n  const [pickedImages, setPickedImages] = useState<ImagePicker.ImagePickerAsset[]>([]);\n  const [variationValues, setVariationValues] = useState<Record<string, { price: string; stock: string; sku: string }>>({});\n  const variationCombos = useMemo(() => {\n    const dims = [\n      ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),\n      ...(colorOptions.trim() ? [{ name: 'رنگ', options: colorOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),\n    ];\n    return dims.reduce((acc, dim) => acc.flatMap(row => dim.options.map(option => [...row, { name: dim.name, option }])), [[]] as { name: string; option: string }[][]);\n  }, [sizeOptions, colorOptions]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -63,7 +63,7 @@ export default function CatalogScreen() {
 
   const resetForm = () => {
     setName(''); setPrice(''); setSalePrice(''); setSku(''); setStock('');
-    setDescription(''); setStatus('draft'); setParent(0); setCategoryId(0);\n    setProductType('simple'); setSizeOptions(''); setColorOptions(''); setVariationPrice(''); setVariationStock(''); setPickedImages([]);
+    setDescription(''); setStatus('draft'); setParent(0); setCategoryId(0);\n    setProductType('simple'); setSizeOptions(''); setColorOptions(''); setVariationPrice(''); setVariationStock(''); setPickedImages([]); setVariationValues({});
     setEditingProduct(null); setEditingCategory(null); setShowForm(false);
   };
 
@@ -95,7 +95,7 @@ export default function CatalogScreen() {
     try {
       if (mode === 'products') {
         if (price && !/^\\d+(\\.\\d{1,2})?$/.test(price)) throw new Error('قیمت باید عددی باشد.');
-        if (salePrice && price && Number(salePrice) >= Number(price)) throw new Error('قیمت تخفیف باید کمتر از قیمت اصلی باشد.');
+        if (productType === 'simple' && salePrice && price && Number(salePrice) >= Number(price)) throw new Error('قیمت تخفیف باید کمتر از قیمت اصلی باشد.');\n        if (productType === 'variable' && (variationCombos.length === 0 || variationCombos.length > 100)) throw new Error('برای محصول متغیر باید حداقل یک ویژگی داشته باشید و تعداد ترکیب‌ها حداکثر ۱۰۰ باشد.');\n        if (productType === 'variable' && variationCombos.some(attrs => { const k = attrs.map(a => `${a.name}=${a.option}`).sort().join('|'); const v = variationValues[k]; return !(v?.price || variationPrice).trim() || !/^[0-9]+$/.test(v?.stock || variationStock); })) throw new Error('قیمت و موجودی تمام تنوع‌ها را تکمیل کنید.');
         const images = [...(await Promise.all(pickedImages.map(async (asset, index) => uploadProductImage(asset.uri, asset.fileName || `shahanee-${Date.now()}-${index}.jpg`, asset.mimeType || 'image/jpeg'))))];
         const attributes = productType === 'variable' ? [
           ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean), variation: true, visible: true }] : []),
@@ -110,11 +110,13 @@ export default function CatalogScreen() {
           ...(images.length ? { images: images.map(x => ({ id: x.id })) } : {}),
         });
         if (productType === 'variable') {
-          const dims = [
-            ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),
-            ...(colorOptions.trim() ? [{ name: 'رنگ', options: colorOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),
-          ];
-          await saveProductVariations(saved.id, dims, variationPrice, Number(variationStock), sku);
+          const rows = variationCombos.map(attrs => {
+            const key = attrs.map(a => `${a.name}=${a.option}`).sort().join('|');
+            const value = variationValues[key] || { price: '', stock: '', sku: '' };
+            const suffix = attrs.map(a => a.option.replace(/[^\\p{L}\\p{N}]+/gu, '-')).join('-').slice(0, 30);
+            return { attributes: attrs, regularPrice: value.price || variationPrice, stockQuantity: Number(value.stock || variationStock), sku: value.sku || (sku ? `${sku}-${suffix}`.slice(0, 100) : '') };
+          });
+          await saveProductVariations(saved.id, rows);
         }
       } else {
         await saveCategory({ id: editingCategory?.id, name: name.trim(), description, parent });
@@ -166,11 +168,25 @@ export default function CatalogScreen() {
                 <TextInput value={sizeOptions} onChangeText={setSizeOptions} placeholder="مثلاً ۲، ۳، ۴، ۵" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
                 <Text style={[styles.fieldLabel, { color: t.muted }]}>رنگ‌ها (با کاما جدا کنید)</Text>
                 <TextInput value={colorOptions} onChangeText={setColorOptions} placeholder="مثلاً سفید، صورتی، آبی" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
-                <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت هر تنوع (تومان)</Text>
-                <TextInput value={variationPrice} onChangeText={setVariationPrice} keyboardType="decimal-pad" placeholder="قیمت مشترک تنوع‌ها" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
-                <Text style={[styles.fieldLabel, { color: t.muted }]}>موجودی هر تنوع</Text>
-                <TextInput value={variationStock} onChangeText={setVariationStock} keyboardType="number-pad" placeholder="تعداد برای هر ترکیب سایز و رنگ" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
-                <Text style={[styles.note, { color: t.muted }]}>ترکیب تمام سایزها و رنگ‌ها به‌صورت تنوع جداگانه در ووکامرس ساخته می‌شود. قیمت و موجودی فعلاً برای هر تنوع یکسان ثبت می‌شود.</Text>
+                <Text style={[styles.fieldLabel, { color: t.muted }]}>مقادیر پیش‌فرض (قابل تغییر برای هر تنوع)</Text>
+                <View style={styles.inline}>
+                  <TextInput value={variationPrice} onChangeText={setVariationPrice} keyboardType="decimal-pad" placeholder="قیمت پیش‌فرض" placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
+                  <TextInput value={variationStock} onChangeText={setVariationStock} keyboardType="number-pad" placeholder="موجودی پیش‌فرض" placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
+                </View>
+                <Text style={[styles.fieldLabel, { color: t.muted }]}>جزئیات هر تنوع ({variationCombos.length} ترکیب)</Text>
+                {variationCombos.map(attrs => {
+                  const key = attrs.map(a => `${a.name}=${a.option}`).sort().join('|');
+                  const value = variationValues[key] || { price: '', stock: '', sku: '' };
+                  return <View key={key} style={[styles.formCard, { borderColor: t.border, backgroundColor: t.bg, padding: 11 }]}>
+                    <Text style={[styles.rowTitle, { color: t.text }]}>{attrs.map(a => `${a.name}: ${a.option}`).join(' · ')}</Text>
+                    <View style={styles.inline}>
+                      <TextInput value={value.price} onChangeText={v => setVariationValues(prev => ({ ...prev, [key]: { ...prev[key], price: v } }))} keyboardType="decimal-pad" placeholder={variationPrice || 'قیمت'} placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
+                      <TextInput value={value.stock} onChangeText={v => setVariationValues(prev => ({ ...prev, [key]: { ...prev[key], stock: v } }))} keyboardType="number-pad" placeholder={variationStock || 'موجودی'} placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
+                    </View>
+                    <TextInput value={value.sku} onChangeText={v => setVariationValues(prev => ({ ...prev, [key]: { ...prev[key], sku: v } }))} placeholder="SKU اختصاصی (اختیاری)" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border, marginTop: 8 }]} />
+                  </View>;
+                })}
+                <Text style={[styles.note, { color: t.muted }]}>برای هر ترکیب سایز و رنگ، قیمت، موجودی و شناسه مستقل ثبت می‌شود. مقادیر پیش‌فرض فقط برای خانه‌های خالی استفاده می‌شوند.</Text>
               </> : <>
               <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت اصلی (تومان)</Text>
               <TextInput value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="مثلاً ۵۵۵۰۰۰" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
