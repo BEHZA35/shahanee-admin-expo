@@ -162,7 +162,8 @@ export type WcProduct = {
   stock_quantity: number | null;
   stock_status: string;
   categories: { id: number; name: string }[];
-  images: { id?: number; src: string }[];\n  attributes?: { id?: number; name: string; options: string[]; variation?: boolean; visible?: boolean }[];
+  images: { id?: number; src: string }[];
+  attributes?: { id?: number; name: string; options: string[]; variation?: boolean; visible?: boolean }[];
 };
 
 export type WcCategory = {
@@ -176,7 +177,7 @@ export type WcCategory = {
 
 async function writeRequest<T>(path: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown): Promise<T> {
   if (!creds) throw new Error('not_logged_in');
-  const url = `${creds.siteUrl.replace(/\\/+$/, '')}/wp-json${path}`;
+  const url = `${creds.siteUrl.replace(/\/+$/, '')}/wp-json${path}`;
   const res = await fetch(url, {
     method,
     headers: {
@@ -202,7 +203,9 @@ export async function fetchCategories(page = 1) {
 export async function saveProduct(input: {
   id?: number; name: string; type: 'simple' | 'variable'; status: 'draft' | 'publish';
   regular_price?: string; sale_price?: string; sku?: string; description?: string;
-  stock_quantity?: number | null; manage_stock?: boolean; categories?: { id: number }[];\n  attributes?: { name: string; options: string[]; variation: boolean; visible: boolean }[];\n  images?: { id?: number; src?: string }[];
+  stock_quantity?: number | null; manage_stock?: boolean; categories?: { id: number }[];
+  attributes?: { name: string; options: string[]; variation: boolean; visible: boolean }[];
+  images?: { id?: number; src?: string }[];
 }) {
   const { id, ...body } = input;
   return writeRequest<WcProduct>(id ? `/wc/v3/products/${id}` : '/wc/v3/products', id ? 'PUT' : 'POST', body);
@@ -274,7 +277,7 @@ export async function uploadProductImage(uri: string, filename: string, mimeType
   const binary = decode(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  const url = `${creds.siteUrl.replace(/\\/+$/, '')}/wp-json/wp/v2/media`;
+  const url = `${creds.siteUrl.replace(/\/+$/, '')}/wp-json/wp/v2/media`;
   const res = await fetch(url, {
     method: 'POST',
     headers: {
