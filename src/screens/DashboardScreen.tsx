@@ -5,6 +5,7 @@ import {
   Text,
   ScrollView,
   Image,
+  ImageBackground,
   Pressable,
   StyleSheet,
   RefreshControl,
@@ -48,12 +49,12 @@ const makeStyles = (t: Palette) =>
     avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: t.border },
 
     // بنر: تصویر پس‌زمینه + متن روی آن
-    banner: { width: '100%', height: 154, borderRadius: 24, overflow: 'hidden', marginBottom: 18, backgroundColor: t.teal, borderWidth: 1, borderColor: t.orange + '66' },
-    bannerImg: { ...StyleSheet.absoluteFillObject },
-    bannerText: { position: 'absolute', right: 18, top: 18, bottom: 18, width: '57%', justifyContent: 'center', alignItems: 'flex-end' },
-    bannerEyebrow: { fontSize: 10, color: '#F6D99A', fontFamily: 'IRANYekanX-Bold', marginBottom: 7, letterSpacing: 0.5 },
-    bannerTitle: { fontSize: 18, color: '#FFFFFF', fontFamily: 'IRANYekanX-Bold', textAlign: 'right', marginBottom: 6 },
-    bannerSub: { fontSize: 11, color: '#E1F5F3', fontFamily: 'IRANYekanX', textAlign: 'right', lineHeight: 18 },
+    banner: { width: '100%', height: 174, borderRadius: 24, overflow: 'hidden', marginBottom: 20, backgroundColor: t.banner2, borderWidth: 1, borderColor: t.border, elevation: 5, shadowColor: '#123D46', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 7 } },
+    bannerImg: { width: '100%', height: '100%' },
+    bannerText: { position: 'absolute', right: 14, top: 18, bottom: 18, width: '53%', justifyContent: 'center', alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 17, backgroundColor: 'rgba(5,55,61,0.76)' },
+    bannerEyebrow: { fontSize: 9, color: '#F6D99A', fontFamily: 'IRANYekanX-Bold', marginBottom: 5, letterSpacing: 0.5 },
+    bannerTitle: { fontSize: 17, color: '#FFFFFF', fontFamily: 'IRANYekanX-Bold', textAlign: 'right', marginBottom: 5 },
+    bannerSub: { fontSize: 10, color: '#E1F5F3', fontFamily: 'IRANYekanX', textAlign: 'right', lineHeight: 17 },
 
     grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
     stat: {
@@ -66,26 +67,36 @@ const makeStyles = (t: Palette) =>
       alignItems: 'center',
       borderWidth: 1,
       borderColor: t.border,
+      elevation: 3,
+      shadowColor: '#163B40',
+      shadowOpacity: 0.07,
+      shadowRadius: 9,
+      shadowOffset: { width: 0, height: 4 },
     },
     statValue: { fontSize: 18, color: t.text, textAlign: 'right', fontFamily: 'IRANYekanX-Bold' },
     statLabel: { fontSize: 11, color: t.muted, marginTop: 2, textAlign: 'right' },
     deltaPill: { marginTop: 6, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
     deltaText: { fontSize: 11, fontFamily: 'IRANYekanX-Bold' },
     iconBox: {
-      width: 50,
-      height: 50,
-      borderRadius: 16,
+      width: 48,
+      height: 48,
+      borderRadius: 17,
       alignItems: 'center',
       justifyContent: 'center',
       marginStart: 10,
     },
     card: {
       backgroundColor: t.card,
-      borderRadius: 20,
-      padding: 14,
-      marginBottom: 14,
+      borderRadius: 22,
+      padding: 16,
+      marginBottom: 16,
       borderWidth: 1,
       borderColor: t.border,
+      elevation: 2,
+      shadowColor: '#163B40',
+      shadowOpacity: 0.05,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 3 },
     },
     cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
     cardTitle: { fontSize: 15, color: t.text, marginEnd: 8, fontFamily: 'IRANYekanX-Bold' },
@@ -127,40 +138,27 @@ const makeStyles = (t: Palette) =>
   });
 
 function BrandBanner({ userName }: { userName: string }) {
+  const scheme = useColorScheme();
   const t = useTheme();
   const s = useMemo(() => makeStyles(t), [t]);
+  const bannerSource = scheme === 'dark'
+    ? require('../../assets/banner-dark.png')
+    : require('../../assets/banner-light.png');
+
   return (
     <View style={s.banner}>
-      <Svg width="100%" height="100%" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid slice" style={s.bannerImg}>
-        <Defs>
-          <SvgGradient id="shahaneeBanner" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#075C64" />
-            <Stop offset="0.52" stopColor="#0799A5" />
-            <Stop offset="1" stopColor="#123D46" />
-          </SvgGradient>
-          <SvgGradient id="shahaneeGold" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#F9E4B0" />
-            <Stop offset="1" stopColor="#C58D3B" />
-          </SvgGradient>
-        </Defs>
-        <Rect width="720" height="300" fill="url(#shahaneeBanner)" />
-        <Circle cx="95" cy="145" r="190" fill="#FFFFFF" opacity="0.035" />
-        <Circle cx="95" cy="145" r="148" fill="none" stroke="url(#shahaneeGold)" strokeWidth="2" opacity="0.8" />
-        <Circle cx="95" cy="145" r="118" fill="none" stroke="#D8F4EF" strokeWidth="1" opacity="0.22" />
-        <Ellipse cx="105" cy="150" rx="72" ry="112" fill="#DDF5F0" opacity="0.08" />
-        <Path d="M22 254 C92 190 135 205 210 112 C264 46 316 52 365 10" stroke="url(#shahaneeGold)" strokeWidth="2" fill="none" opacity="0.65" />
-        <Path d="M5 286 C96 225 160 245 238 160 C285 110 320 94 376 72" stroke="#DDF5F0" strokeWidth="1.5" fill="none" opacity="0.3" />
-        <Path d="M20 20 L150 20 M20 20 L20 92 M700 280 L570 280 M700 280 L700 208" stroke="#F4D99F" strokeWidth="2" opacity="0.5" />
-        <Circle cx="260" cy="52" r="4" fill="#F4D99F" />
-        <Circle cx="300" cy="82" r="2.5" fill="#FFFFFF" opacity="0.8" />
-        <Circle cx="225" cy="238" r="3" fill="#F4D99F" />
-      </Svg>
-      <View style={s.bannerText}>
-        <Text style={s.bannerEyebrow}>SHAHANEE • ADMIN</Text>
-        <Text style={s.bannerTitle}>{`سلام، ${userName || 'مدیر'}`}</Text>
-        <Text style={s.bannerSub}>مدیریت هوشمند فروشگاه شاهانه</Text>
-      </View>
-      <View style={{ position: 'absolute', right: 18, bottom: 12, width: 34, height: 3, borderRadius: 2, backgroundColor: '#F4D99F' }} />
+      <ImageBackground
+        source={bannerSource}
+        style={s.bannerImg}
+        resizeMode="cover"
+        imageStyle={{ borderRadius: 23 }}
+      >
+        <View style={s.bannerText}>
+          <Text style={s.bannerEyebrow}>SHAHANEE  •  ADMIN</Text>
+          <Text style={s.bannerTitle}>{`سلام، ${userName || 'مدیر'}`}</Text>
+          <Text style={s.bannerSub}>مدیریت هوشمند فروشگاه شاهانه</Text>
+        </View>
+      </ImageBackground>
     </View>
   );
 }
