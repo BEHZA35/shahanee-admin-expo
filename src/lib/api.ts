@@ -195,7 +195,7 @@ export async function fetchProducts(page = 1, search = '') {
 }
 
 export async function fetchCategories(page = 1) {
-  return request<WcCategory[]>('/wc/v3/products/categories', { per_page: 100, page, hide_empty: false, orderby: 'name', order: 'asc' });
+  return request<WcCategory[]>('/wc/v3/products/categories', { per_page: 100, page, hide_empty: 'false', orderby: 'name', order: 'asc' });
 }
 
 export async function saveProduct(input: {
