@@ -215,3 +215,21 @@ export async function saveCategory(input: { id?: number; name: string; parent?: 
 export async function deleteCategory(id: number) {
   return writeRequest<{ deleted: boolean }>(`/wc/v3/products/categories/${id}?force=true`, 'DELETE');
 }
+
+
+export type WcOrderFull = {
+  id: number; status: string; total: string; currency: string;
+  date_created: string; payment_method_title: string;
+  billing: { first_name: string; last_name: string; phone: string; email: string };
+  line_items: { id: number; name: string; quantity: number; total: string }[];
+};
+
+export async function fetchOrders(page = 1, status = '') {
+  return request<WcOrderFull[]>('/wc/v3/orders', {
+    per_page: 30, page, orderby: 'date', order: 'desc', ...(status ? { status } : {}),
+  });
+}
+
+export async function updateOrderStatus(id: number, status: string) {
+  return writeRequest<WcOrderFull>(`/wc/v3/orders/${id}`, 'PUT', { status });
+}
