@@ -1,4 +1,5 @@
-import { encode } from 'base-64';
+import { encode, decode } from 'base-64';
+import * as FileSystem from 'expo-file-system/legacy';
 
 export type Credentials = { siteUrl: string; username: string; appPassword: string };
 
@@ -161,7 +162,7 @@ export type WcProduct = {
   stock_quantity: number | null;
   stock_status: string;
   categories: { id: number; name: string }[];
-  images: { id?: number; src: string }[];
+  images: { id?: number; src: string }[];\n  attributes?: { id?: number; name: string; options: string[]; variation?: boolean; visible?: boolean }[];
 };
 
 export type WcCategory = {
@@ -201,7 +202,7 @@ export async function fetchCategories(page = 1) {
 export async function saveProduct(input: {
   id?: number; name: string; type: 'simple' | 'variable'; status: 'draft' | 'publish';
   regular_price?: string; sale_price?: string; sku?: string; description?: string;
-  stock_quantity?: number | null; manage_stock?: boolean; categories?: { id: number }[];
+  stock_quantity?: number | null; manage_stock?: boolean; categories?: { id: number }[];\n  attributes?: { name: string; options: string[]; variation: boolean; visible: boolean }[];\n  images?: { id?: number; src?: string }[];
 }) {
   const { id, ...body } = input;
   return writeRequest<WcProduct>(id ? `/wc/v3/products/${id}` : '/wc/v3/products', id ? 'PUT' : 'POST', body);
@@ -232,4 +233,66 @@ export async function fetchOrders(page = 1, status = '') {
 
 export async function updateOrderStatus(id: number, status: string) {
   return writeRequest<WcOrderFull>(`/wc/v3/orders/${id}`, 'PUT', { status });
+}
+
+
+export type WcVariation = {
+  id: number; sku: string; price: string; regular_price: string; sale_price: string;
+  stock_quantity: number | null; stock_status: string;
+  attributes: { name: string; option: string }[];
+};
+
+export async function fetchProductVariations(productId: number) {
+  return request<WcVariation[]>(`/wc/v3/products/${productId}/variations`, { per_page: 100 });
+}
+
+export async function saveProductVariations(
+  productId: number,
+  dimensions: { name: string; options: string[] }[],
+  regularPrice: string,
+  stockQuantity: number,
+  skuPrefix: string,
+) {
+  const existing = await fetchProductVariations(productId);
+  const combos: { name: string; option: string }[][] = dimensions.reduce(
+    (acc, dim) => acc.flatMap((row) => dim.options.map((option) => [...row, { name: dim.name, option }])),
+    [[]] as { name: string; option: string }[][],
+  );
+  for (const attrs of combos) {
+    const match = existing.data.find((v) => attrs.every((a) => v.attributes.some((x) => x.name === a.name && x.option === a.option)));
+    const suffix = attrs.map((a) => a.option.replace(/[^\\p{L}\\p{N}]+/gu, '-')).join('-').slice(0, 30);
+    const body = {
+      attributes: attrs,
+      regular_price: regularPrice,
+      manage_stock: true,
+      stock_quantity: stockQuantity,
+      sku: skuPrefix ? `${skuPrefix}-${suffix}`.slice(0, 100) : undefined,
+    };
+    await writeRequest<WcVariation>(
+      match ? `/wc/v3/products/${productId}/variations/${match.id}` : `/wc/v3/products/${productId}/variations`,
+      match ? 'PUT' : 'POST',
+      body,
+    );
+  }
+}
+
+export async function uploadProductImage(uri: string, filename: string, mimeType = 'image/jpeg') {
+  if (!creds) throw new Error('not_logged_in');
+  const base64 = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 });
+  const binary = decode(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const url = `${creds.siteUrl.replace(/\\/+$/, '')}/wp-json/wp/v2/media`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Basic ' + encode(`${creds.username}:${creds.appPassword}`),
+      'Content-Type': mimeType,
+      'Content-Disposition': `attachment; filename="${filename.replace(/[^a-zA-Z0-9._-]/g, '-')}"`,
+    },
+    body: bytes,
+  });
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`بارگذاری تصویر ناموفق بود: HTTP ${res.status} ${payload?.code || ''}`);
+  return { id: Number(payload.id), src: String(payload.source_url) };
 }
