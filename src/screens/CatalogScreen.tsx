@@ -6,6 +6,8 @@ import { useTheme } from '../theme';
 import { fetchProducts, fetchCategories, saveProduct, saveCategory, saveProductVariations, fetchProductVariations, uploadProductImage, WcProduct, WcCategory } from '../lib/api';
 
 type Mode = 'products' | 'categories';
+const normalizeDigits = (value: string) => value.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/٬/g, '').replace(/٫/g, '.');
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: 16, paddingBottom: 110 },
@@ -125,10 +127,10 @@ export default function CatalogScreen() {
     setSaving(true);
     try {
       if (mode === 'products') {
-        if (price && !/^\\d+(\\.\\d{1,2})?$/.test(price)) throw new Error('قیمت باید عددی باشد.');
+        if (productType === 'simple' && price && !/^\d+(\.\d{1,2})?$/.test(normalizeDigits(price))) throw new Error('قیمت باید عددی باشد.');
         if (productType === 'simple' && salePrice && price && Number(salePrice) >= Number(price)) throw new Error('قیمت تخفیف باید کمتر از قیمت اصلی باشد.');
         if (productType === 'variable' && (variationCombos.length === 0 || variationCombos.length > 100)) throw new Error('برای محصول متغیر باید حداقل یک ویژگی داشته باشید و تعداد ترکیب‌ها حداکثر ۱۰۰ باشد.');
-        if (productType === 'variable' && variationCombos.some(attrs => { const k = attrs.map(a => `${a.name}=${a.option}`).sort().join('|'); const v = variationValues[k]; return !(v?.price || variationPrice).trim() || !/^[0-9]+$/.test(v?.stock || variationStock); })) throw new Error('قیمت و موجودی تمام تنوع‌ها را تکمیل کنید.');
+        if (productType === 'variable' && variationCombos.some(attrs => { const k = attrs.map(a => `${a.name}=${a.option}`).sort().join('|'); const v = variationValues[k]; return !(v?.price || variationPrice).trim() || !/^[0-9]+$/.test(normalizeDigits(v?.stock || variationStock)); })) throw new Error('قیمت و موجودی تمام تنوع‌ها را تکمیل کنید.');
         const images = [...(await Promise.all(pickedImages.map(async (asset, index) => uploadProductImage(asset.uri, asset.fileName || `shahanee-${Date.now()}-${index}.jpg`, asset.mimeType || 'image/jpeg'))))];
         const attributes = productType === 'variable' ? [
           ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean), variation: true, visible: true }] : []),
@@ -136,8 +138,8 @@ export default function CatalogScreen() {
         ] : [];
         const saved = await saveProduct({
           id: editingProduct?.id, name: name.trim(), type: productType,
-          status, regular_price: productType === 'simple' ? price : '', sale_price: productType === 'simple' ? salePrice : '', sku: productType === 'simple' ? sku : '', description,
-          manage_stock: productType === 'simple' && stock.trim() !== '', stock_quantity: productType === 'simple' && stock.trim() ? Number(stock) : null,
+          status, regular_price: productType === 'simple' ? normalizeDigits(price) : '', sale_price: productType === 'simple' ? normalizeDigits(salePrice) : '', sku: productType === 'simple' ? sku : '', description,
+          manage_stock: productType === 'simple' && stock.trim() !== '', stock_quantity: productType === 'simple' && stock.trim() ? Number(normalizeDigits(stock)) : null,
           categories: categoryId ? [{ id: categoryId }] : [],
           attributes,
           ...(images.length ? { images: images.map(x => ({ id: x.id })) } : {}),
@@ -147,7 +149,7 @@ export default function CatalogScreen() {
             const key = attrs.map(a => `${a.name}=${a.option}`).sort().join('|');
             const value = variationValues[key] || { price: '', stock: '', sku: '' };
             const suffix = attrs.map(a => a.option.replace(/[^\p{L}\p{N}]+/gu, '-')).join('-').slice(0, 30);
-            return { attributes: attrs, regularPrice: value.price || variationPrice, stockQuantity: Number(value.stock || variationStock), sku: value.sku || (sku ? `${sku}-${suffix}`.slice(0, 100) : '') };
+            return { attributes: attrs, regularPrice: normalizeDigits(value.price || variationPrice), stockQuantity: Number(normalizeDigits(value.stock || variationStock)), sku: value.sku || (sku ? `${sku}-${suffix}`.slice(0, 100) : '') };
           });
           await saveProductVariations(saved.id, rows);
         }
