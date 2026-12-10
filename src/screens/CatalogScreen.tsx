@@ -82,6 +82,7 @@ export default function CatalogScreen() {
 
   const submit = async () => {
     if (!name.trim()) { Alert.alert('اطلاعات ناقص', 'نام را وارد کنید.'); return; }
+    if (mode === 'products' && status === 'publish' && (!price.trim() || !stock.trim())) { Alert.alert('انتشار مجاز نیست', 'برای انتشار محصول، قیمت و تعداد موجودی را وارد کنید. در غیر این صورت محصول را به‌صورت پیش‌نویس ذخیره کنید.'); return; }
     setSaving(true);
     try {
       if (mode === 'products') {
