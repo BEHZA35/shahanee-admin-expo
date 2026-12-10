@@ -10,7 +10,6 @@ import { AuthProvider, useAuth } from './src/auth';
 import { useTheme } from './src/theme';
 import DashboardScreen from './src/screens/DashboardScreen';
 import LoginScreen from './src/screens/LoginScreen';
-import Placeholder from './src/screens/Placeholder';
 import CatalogScreen from './src/screens/CatalogScreen';
 import OrdersScreen from './src/screens/OrdersScreen';
 import ReportsScreen from './src/screens/ReportsScreen';
