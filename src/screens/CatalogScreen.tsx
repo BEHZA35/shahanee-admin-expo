@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { useTheme } from '../theme';
-import { fetchProducts, fetchCategories, saveProduct, saveCategory, WcProduct, WcCategory } from '../lib/api';
+import { fetchProducts, fetchCategories, saveProduct, saveCategory, saveProductVariations, uploadProductImage, WcProduct, WcCategory } from '../lib/api';
 
 type Mode = 'products' | 'categories';
 const styles = StyleSheet.create({
@@ -45,7 +46,7 @@ export default function CatalogScreen() {
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<'draft' | 'publish'>('draft');
   const [parent, setParent] = useState(0);
-  const [categoryId, setCategoryId] = useState(0);
+  const [categoryId, setCategoryId] = useState(0);\n  const [productType, setProductType] = useState<'simple' | 'variable'>('simple');\n  const [sizeOptions, setSizeOptions] = useState('');\n  const [colorOptions, setColorOptions] = useState('');\n  const [variationPrice, setVariationPrice] = useState('');\n  const [variationStock, setVariationStock] = useState('');\n  const [pickedImages, setPickedImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -62,12 +63,12 @@ export default function CatalogScreen() {
 
   const resetForm = () => {
     setName(''); setPrice(''); setSalePrice(''); setSku(''); setStock('');
-    setDescription(''); setStatus('draft'); setParent(0); setCategoryId(0);
+    setDescription(''); setStatus('draft'); setParent(0); setCategoryId(0);\n    setProductType('simple'); setSizeOptions(''); setColorOptions(''); setVariationPrice(''); setVariationStock(''); setPickedImages([]);
     setEditingProduct(null); setEditingCategory(null); setShowForm(false);
   };
 
   const startProduct = (p?: WcProduct) => {
-    setEditingProduct(p || null);
+    setEditingProduct(p || null);\n    setProductType(p?.type === 'variable' ? 'variable' : 'simple');\n    setSizeOptions(p?.attributes?.find(a => a.name.toLowerCase().includes('size') || a.name.includes('سایز'))?.options.join(', ') || '');\n    setColorOptions(p?.attributes?.find(a => a.name.toLowerCase().includes('color') || a.name.includes('رنگ'))?.options.join(', ') || '');\n    setVariationPrice(p?.price || ''); setVariationStock(p?.stock_quantity == null ? '' : String(p.stock_quantity));\n    setPickedImages([]);
     setName(p?.name || ''); setPrice(p?.regular_price || p?.price || '');
     setSalePrice(p?.sale_price || ''); setSku(p?.sku || '');
     setStock(p?.stock_quantity == null ? '' : String(p.stock_quantity));
@@ -80,19 +81,41 @@ export default function CatalogScreen() {
     setDescription(c?.description || ''); setParent(c?.parent || 0); setShowForm(true);
   };
 
+  const chooseImages = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) { Alert.alert('دسترسی لازم است', 'برای انتخاب تصاویر محصول، اجازه دسترسی به گالری را فعال کنید.'); return; }
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, quality: 0.85, selectionLimit: 8 });
+    if (!result.canceled) setPickedImages(result.assets.slice(0, 8));
+  };
+
   const submit = async () => {
     if (!name.trim()) { Alert.alert('اطلاعات ناقص', 'نام را وارد کنید.'); return; }
-    if (mode === 'products' && status === 'publish' && (!price.trim() || !stock.trim())) { Alert.alert('انتشار مجاز نیست', 'برای انتشار محصول، قیمت و تعداد موجودی را وارد کنید. در غیر این صورت محصول را به‌صورت پیش‌نویس ذخیره کنید.'); return; }
+    if (mode === 'products' && status === 'publish' && (productType === 'simple' ? (!price.trim() || !stock.trim()) : (!variationPrice.trim() || !variationStock.trim() || (!sizeOptions.trim() && !colorOptions.trim())))) { Alert.alert('انتشار مجاز نیست', 'برای انتشار، قیمت و موجودی محصول یا تنوع‌ها را کامل کنید.'); return; }
     setSaving(true);
     try {
       if (mode === 'products') {
         if (price && !/^\\d+(\\.\\d{1,2})?$/.test(price)) throw new Error('قیمت باید عددی باشد.');
-        await saveProduct({
-          id: editingProduct?.id, name: name.trim(), type: editingProduct?.type === 'variable' ? 'variable' : 'simple',
-          status, regular_price: price, sale_price: salePrice, sku, description,
-          manage_stock: stock.trim() !== '', stock_quantity: stock.trim() ? Number(stock) : null,
+        if (salePrice && price && Number(salePrice) >= Number(price)) throw new Error('قیمت تخفیف باید کمتر از قیمت اصلی باشد.');
+        const images = [...(await Promise.all(pickedImages.map(async (asset, index) => uploadProductImage(asset.uri, asset.fileName || `shahanee-${Date.now()}-${index}.jpg`, asset.mimeType || 'image/jpeg'))))];
+        const attributes = productType === 'variable' ? [
+          ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean), variation: true, visible: true }] : []),
+          ...(colorOptions.trim() ? [{ name: 'رنگ', options: colorOptions.split(',').map(x => x.trim()).filter(Boolean), variation: true, visible: true }] : []),
+        ] : [];
+        const saved = await saveProduct({
+          id: editingProduct?.id, name: name.trim(), type: productType,
+          status, regular_price: productType === 'simple' ? price : '', sale_price: productType === 'simple' ? salePrice : '', sku, description,
+          manage_stock: productType === 'simple' && stock.trim() !== '', stock_quantity: productType === 'simple' && stock.trim() ? Number(stock) : null,
           categories: categoryId ? [{ id: categoryId }] : [],
+          attributes,
+          ...(images.length ? { images: images.map(x => ({ id: x.id })) } : {}),
         });
+        if (productType === 'variable') {
+          const dims = [
+            ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),
+            ...(colorOptions.trim() ? [{ name: 'رنگ', options: colorOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),
+          ];
+          await saveProductVariations(saved.id, dims, variationPrice, Number(variationStock), sku);
+        }
       } else {
         await saveCategory({ id: editingCategory?.id, name: name.trim(), description, parent });
       }
@@ -134,6 +157,22 @@ export default function CatalogScreen() {
             <Text style={[styles.fieldLabel, { color: t.muted }]}>نام</Text>
             <TextInput value={name} onChangeText={setName} placeholder="نام را وارد کنید" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
             {mode === 'products' ? <>
+              <Text style={[styles.fieldLabel, { color: t.muted }]}>نوع محصول</Text>
+              <View style={styles.inline}>
+                {(['simple', 'variable'] as const).map(v => <Pressable key={v} onPress={() => setProductType(v)} style={[styles.chip, { borderColor: t.border, backgroundColor: productType === v ? t.teal : t.bg }]}><Text style={{ color: productType === v ? '#fff' : t.text }}>{v === 'simple' ? 'ساده' : 'متغیر (سایز و رنگ)'}</Text></Pressable>)}
+              </View>
+              {productType === 'variable' ? <>
+                <Text style={[styles.fieldLabel, { color: t.muted }]}>سایزها (با کاما جدا کنید)</Text>
+                <TextInput value={sizeOptions} onChangeText={setSizeOptions} placeholder="مثلاً ۲، ۳، ۴، ۵" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
+                <Text style={[styles.fieldLabel, { color: t.muted }]}>رنگ‌ها (با کاما جدا کنید)</Text>
+                <TextInput value={colorOptions} onChangeText={setColorOptions} placeholder="مثلاً سفید، صورتی، آبی" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
+                <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت هر تنوع (تومان)</Text>
+                <TextInput value={variationPrice} onChangeText={setVariationPrice} keyboardType="decimal-pad" placeholder="قیمت مشترک تنوع‌ها" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
+                <Text style={[styles.fieldLabel, { color: t.muted }]}>موجودی هر تنوع</Text>
+                <TextInput value={variationStock} onChangeText={setVariationStock} keyboardType="number-pad" placeholder="تعداد برای هر ترکیب سایز و رنگ" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
+                <Text style={[styles.note, { color: t.muted }]}>ترکیب تمام سایزها و رنگ‌ها به‌صورت تنوع جداگانه در ووکامرس ساخته می‌شود. قیمت و موجودی فعلاً برای هر تنوع یکسان ثبت می‌شود.</Text>
+              </> : <>
+              <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت اصلی (تومان)</Text>
               <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت اصلی (تومان)</Text>
               <TextInput value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="مثلاً ۵۵۵۰۰۰" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
               <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت تخفیف (اختیاری)</Text>
@@ -147,11 +186,18 @@ export default function CatalogScreen() {
                 <Pressable onPress={() => setCategoryId(0)} style={[styles.chip, { borderColor: t.border, backgroundColor: !categoryId ? t.teal : t.bg }]}><Text style={{ color: !categoryId ? '#fff' : t.text }}>بدون دسته</Text></Pressable>
                 {categories.map(c => <Pressable key={c.id} onPress={() => setCategoryId(c.id)} style={[styles.chip, { borderColor: t.border, backgroundColor: categoryId === c.id ? t.teal : t.bg }]}><Text style={{ color: categoryId === c.id ? '#fff' : t.text }}>{c.name}</Text></Pressable>)}
               </ScrollView>
+              </>}
+              <Text style={[styles.fieldLabel, { color: t.muted }]}>تصاویر محصول</Text>
+              <Pressable onPress={chooseImages} style={[styles.action, { backgroundColor: t.bg, borderWidth: 1, borderColor: t.border, marginBottom: 4 }]}>
+                <Ionicons name="images-outline" size={19} color={t.teal} />
+                <Text style={{ color: t.teal, fontFamily: 'IRANYekanX-Bold' }}>انتخاب تصویر از گالری</Text>
+              </Pressable>
+              <Text style={[styles.note, { color: t.muted }]}>{pickedImages.length ? `${pickedImages.length} تصویر جدید انتخاب شده؛ پس از ذخیره در رسانه وردپرس بارگذاری می‌شود.` : `تصاویر فعلی: ${editingProduct?.images?.length || 0} · انتخاب تصویر جدید، گالری محصول را با تصاویر انتخاب‌شده جایگزین می‌کند.`}</Text>
               <Text style={[styles.fieldLabel, { color: t.muted }]}>وضعیت انتشار</Text>
               <View style={styles.inline}>
                 {(['draft', 'publish'] as const).map(v => <Pressable key={v} onPress={() => setStatus(v)} style={[styles.chip, { borderColor: t.border, backgroundColor: status === v ? t.teal : t.bg }]}><Text style={{ color: status === v ? '#fff' : t.text }}>{v === 'draft' ? 'پیش‌نویس' : 'انتشار'}</Text></Pressable>)}
               </View>
-              <Text style={[styles.note, { color: t.muted }]}>برای جلوگیری از انتشار ناقص، وضعیت پیش‌نویس به‌صورت پیش‌فرض انتخاب شده است. ویرایش کامل ویژگی‌ها و تنوع‌های سایز/رنگ در مرحله بعدی تکمیل می‌شود.</Text>
+              <Text style={[styles.note, { color: t.muted }]}>پیش‌نویس حالت پیش‌فرض است؛ انتشار محصول فقط پس از تکمیل قیمت و موجودی مجاز می‌شود.</Text>
             </> : <>
               <Text style={[styles.fieldLabel, { color: t.muted }]}>دسته مادر</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', gap: 7 }}>
