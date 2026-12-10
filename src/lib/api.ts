@@ -248,25 +248,17 @@ export async function fetchProductVariations(productId: number) {
 
 export async function saveProductVariations(
   productId: number,
-  dimensions: { name: string; options: string[] }[],
-  regularPrice: string,
-  stockQuantity: number,
-  skuPrefix: string,
+  rows: { attributes: { name: string; option: string }[]; regularPrice: string; stockQuantity: number; sku: string }[],
 ) {
   const existing = await fetchProductVariations(productId);
-  const combos: { name: string; option: string }[][] = dimensions.reduce(
-    (acc, dim) => acc.flatMap((row) => dim.options.map((option) => [...row, { name: dim.name, option }])),
-    [[]] as { name: string; option: string }[][],
-  );
-  for (const attrs of combos) {
-    const match = existing.data.find((v) => attrs.every((a) => v.attributes.some((x) => x.name === a.name && x.option === a.option)));
-    const suffix = attrs.map((a) => a.option.replace(/[^\\p{L}\\p{N}]+/gu, '-')).join('-').slice(0, 30);
+  for (const row of rows) {
+    const match = existing.data.find((v) => row.attributes.length === v.attributes.length && row.attributes.every((a) => v.attributes.some((x) => x.name === a.name && x.option === a.option)));
     const body = {
-      attributes: attrs,
-      regular_price: regularPrice,
+      attributes: row.attributes,
+      regular_price: row.regularPrice,
       manage_stock: true,
-      stock_quantity: stockQuantity,
-      sku: skuPrefix ? `${skuPrefix}-${suffix}`.slice(0, 100) : undefined,
+      stock_quantity: row.stockQuantity,
+      sku: row.sku || undefined,
     };
     await writeRequest<WcVariation>(
       match ? `/wc/v3/products/${productId}/variations/${match.id}` : `/wc/v3/products/${productId}/variations`,
