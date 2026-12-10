@@ -11,6 +11,7 @@ import { useTheme } from './src/theme';
 import DashboardScreen from './src/screens/DashboardScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import Placeholder from './src/screens/Placeholder';
+import CatalogScreen from './src/screens/CatalogScreen';
 
 // راست‌چین کردن کل برنامه. بار اول بعد از نصب، برنامه را یک بار کامل ببندید و دوباره باز کنید.
 I18nManager.allowRTL(true);
@@ -26,7 +27,7 @@ const ICONS: Record<string, any> = {
   reports: 'stats-chart-outline',
   notifications: 'notifications-outline',
   settings: 'settings-outline',
-  more: 'grid-outline',
+  more: 'cube-outline',
 };
 
 function Tabs() {
@@ -72,9 +73,7 @@ function Tabs() {
       <Tab.Screen name="settings" options={{ tabBarLabel: 'تنظیمات' }}>
         {() => <Placeholder title="تنظیمات" />}
       </Tab.Screen>
-      <Tab.Screen name="more" options={{ tabBarLabel: 'بیشتر' }}>
-        {() => <Placeholder title="بیشتر" />}
-      </Tab.Screen>
+      <Tab.Screen name="more" component={CatalogScreen} options={{ tabBarLabel: 'کالاها' }} />
     </Tab.Navigator>
   );
 }
