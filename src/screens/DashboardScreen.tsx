@@ -73,8 +73,8 @@ const makeStyles = (t: Palette) =>
       shadowRadius: 9,
       shadowOffset: { width: 0, height: 4 },
     },
-    statValue: { fontSize: 18, color: t.text, textAlign: 'right', fontFamily: 'IRANYekanX-Bold' },
-    statLabel: { fontSize: 11, color: t.muted, marginTop: 2, textAlign: 'right' },
+    statValue: { fontSize: 18, color: t.text, textAlign: 'right', writingDirection: 'rtl', includeFontPadding: false, fontFamily: 'IRANYekanX-Bold' },
+    statLabel: { fontSize: 11, color: t.muted, marginTop: 2, textAlign: 'right', writingDirection: 'rtl', includeFontPadding: false },
     deltaPill: { marginTop: 6, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
     deltaText: { fontSize: 11, fontFamily: 'IRANYekanX-Bold' },
     iconBox: {
@@ -98,7 +98,7 @@ const makeStyles = (t: Palette) =>
       shadowRadius: 8,
       shadowOffset: { width: 0, height: 3 },
     },
-    cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+    cardHeader: { flexDirection: 'row-reverse', alignItems: 'center', marginBottom: 10, justifyContent: 'flex-start' },
     cardTitle: { fontSize: 15, color: t.text, marginEnd: 8, fontFamily: 'IRANYekanX-Bold' },
     calIcon: {
       width: 34,
@@ -121,10 +121,10 @@ const makeStyles = (t: Palette) =>
     tipText: { fontSize: 11, color: t.text },
     axis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
     axisText: { fontSize: 10, color: t.muted },
-    sectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-    sectionTitle: { fontSize: 15, color: t.text, marginEnd: 6, fontFamily: 'IRANYekanX-Bold' },
-    quickRow: { flexDirection: 'row', justifyContent: 'space-between' },
-    tile: { width: '23%', borderRadius: 16, paddingVertical: 12, alignItems: 'center' },
+    sectionHeader: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'flex-start', marginBottom: 10, alignSelf: 'stretch' },
+    sectionTitle: { fontSize: 15, color: t.text, marginStart: 6, textAlign: 'right', writingDirection: 'rtl', includeFontPadding: false, fontFamily: 'IRANYekanX-Bold' },
+    quickRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', direction: 'rtl' },
+    tile: { width: '23%', borderRadius: 16, paddingVertical: 12, alignItems: 'center', direction: 'rtl' },
     tileIcon: {
       width: 44,
       height: 44,
@@ -133,7 +133,7 @@ const makeStyles = (t: Palette) =>
       justifyContent: 'center',
       marginBottom: 6,
     },
-    tileLabel: { fontSize: 11, color: t.text, textAlign: 'center' },
+    tileLabel: { fontSize: 11, color: t.text, textAlign: 'center', writingDirection: 'rtl', includeFontPadding: false, lineHeight: 18 },
     error: { color: '#E53935', textAlign: 'center', marginBottom: 12 },
   });
 
