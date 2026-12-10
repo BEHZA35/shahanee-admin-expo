@@ -63,6 +63,13 @@ export default function CatalogScreen() {
     ];
     return dims.reduce((acc, dim) => acc.flatMap(row => dim.options.map(option => [...row, { name: dim.name, option }])), [[]] as { name: string; option: string }[][]);
   }, [sizeOptions, colorOptions]);
+  const variableRowsValid = variationCombos.length > 0 && variationCombos.length <= 100 && variationCombos.every(attrs => {
+    const key = attrs.map(a => `${a.name}=${a.option}`).sort().join('|');
+    const value = variationValues[key];
+    const rowPrice = normalizeDigits(value?.price || variationPrice);
+    const rowStock = normalizeDigits(value?.stock || variationStock);
+    return /^\d+(\.\d{1,2})?$/.test(rowPrice) && /^\d+$/.test(rowStock);
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -123,14 +130,14 @@ export default function CatalogScreen() {
 
   const submit = async () => {
     if (!name.trim()) { Alert.alert('اطلاعات ناقص', 'نام را وارد کنید.'); return; }
-    if (mode === 'products' && status === 'publish' && (productType === 'simple' ? (!price.trim() || !stock.trim()) : (!variationPrice.trim() || !variationStock.trim() || (!sizeOptions.trim() && !colorOptions.trim())))) { Alert.alert('انتشار مجاز نیست', 'برای انتشار، قیمت و موجودی محصول یا تنوع‌ها را کامل کنید.'); return; }
+    if (mode === 'products' && status === 'publish' && (productType === 'simple' ? (!price.trim() || !stock.trim()) : !variableRowsValid)) { Alert.alert('انتشار مجاز نیست', 'برای انتشار، قیمت و موجودی تمام تنوع‌ها را کامل و معتبر وارد کنید.'); return; }
     setSaving(true);
     try {
       if (mode === 'products') {
         if (productType === 'simple' && price && !/^\d+(\.\d{1,2})?$/.test(normalizeDigits(price))) throw new Error('قیمت باید عددی باشد.');
         if (productType === 'simple' && salePrice && price && Number(salePrice) >= Number(price)) throw new Error('قیمت تخفیف باید کمتر از قیمت اصلی باشد.');
-        if (productType === 'variable' && (variationCombos.length === 0 || variationCombos.length > 100)) throw new Error('برای محصول متغیر باید حداقل یک ویژگی داشته باشید و تعداد ترکیب‌ها حداکثر ۱۰۰ باشد.');
-        if (productType === 'variable' && variationCombos.some(attrs => { const k = attrs.map(a => `${a.name}=${a.option}`).sort().join('|'); const v = variationValues[k]; return !(v?.price || variationPrice).trim() || !/^[0-9]+$/.test(normalizeDigits(v?.stock || variationStock)); })) throw new Error('قیمت و موجودی تمام تنوع‌ها را تکمیل کنید.');
+        if (productType === 'simple' && stock.trim() && (!/^\d+$/.test(normalizeDigits(stock)))) throw new Error('موجودی باید عدد صحیح و غیرمنفی باشد.');
+        if (productType === 'variable' && !variableRowsValid) throw new Error('قیمت و موجودی تمام تنوع‌ها باید معتبر باشد؛ حداکثر ۱۰۰ ترکیب مجاز است.');
         const images = [...(await Promise.all(pickedImages.map(async (asset, index) => uploadProductImage(asset.uri, asset.fileName || `shahanee-${Date.now()}-${index}.jpg`, asset.mimeType || 'image/jpeg'))))];
         const attributes = productType === 'variable' ? [
           ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean), variation: true, visible: true }] : []),
