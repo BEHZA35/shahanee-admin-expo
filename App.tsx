@@ -22,11 +22,11 @@ I18nManager.forceRTL(true);
 const Tab = createBottomTabNavigator();
 
 const ICONS: Record<string, any> = {
-  home: 'home',
-  reports: 'bar-chart',
-  notifications: 'notifications',
-  settings: 'settings',
-  more: 'ellipsis-horizontal',
+  home: 'home-outline',
+  reports: 'stats-chart-outline',
+  notifications: 'notifications-outline',
+  settings: 'settings-outline',
+  more: 'grid-outline',
 };
 
 function Tabs() {
@@ -37,10 +37,27 @@ function Tabs() {
         headerShown: false,
         tabBarActiveTintColor: t.teal,
         tabBarInactiveTintColor: t.muted,
-        tabBarStyle: { backgroundColor: t.tabBar, borderTopColor: t.border, height: 74, paddingBottom: 12 },
-        tabBarLabelStyle: { fontFamily: 'IRANYekanX', fontSize: 11 },
-        tabBarIcon: ({ color, size }) => (
-          <Ionicons name={ICONS[route.name]} size={size} color={color} />
+        tabBarStyle: {
+          backgroundColor: t.tabBar,
+          borderTopColor: t.border,
+          height: 78,
+          paddingTop: 8,
+          paddingBottom: 10,
+          flexDirection: 'row-reverse',
+          direction: 'rtl',
+        },
+        tabBarItemStyle: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center' },
+        tabBarIconStyle: { marginTop: 0, marginBottom: 2 },
+        tabBarLabelStyle: {
+          fontFamily: 'IRANYekanX',
+          fontSize: 10,
+          textAlign: 'center',
+          writingDirection: 'rtl',
+          includeFontPadding: false,
+          marginTop: 1,
+        },
+        tabBarIcon: ({ color, focused }) => (
+          <Ionicons name={ICONS[route.name]} size={23} color={color} />
         ),
       })}
     >
