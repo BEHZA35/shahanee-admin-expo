@@ -147,3 +147,71 @@ export async function fetchDashboard(): Promise<DashboardData> {
     weekly: { labels, values },
   };
 }
+
+
+export type WcProduct = {
+  id: number;
+  name: string;
+  type: 'simple' | 'variable' | 'grouped' | 'external';
+  status: 'draft' | 'pending' | 'private' | 'publish';
+  sku: string;
+  price: string;
+  regular_price: string;
+  sale_price: string;
+  stock_quantity: number | null;
+  stock_status: string;
+  categories: { id: number; name: string }[];
+  images: { id?: number; src: string }[];
+};
+
+export type WcCategory = {
+  id: number;
+  name: string;
+  parent: number;
+  count: number;
+  description: string;
+  slug: string;
+};
+
+async function writeRequest<T>(path: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown): Promise<T> {
+  if (!creds) throw new Error('not_logged_in');
+  const url = `${creds.siteUrl.replace(/\\/+$/, '')}/wp-json${path}`;
+  const res = await fetch(url, {
+    method,
+    headers: {
+      Authorization: 'Basic ' + encode(`${creds.username}:${creds.appPassword}`),
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`HTTP ${res.status}${payload?.code ? ` (${payload.code})` : ''}`);
+  return payload as T;
+}
+
+export async function fetchProducts(page = 1, search = '') {
+  return request<WcProduct[]>('/wc/v3/products', { per_page: 30, page, orderby: 'date', order: 'desc', ...(search ? { search } : {}) });
+}
+
+export async function fetchCategories(page = 1) {
+  return request<WcCategory[]>('/wc/v3/products/categories', { per_page: 100, page, hide_empty: false, orderby: 'name', order: 'asc' });
+}
+
+export async function saveProduct(input: {
+  id?: number; name: string; type: 'simple' | 'variable'; status: 'draft' | 'publish';
+  regular_price?: string; sale_price?: string; sku?: string; description?: string;
+  stock_quantity?: number | null; manage_stock?: boolean; categories?: { id: number }[];
+}) {
+  const { id, ...body } = input;
+  return writeRequest<WcProduct>(id ? `/wc/v3/products/${id}` : '/wc/v3/products', id ? 'PUT' : 'POST', body);
+}
+
+export async function saveCategory(input: { id?: number; name: string; parent?: number; description?: string }) {
+  const { id, ...body } = input;
+  return writeRequest<WcCategory>(id ? `/wc/v3/products/categories/${id}` : '/wc/v3/products/categories', id ? 'PUT' : 'POST', body);
+}
+
+export async function deleteCategory(id: number) {
+  return writeRequest<{ deleted: boolean }>(`/wc/v3/products/categories/${id}?force=true`, 'DELETE');
+}
