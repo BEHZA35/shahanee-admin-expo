@@ -12,6 +12,8 @@ import DashboardScreen from './src/screens/DashboardScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import Placeholder from './src/screens/Placeholder';
 import CatalogScreen from './src/screens/CatalogScreen';
+import OrdersScreen from './src/screens/OrdersScreen';
+import SettingsScreen from './src/screens/SettingsScreen';
 
 // راست‌چین کردن کل برنامه. بار اول بعد از نصب، برنامه را یک بار کامل ببندید و دوباره باز کنید.
 I18nManager.allowRTL(true);
@@ -64,15 +66,11 @@ function Tabs() {
     >
       {/* ترتیب آرایه = از راست به چپ در حالت RTL */}
       <Tab.Screen name="home" component={DashboardScreen} options={{ tabBarLabel: 'خانه' }} />
-      <Tab.Screen name="reports" options={{ tabBarLabel: 'گزارش‌ها' }}>
-        {() => <Placeholder title="گزارش‌ها" />}
-      </Tab.Screen>
+      <Tab.Screen name="reports" component={OrdersScreen} options={{ tabBarLabel: 'سفارش‌ها' }} />
       <Tab.Screen name="notifications" options={{ tabBarLabel: 'اعلان‌ها' }}>
         {() => <Placeholder title="اعلان‌ها" />}
       </Tab.Screen>
-      <Tab.Screen name="settings" options={{ tabBarLabel: 'تنظیمات' }}>
-        {() => <Placeholder title="تنظیمات" />}
-      </Tab.Screen>
+      <Tab.Screen name="settings" component={SettingsScreen} options={{ tabBarLabel: 'تنظیمات' }} />
       <Tab.Screen name="more" component={CatalogScreen} options={{ tabBarLabel: 'کالاها' }} />
     </Tab.Navigator>
   );
