@@ -14,6 +14,12 @@
             "kotlinVersion": "1.9.25"
           }
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "برای افزودن تصاویر محصولات شاهانه، به دسترسی گالری نیاز داریم."
+        }
       ]
     ],
     "android": {
