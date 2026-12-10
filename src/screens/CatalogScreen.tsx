@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useTheme } from '../theme';
@@ -135,7 +135,7 @@ export default function CatalogScreen() {
     try {
       if (mode === 'products') {
         if (productType === 'simple' && price && !/^\d+(\.\d{1,2})?$/.test(normalizeDigits(price))) throw new Error('قیمت باید عددی باشد.');
-        if (productType === 'simple' && salePrice && price && Number(salePrice) >= Number(price)) throw new Error('قیمت تخفیف باید کمتر از قیمت اصلی باشد.');
+        if (productType === 'simple' && salePrice && price && Number(normalizeDigits(salePrice)) >= Number(normalizeDigits(price))) throw new Error('قیمت تخفیف باید کمتر از قیمت اصلی باشد.');
         if (productType === 'simple' && stock.trim() && (!/^\d+$/.test(normalizeDigits(stock)))) throw new Error('موجودی باید عدد صحیح و غیرمنفی باشد.');
         if (productType === 'variable' && !variableRowsValid) throw new Error('قیمت و موجودی تمام تنوع‌ها باید معتبر باشد؛ حداکثر ۱۰۰ ترکیب مجاز است.');
         const images = [...(await Promise.all(pickedImages.map(async (asset, index) => uploadProductImage(asset.uri, asset.fileName || `shahanee-${Date.now()}-${index}.jpg`, asset.mimeType || 'image/jpeg'))))];
@@ -172,6 +172,8 @@ export default function CatalogScreen() {
   };
 
   const childrenOf = (id: number) => categories.filter(c => c.parent === id);
+  const renderCategoryTree = (c: WcCategory, depth = 0): React.ReactNode => <View key={c.id}>{renderCategory(c, depth)}{childrenOf(c.id).map(child => renderCategoryTree(child, depth + 1))}</View>;
+
   const renderCategory = (c: WcCategory, depth = 0): React.ReactNode => (
     <Pressable key={c.id} onPress={() => startCategory(c)} style={[styles.row, { backgroundColor: t.card, borderColor: t.border, marginRight: depth * 14 }]}>
       <View style={{ flex: 1 }}>
@@ -250,6 +252,7 @@ export default function CatalogScreen() {
                 <Text style={{ color: t.teal, fontFamily: 'IRANYekanX-Bold' }}>انتخاب تصویر از گالری</Text>
               </Pressable>
               <Text style={[styles.note, { color: t.muted }]}>{pickedImages.length ? `${pickedImages.length} تصویر جدید انتخاب شده؛ پس از ذخیره در رسانه وردپرس بارگذاری می‌شود.` : `تصاویر فعلی: ${editingProduct?.images?.length || 0} · انتخاب تصویر جدید، گالری محصول را با تصاویر انتخاب‌شده جایگزین می‌کند.`}</Text>
+              {pickedImages.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', gap: 8, marginTop: 8 }}>{pickedImages.map((img, i) => <Image key={img.assetId || img.uri || String(i)} source={{ uri: img.uri }} style={{ width: 68, height: 68, borderRadius: 12 }} />)}</ScrollView>}
               <Text style={[styles.fieldLabel, { color: t.muted }]}>وضعیت انتشار</Text>
               <View style={styles.inline}>
                 {(['draft', 'publish'] as const).map(v => <Pressable key={v} onPress={() => setStatus(v)} style={[styles.chip, { borderColor: t.border, backgroundColor: status === v ? t.teal : t.bg }]}><Text style={{ color: status === v ? '#fff' : t.text }}>{v === 'draft' ? 'پیش‌نویس' : 'انتشار'}</Text></Pressable>)}
@@ -279,13 +282,14 @@ export default function CatalogScreen() {
           </Pressable>
           {loading ? <ActivityIndicator color={t.teal} style={{ marginTop: 30 }} /> : mode === 'products' ? (
             products.length ? products.map(p => <Pressable key={p.id} onPress={() => startProduct(p)} style={[styles.row, { backgroundColor: t.card, borderColor: t.border }]}>
+              {p.images?.[0]?.src ? <Image source={{ uri: p.images[0].src }} style={{ width: 54, height: 54, borderRadius: 12, marginLeft: 12 }} /> : <View style={{ width: 54, height: 54, borderRadius: 12, backgroundColor: t.bg, marginLeft: 12, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="image-outline" size={20} color={t.muted} /></View>}
               <View style={{ flex: 1 }}>
                 <Text style={[styles.rowTitle, { color: t.text }]}>{p.name}</Text>
                 <Text style={[styles.rowMeta, { color: t.muted }]}>{p.price ? `${p.price} تومان` : 'بدون قیمت'} · {p.status === 'publish' ? 'منتشرشده' : 'پیش‌نویس'} · {p.stock_status === 'instock' ? 'موجود' : 'ناموجود'}</Text>
               </View>
               <Ionicons name="create-outline" size={20} color={t.teal} />
             </Pressable>) : <View style={styles.empty}><Text style={{ color: t.muted }}>محصولی پیدا نشد.</Text></View>
-          ) : categories.length ? categories.filter(c => !c.parent).map(c => <View key={c.id}>{renderCategory(c)}{childrenOf(c.id).map(ch => renderCategory(ch, 1))}</View>) : <View style={styles.empty}><Text style={{ color: t.muted }}>دسته‌بندی‌ای وجود ندارد.</Text></View>}
+          ) : categories.length ? categories.filter(c => !c.parent).map(c => renderCategoryTree(c)) : <View style={styles.empty}><Text style={{ color: t.muted }}>دسته‌بندی‌ای وجود ندارد.</Text></View>}
         </>}
       </ScrollView>
     </View>
