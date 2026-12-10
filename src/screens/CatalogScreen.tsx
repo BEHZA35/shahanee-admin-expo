@@ -58,8 +58,8 @@ export default function CatalogScreen() {
   const [variationValues, setVariationValues] = useState<Record<string, { price: string; stock: string; sku: string }>>({});
   const variationCombos = useMemo(() => {
     const dims = [
-      ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),
-      ...(colorOptions.trim() ? [{ name: 'رنگ', options: colorOptions.split(',').map(x => x.trim()).filter(Boolean) }] : []),
+      ...(sizeOptions.trim() ? [{ name: 'سایز', options: [...new Set(sizeOptions.split(',').map(x => x.trim()).filter(Boolean))] }] : []),
+      ...(colorOptions.trim() ? [{ name: 'رنگ', options: [...new Set(colorOptions.split(',').map(x => x.trim()).filter(Boolean))] }] : []),
     ];
     return dims.reduce((acc, dim) => acc.flatMap(row => dim.options.map(option => [...row, { name: dim.name, option }])), [[]] as { name: string; option: string }[][]);
   }, [sizeOptions, colorOptions]);
@@ -112,7 +112,7 @@ export default function CatalogScreen() {
     setName(p?.name || ''); setPrice(p?.regular_price || p?.price || '');
     setSalePrice(p?.sale_price || ''); setSku(p?.sku || '');
     setStock(p?.stock_quantity == null ? '' : String(p.stock_quantity));
-    setDescription(''); setStatus(p?.status === 'publish' ? 'publish' : 'draft');
+    setDescription(p?.description || ''); setStatus(p?.status === 'publish' ? 'publish' : 'draft');
     setCategoryId(p?.categories?.[0]?.id || 0); setShowForm(true);
   };
 
