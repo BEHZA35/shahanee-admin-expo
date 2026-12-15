@@ -285,6 +285,11 @@ export async function fetchOrders(page = 1, status = '', search = '') {
   });
 }
 
+export type WcRefund = { id: number; amount: string; reason: string; date_created: string };
+export async function fetchOrderRefunds(orderId: number) {
+  return request<WcRefund[]>(`/wc/v3/orders/${orderId}/refunds`, { per_page: 100 });
+}
+
 export async function updateOrderStatus(id: number, status: string) {
   return writeRequest<WcOrderFull>(`/wc/v3/orders/${id}`, 'PUT', { status });
 }
