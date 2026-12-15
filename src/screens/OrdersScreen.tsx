@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme';
+import { faDate, faGroup, currencyLabel } from '../lib/format';
 import { fetchOrders, updateOrderStatus, WcOrderFull } from '../lib/api';
 
 const s = StyleSheet.create({
@@ -34,7 +35,7 @@ export default function OrdersScreen() {
     <Text style={[s.sub,{color:t.muted}]}>مشاهده و به‌روزرسانی مستقیم سفارش‌های ووکامرس</Text>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>{filters.map(f=><Pressable key={f.id} onPress={()=>setFilter(f.id)} style={[s.filter,{borderColor:t.border,backgroundColor:filter===f.id?t.teal:t.card}]}><Text style={{color:filter===f.id?'#fff':t.text,fontSize:11}}>{f.label}</Text></Pressable>)}</ScrollView>
     {loading?<ActivityIndicator color={t.teal} style={{marginTop:30}}/>:items.length?items.map(o=><View key={o.id} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
-      <View style={s.row}><View style={{flex:1}}><Text style={[s.name,{color:t.text}]}>سفارش #{o.id}</Text><Text style={[s.meta,{color:t.muted}]}>{o.billing?.first_name||''} {o.billing?.last_name||''} · {o.date_created?.slice(0,10)||''}</Text></View><Text style={{color:t.teal,fontFamily:'IRANYekanX-Bold'}}>{Number(o.total).toLocaleString('fa-IR')} {o.currency==='IRR'?'ریال':o.currency}</Text></View>
+      <View style={s.row}><View style={{flex:1}}><Text style={[s.name,{color:t.text}]}>سفارش #{o.id}</Text><Text style={[s.meta,{color:t.muted}]}>{o.billing?.first_name||''} {o.billing?.last_name||''} · {faDate(o.date_created)}</Text></View><Text style={{color:t.teal,fontFamily:'IRANYekanX-Bold'}}>{faGroup(Number(o.total))} {currencyLabel(o.currency)}</Text></View>
       <Text style={[s.meta,{color:t.muted}]}>وضعیت: {faStatus[o.status]||o.status} · {o.line_items?.length||0} قلم کالا</Text>
       {busy===o.id?<ActivityIndicator color={t.teal} style={{marginTop:12}}/>:<View style={s.actions}>
         {o.status!=='processing'&&<Pressable onPress={()=>change(o.id,'processing')} style={[s.action,{backgroundColor:t.teal}]}><Text style={{color:'#fff',fontSize:10}}>در حال انجام</Text></Pressable>}
