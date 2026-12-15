@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme';
 import { faDate, faGroup, faNum, currencyLabel } from '../lib/format';
-import { fetchOrders, updateOrderStatus, fetchOrderRefunds, WcOrderFull } from '../lib/api';
+import { fetchOrders, updateOrderStatus, updateOrderTracking, fetchOrderRefunds, WcOrderFull } from '../lib/api';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:16,paddingBottom:110},
@@ -33,6 +33,9 @@ export default function OrdersScreen(){
  const [totalPages,setTotalPages]=useState(1);
  const [loading,setLoading]=useState(true);
  const [busy,setBusy]=useState<number|null>(null);
+ const [trackingOrder,setTrackingOrder]=useState<number|null>(null);
+ const [trackingCode,setTrackingCode]=useState('');
+ const [savingTracking,setSavingTracking]=useState(false);
  const load=useCallback(async()=>{
   setLoading(true);
   try{const r=await fetchOrders(page,filter,appliedSearch);setItems(r.data);setTotalPages(Math.max(1,r.totalPages));}
@@ -47,6 +50,13 @@ export default function OrdersScreen(){
   try{await updateOrderStatus(id,status);await load();Alert.alert('وضعیت سفارش تغییر کرد.');}
   catch(e:any){Alert.alert('خطا',String(e?.message||''));}
   finally{setBusy(null);}
+ };
+ const saveTracking=async()=>{
+  if(!trackingOrder||!trackingCode.trim()){Alert.alert('کد رهگیری لازم است','کد رهگیری پستی را وارد کنید.');return;}
+  setSavingTracking(true);
+  try{await updateOrderTracking(trackingOrder,trackingCode.trim());Alert.alert('ذخیره شد','کد رهگیری در اطلاعات سفارش ذخیره شد.');setTrackingOrder(null);setTrackingCode('');}
+  catch(e:any){Alert.alert('ذخیره کد رهگیری ناموفق بود',String(e?.message||''));}
+  finally{setSavingTracking(false);}
  };
  const refundHistory=async(id:number)=>{
   try{const r=await fetchOrderRefunds(id);Alert.alert('سوابق بازپرداخت سفارش #'+id,r.data.length?r.data.map(x=>`بازپرداخت #${x.id} · ${faGroup(Number(x.amount))} · ${faDate(x.date_created)}\n${x.reason||'بدون توضیح'}`).join('\n\n'):'برای این سفارش سابقه بازپرداختی ثبت نشده است.');}
@@ -68,6 +78,7 @@ export default function OrdersScreen(){
     <Text style={[s.meta,{color:t.muted}]}>وضعیت: {faStatus[o.status]||o.status} · {faNum(o.line_items?.length||0)} قلم کالا · لمس برای جزئیات</Text>
    </Pressable>
    {busy===o.id?<ActivityIndicator color={t.teal} style={{marginTop:12}}/>:<View style={s.actions}>
+    <Pressable onPress={()=>{setTrackingOrder(o.id);setTrackingCode('');}} style={[s.action,{backgroundColor:t.teal+'20'}]}><Text style={{color:t.teal,fontSize:10}}>ثبت کد رهگیری</Text></Pressable>
     <Pressable onPress={()=>refundHistory(o.id)} style={[s.action,{backgroundColor:t.border}]}><Text style={{color:t.text,fontSize:10}}>سوابق بازپرداخت</Text></Pressable>
     {o.status!=='processing'&&<Pressable onPress={()=>change(o.id,'processing')} style={[s.action,{backgroundColor:t.teal}]}><Text style={{color:'#fff',fontSize:10}}>در حال انجام</Text></Pressable>}
     {o.status!=='completed'&&<Pressable onPress={()=>change(o.id,'completed')} style={[s.action,{backgroundColor:'#238B57'}]}><Text style={{color:'#fff',fontSize:10}}>تکمیل سفارش</Text></Pressable>}
@@ -75,5 +86,19 @@ export default function OrdersScreen(){
    </View>}
   </View>):<Text style={{color:t.muted,textAlign:'center',marginTop:35}}>سفارشی با این فیلتر یا عبارت پیدا نشد.</Text>}
   {!loading&&<View style={s.pager}><Pressable disabled={page<=1} onPress={()=>setPage(p=>Math.max(1,p-1))} style={{padding:10,backgroundColor:page<=1?t.bg:t.card,borderRadius:10,borderWidth:1,borderColor:t.border}}><Text style={{color:page<=1?t.muted:t.teal}}>صفحه قبل</Text></Pressable><Text style={{color:t.muted,fontSize:11}}>صفحه {faNum(page)} از {faNum(totalPages)}</Text><Pressable disabled={page>=totalPages} onPress={()=>setPage(p=>Math.min(totalPages,p+1))} style={{padding:10,backgroundColor:page>=totalPages?t.bg:t.card,borderRadius:10,borderWidth:1,borderColor:t.border}}><Text style={{color:page>=totalPages?t.muted:t.teal}}>صفحه بعد</Text></Pressable></View>}
- </ScrollView></View>;
+ </ScrollView>
+  <Modal visible={trackingOrder!==null} transparent animationType="fade" onRequestClose={()=>setTrackingOrder(null)}>
+   <View style={{flex:1,backgroundColor:'rgba(0,0,0,0.6)',justifyContent:'center',padding:22}}>
+    <View style={{backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:18,padding:18}}>
+     <Text style={{color:t.text,textAlign:'right',fontFamily:'IRANYekanX-Bold',fontSize:15}}>ثبت کد رهگیری سفارش #{trackingOrder?faNum(trackingOrder):''}</Text>
+     <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:7}}>کد رهگیری مرسوله را وارد کنید. این مقدار در اطلاعات سفارش ووکامرس ذخیره می‌شود.</Text>
+     <TextInput value={trackingCode} onChangeText={setTrackingCode} placeholder="کد رهگیری پستی" placeholderTextColor={t.muted} autoCapitalize="characters" style={{borderWidth:1,borderColor:t.border,backgroundColor:t.bg,color:t.text,borderRadius:12,padding:12,textAlign:'right',marginTop:14}} />
+     <View style={{flexDirection:'row-reverse',gap:8,marginTop:14}}>
+      <Pressable onPress={saveTracking} disabled={savingTracking} style={{flex:1,backgroundColor:t.teal,borderRadius:11,padding:12,alignItems:'center'}}>{savingTracking?<ActivityIndicator color="#fff"/>:<Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold'}}>ذخیره کد</Text>}</Pressable>
+      <Pressable onPress={()=>setTrackingOrder(null)} style={{flex:1,backgroundColor:t.border,borderRadius:11,padding:12,alignItems:'center'}}><Text style={{color:t.text}}>انصراف</Text></Pressable>
+     </View>
+    </View>
+   </View>
+  </Modal>
+</View>;
 }

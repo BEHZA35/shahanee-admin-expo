@@ -376,6 +376,10 @@ export async function updateOrderStatus(id: number, status: string) {
   return writeRequest<WcOrderFull>(`/wc/v3/orders/${id}`, 'PUT', { status });
 }
 
+export async function updateOrderTracking(id: number, trackingCode: string) {
+  return writeRequest<WcOrderFull>(`/wc/v3/orders/${id}`, 'PUT', { meta_data: [{ key: '_shahanee_tracking_number', value: trackingCode.trim() }] });
+}
+
 
 export type WcVariation = {
   id: number; sku: string; price: string; regular_price: string; sale_price: string;
