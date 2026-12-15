@@ -87,6 +87,14 @@ export async function createShopManager(input: { username: string; name: string;
   return writeRequest<WpStaff>('/wp/v2/users', 'POST', { ...input, roles: ['shop_manager'] });
 }
 
+export async function updateShopManager(id: number, input: { name: string; email: string }) {
+  return writeRequest<WpStaff>(`/wp/v2/users/${id}`, 'PUT', input);
+}
+
+export async function deleteShopManager(id: number, reassignTo: number) {
+  return writeRequest<{ deleted: boolean }>(`/wp/v2/users/${id}?force=true&reassign=${reassignTo}`, 'DELETE');
+}
+
 export async function login(c: Credentials): Promise<WpUser> {
   // وردپرس رمز برنامه را با فاصله‌های نمایشی گروه‌بندی می‌کند؛ فاصله‌ها حذف می‌شوند.
   creds = {
