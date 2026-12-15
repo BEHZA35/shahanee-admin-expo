@@ -18,7 +18,7 @@ import { useTheme, Palette, useThemeMode } from '../theme';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../auth';
 import { fetchDashboard, DashboardData } from '../lib/api';
-import { faNum, faGroup, faToman, pctText, faDate } from '../lib/format';
+import { faNum, faGroup, faToman, pctText, faDate, currencyLabel } from '../lib/format';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Stat = { label: string; value: string; delta: number | null; icon: IconName; color: string };
@@ -187,7 +187,7 @@ function StatCard({ label, value, delta, icon, color }: Stat) {
   );
 }
 
-function SalesChart({ labels, values }: { labels: string[]; values: number[] }) {
+function SalesChart({ labels, values, currency }: { labels: string[]; values: number[]; currency: string }) {
   const t = useTheme();
   const s = useMemo(() => makeStyles(t), [t]);
 
@@ -252,7 +252,7 @@ function SalesChart({ labels, values }: { labels: string[]; values: number[] }) 
           ))}
         </Svg>
         <View style={[s.tip, { left: tipX, top: tipY }]}>
-          <Text style={s.tipText}>{faToman(values[peak])} تومان</Text>
+          <Text style={s.tipText}>{faToman(values[peak])} {currencyLabel(currency)}</Text>
         </View>
       </View>
       <View style={s.axis}>
@@ -297,7 +297,7 @@ export default function DashboardScreen() {
 
   // ترتیب آرایه در RTL: اولین آیتم هر ردیف سمت راست است
   const stats: Stat[] = [
-    { label: 'فروش سال جاری (تومان)', value: val(data?.revenue), delta: data?.revenueDelta ?? null, icon: 'wallet', color: t.orange },
+    { label: `فروش سال جاری (${currencyLabel(data?.currency)})`, value: val(data?.revenue), delta: data?.revenueDelta ?? null, icon: 'wallet', color: t.orange },
     { label: 'کل سفارشات', value: val(data?.totalOrders), delta: data?.ordersDelta ?? null, icon: 'cart', color: t.teal },
     { label: 'محصولات فعال', value: val(data?.activeProducts), delta: null, icon: 'cube', color: t.green },
     { label: 'کل مشتریان', value: val(data?.newCustomers), delta: null, icon: 'people', color: t.purple },
@@ -355,7 +355,7 @@ export default function DashboardScreen() {
           </View>
           <Text style={s.cardTitle}>فروش ۷ روز گذشته</Text>
         </View>
-        <SalesChart labels={data?.weekly.labels ?? []} values={data?.weekly.values ?? []} />
+        <SalesChart labels={data?.weekly.labels ?? []} values={data?.weekly.values ?? []} currency={data?.currency || 'IRT'} />
       </View>
 
       <View style={s.sectionHeader}>
@@ -416,12 +416,12 @@ export default function DashboardScreen() {
 
       <View style={s.card}>
         <View style={s.cardHeader}><View style={s.calIcon}><Ionicons name="albums-outline" size={18} color={t.teal}/></View><Text style={s.cardTitle}>فروش بر اساس دسته‌بندی</Text></View>
-        {data?.categorySales?.length ? data.categorySales.map(p=><View key={p.id} style={{flexDirection:'row-reverse',alignItems:'center',paddingVertical:8,borderBottomWidth:1,borderBottomColor:t.border}}><Text numberOfLines={1} style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.teal,fontSize:10,fontFamily:'IRANYekanX-Bold',marginStart:8}}>{faGroup(p.amount)} تومان</Text></View>) : <Text style={{color:t.muted,textAlign:'right',fontSize:11}}>داده فروش دسته‌بندی‌ها در دسترس نیست.</Text>}
+        {data?.categorySales?.length ? data.categorySales.map(p=><View key={p.id} style={{flexDirection:'row-reverse',alignItems:'center',paddingVertical:8,borderBottomWidth:1,borderBottomColor:t.border}}><Text numberOfLines={1} style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.teal,fontSize:10,fontFamily:'IRANYekanX-Bold',marginStart:8}}>{faGroup(p.amount)} {currencyLabel(data?.currency)}</Text></View>) : <Text style={{color:t.muted,textAlign:'right',fontSize:11}}>داده فروش دسته‌بندی‌ها در دسترس نیست.</Text>}
       </View>
 
       <View style={s.card}>
         <View style={s.cardHeader}><View style={s.calIcon}><Ionicons name="time-outline" size={18} color={t.teal}/></View><Text style={s.cardTitle}>آخرین سفارش‌ها</Text><Pressable onPress={()=>navigation.navigate('orders')} style={{marginStart:'auto'}}><Text style={{color:t.teal,fontSize:10}}>همه سفارش‌ها</Text></Pressable></View>
-        {data?.recentOrders?.length ? data.recentOrders.map(o=><Pressable key={o.id} onPress={()=>navigation.navigate('orders')} style={{flexDirection:'row-reverse',alignItems:'center',paddingVertical:8,borderBottomWidth:1,borderBottomColor:t.border}}><Text style={{color:t.text,fontFamily:'IRANYekanX-Bold',fontSize:11}}>#{faNum(o.id)}</Text><Text style={{color:t.muted,fontSize:10,marginStart:8,flex:1,textAlign:'right'}}>{faDate(o.date)}</Text><Text style={{color:t.teal,fontSize:10}}>{faGroup(o.total)} تومان</Text></Pressable>) : <Text style={{color:t.muted,textAlign:'right',fontSize:11}}>سفارش تازه‌ای در بازه بررسی‌شده نیست.</Text>}
+        {data?.recentOrders?.length ? data.recentOrders.map(o=><Pressable key={o.id} onPress={()=>navigation.navigate('orders')} style={{flexDirection:'row-reverse',alignItems:'center',paddingVertical:8,borderBottomWidth:1,borderBottomColor:t.border}}><Text style={{color:t.text,fontFamily:'IRANYekanX-Bold',fontSize:11}}>#{faNum(o.id)}</Text><Text style={{color:t.muted,fontSize:10,marginStart:8,flex:1,textAlign:'right'}}>{faDate(o.date)}</Text><Text style={{color:t.teal,fontSize:10}}>{faGroup(o.total)} {currencyLabel(data?.currency)}</Text></Pressable>) : <Text style={{color:t.muted,textAlign:'right',fontSize:11}}>سفارش تازه‌ای در بازه بررسی‌شده نیست.</Text>}
       </View>
     </ScrollView>
   );
