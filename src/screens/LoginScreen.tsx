@@ -6,7 +6,7 @@ import { useAuth } from '../auth';
 const makeStyles = (t: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, padding: 24, justifyContent: 'center', backgroundColor: t.bg },
-    logo: { width: 200, height: 110, alignSelf: 'center', marginBottom: 12 },
+    logo: { width: 220, height: 190, alignSelf: 'center', marginBottom: 8 },
     title: { fontSize: 18, color: t.text, textAlign: 'center', marginBottom: 20, fontFamily: 'IRANYekanX-Bold' },
     input: {
       backgroundColor: t.card,
@@ -64,44 +64,15 @@ export default function LoginScreen() {
     <View style={s.screen}>
       <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
       <Text style={s.title}>ورود به پنل مدیریت</Text>
-
-      <TextInput
-        style={s.input}
-        value={site}
-        onChangeText={setSite}
-        autoCapitalize="none"
-        keyboardType="url"
-        placeholder="آدرس سایت"
-        placeholderTextColor={t.muted}
-      />
-      <TextInput
-        style={s.input}
-        value={username}
-        onChangeText={setUsername}
-        autoCapitalize="none"
-        placeholder="نام کاربری وردپرس"
-        placeholderTextColor={t.muted}
-      />
-      <TextInput
-        style={s.input}
-        value={appPassword}
-        onChangeText={setAppPassword}
-        secureTextEntry
-        autoCapitalize="none"
-        placeholder="رمز برنامه"
-        placeholderTextColor={t.muted}
-      />
-
+      <TextInput style={s.input} value={site} onChangeText={setSite} autoCapitalize="none" keyboardType="url" placeholder="آدرس سایت" placeholderTextColor={t.muted} />
+      <TextInput style={s.input} value={username} onChangeText={setUsername} autoCapitalize="none" placeholder="نام کاربری وردپرس" placeholderTextColor={t.muted} />
+      <TextInput style={s.input} value={appPassword} onChangeText={setAppPassword} secureTextEntry autoCapitalize="none" placeholder="رمز برنامه" placeholderTextColor={t.muted} />
       {connectionIssue && <Text style={s.error}>قفل شخصی اپ پذیرفته شد، اما اتصال ذخیره‌شده به وردپرس برقرار نشد. نام کاربری وردپرس و Application Password را دوباره بررسی کنید.</Text>}
       {!!error && <Text style={s.error}>{error}</Text>}
-
       <Pressable style={s.button} onPress={submit} disabled={busy}>
         {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.buttonText}>ورود</Text>}
       </Pressable>
-
-      <Text style={s.hint}>
-        رمز برنامه را در وردپرس بسازید: کاربران ← پروفایل ← رمزهای برنامه (Application Passwords)
-      </Text>
+      <Text style={s.hint}>رمز برنامه را در وردپرس بسازید: کاربران ← پروفایل ← رمزهای برنامه (Application Passwords)</Text>
     </View>
   );
 }
