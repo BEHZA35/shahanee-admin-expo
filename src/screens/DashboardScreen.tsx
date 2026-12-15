@@ -58,7 +58,7 @@ const makeStyles = (t: Palette) =>
     bannerTitle: { fontSize: 17, color: '#FFFFFF', fontFamily: 'IRANYekanX-Bold', textAlign: 'right', marginBottom: 5 },
     bannerSub: { fontSize: 10, color: '#E1F5F3', fontFamily: 'IRANYekanX', textAlign: 'right', lineHeight: 17 },
 
-    grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', direction: 'rtl' },
     stat: {
       width: '48%',
       backgroundColor: t.card,
@@ -340,7 +340,7 @@ export default function DashboardScreen() {
       <View style={s.header}>
         <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 7 }}>
           {localAvatarUri ? <Image source={{ uri: localAvatarUri }} style={s.avatar} /> : localAvatarPreset ? <AvatarIllustration preset={localAvatarPreset} size={44} /> : user?.avatar_urls?.['96'] ? <Image source={{ uri: user.avatar_urls['96'] }} style={s.avatar} /> : <View style={s.avatar} />}
-          {localLockConfigured && <Pressable onPress={lockApp} accessibilityRole="button" accessibilityLabel="قفل برنامه" style={{ height: 42, paddingHorizontal: 10, borderRadius: 13, flexDirection: 'row-reverse', alignItems: 'center', gap: 5, backgroundColor: '#FCE8E6', borderWidth: 1, borderColor: '#F3C5C1' }}><Ionicons name="log-out-outline" size={17} color="#B3261E" /><Text style={{ color: '#B3261E', fontSize: 10, fontFamily: 'IRANYekanX-Bold' }}>خروج</Text></Pressable>}
+          {localLockConfigured && <Pressable onPress={lockApp} accessibilityRole="button" accessibilityLabel="قفل برنامه" hitSlop={8} style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FCE8E6', borderWidth: 1, borderColor: '#F3C5C1' }}><Ionicons name="power" size={21} color="#B3261E" /></Pressable>}
         </View>
         <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
         <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 7 }}><Pressable onPress={() => setMode(isDark ? 'light' : 'dark')} style={[s.bell, { backgroundColor: t.card, borderRadius: 15, borderWidth: 1, borderColor: t.border }]}><Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={21} color={t.orange} /></Pressable><Pressable onPress={() => navigation.navigate('orders')} style={[s.bell, { backgroundColor: t.card, borderRadius: 15, borderWidth: 1, borderColor: t.border }]}>
