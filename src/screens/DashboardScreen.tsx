@@ -13,6 +13,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as SecureStore from 'expo-secure-store';
+import AvatarIllustration from '../components/AvatarIllustration';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, Line, Circle, Rect, Ellipse } from 'react-native-svg';
 import { useTheme, Palette, useThemeMode } from '../theme';
 import { useNavigation } from '@react-navigation/native';
@@ -277,6 +279,12 @@ export default function DashboardScreen() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [localAvatarUri, setLocalAvatarUri] = useState<string | null>(null);
+  const [localAvatarPreset, setLocalAvatarPreset] = useState('woman1');
+  useEffect(() => {
+    SecureStore.getItemAsync('shahanee_avatar_uri').then(setLocalAvatarUri).catch(() => {});
+    SecureStore.getItemAsync('shahanee_avatar_preset').then((value) => { if (value) setLocalAvatarPreset(value); }).catch(() => {});
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -331,7 +339,7 @@ export default function DashboardScreen() {
       {/* سربرگ با لوگوی واقعاً وسط‌چین */}
       <View style={s.header}>
         <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 7 }}>
-          {user?.avatar_urls?.['96'] ? <Image source={{ uri: user.avatar_urls['96'] }} style={s.avatar} /> : <View style={s.avatar} />}
+          {localAvatarUri ? <Image source={{ uri: localAvatarUri }} style={s.avatar} /> : localAvatarPreset ? <AvatarIllustration preset={localAvatarPreset} size={44} /> : user?.avatar_urls?.['96'] ? <Image source={{ uri: user.avatar_urls['96'] }} style={s.avatar} /> : <View style={s.avatar} />}
           {localLockConfigured && <Pressable onPress={lockApp} accessibilityRole="button" accessibilityLabel="قفل برنامه" style={{ height: 42, paddingHorizontal: 10, borderRadius: 13, flexDirection: 'row-reverse', alignItems: 'center', gap: 5, backgroundColor: '#FCE8E6', borderWidth: 1, borderColor: '#F3C5C1' }}><Ionicons name="log-out-outline" size={17} color="#B3261E" /><Text style={{ color: '#B3261E', fontSize: 10, fontFamily: 'IRANYekanX-Bold' }}>خروج</Text></Pressable>}
         </View>
         <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
