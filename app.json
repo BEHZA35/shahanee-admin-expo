@@ -21,7 +21,8 @@
         {
           "photosPermission": "برای افزودن تصاویر محصولات شاهانه، به دسترسی گالری نیاز داریم."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "android": {
       "package": "ir.shahanee.admin"
