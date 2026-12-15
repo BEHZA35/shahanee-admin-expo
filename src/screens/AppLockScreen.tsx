@@ -6,7 +6,7 @@ import { useAuth } from '../auth';
 
 export default function AppLockScreen() {
   const t = useTheme();
-  const { unlockLocal, unlockBiometric, biometricEnabled } = useAuth();
+  const { unlockLocal, unlockBiometric, biometricEnabled, connectionIssue } = useAuth();
   const [username,setUsername]=useState('');
   const [password,setPassword]=useState('');
   const [busy,setBusy]=useState(false);
@@ -17,7 +17,7 @@ export default function AppLockScreen() {
     <Text style={[styles.title,{color:t.text}]}>ورود امن به شاهانه</Text>
     <TextInput value={username} onChangeText={setUsername} autoCapitalize="none" placeholder="نام کاربری اپلیکیشن" placeholderTextColor={t.muted} style={[styles.input,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/>
     <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="رمز عبور اپلیکیشن" placeholderTextColor={t.muted} style={[styles.input,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/>
-    {!!error&&<Text style={styles.error}>{error}</Text>}
+    {connectionIssue&&<Text style={styles.error}>قفل اپ درست است؛ اما اتصال وردپرس برقرار نشد. اطلاعات REST API یا دسترسی افزونه امنیتی سایت را بررسی کنید.</Text>}{!!error&&<Text style={styles.error}>{error==='connection_error'?'اتصال وردپرس ناموفق بود. صفحه ورود وردپرس را بررسی کنید.':error}</Text>}
     <Pressable disabled={busy} onPress={()=>run(()=>unlockLocal(username,password))} style={[styles.button,{backgroundColor:t.orange}]}>{busy?<ActivityIndicator color="#fff"/>:<Text style={styles.buttonText}>ورود با رمز شخصی</Text>}</Pressable>
     {biometricEnabled&&<Pressable disabled={busy} onPress={()=>run(unlockBiometric)} style={[styles.button,{backgroundColor:t.teal}]}><Ionicons name="finger-print" size={22} color="#fff"/><Text style={styles.buttonText}>ورود با اثر انگشت</Text></Pressable>}
   </View>;
