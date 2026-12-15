@@ -71,6 +71,17 @@ async function request<T>(path: string, query: Record<string, string | number> =
   };
 }
 
+export type WpStaff = { id: number; name: string; email: string; roles: string[]; username?: string };
+
+export async function fetchStaff() {
+  const r = await request<WpStaff[]>('/wp/v2/users', { per_page: 100, context: 'edit' });
+  return r.data.filter(u => u.roles?.includes('administrator') || u.roles?.includes('shop_manager'));
+}
+
+export async function createShopManager(input: { username: string; name: string; email: string; password: string }) {
+  return writeRequest<WpStaff>('/wp/v2/users', 'POST', { ...input, roles: ['shop_manager'] });
+}
+
 export async function login(c: Credentials): Promise<WpUser> {
   // وردپرس رمز برنامه را با فاصله‌های نمایشی گروه‌بندی می‌کند؛ فاصله‌ها حذف می‌شوند.
   creds = {
