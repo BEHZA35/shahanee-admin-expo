@@ -22,7 +22,7 @@ const s=StyleSheet.create({
  action:{flexDirection:'row-reverse',alignItems:'center',justifyContent:'center',gap:7,paddingVertical:11,paddingHorizontal:13,borderRadius:11,flex:1},
  badge:{paddingHorizontal:9,paddingVertical:5,borderRadius:20},
 });
-const STATUS:Record<string,string>={pending:'در انتظار پرداخت',processing:'در حال انجام',on-hold:'در انتظار بررسی',completed:'تکمیل‌شده',cancelled:'لغوشده',refunded:'مستردشده',failed:'ناموفق'};
+const STATUS:Record<string,string>={pending:'در انتظار پرداخت',processing:'در حال انجام','on-hold':'در انتظار بررسی',completed:'تکمیل‌شده',cancelled:'لغوشده',refunded:'مستردشده',failed:'ناموفق'};
 const addressText=(a?:WcCustomer['billing'])=>a?[a.address_1,a.address_2,a.city,a.state,a.postcode,a.country].filter(Boolean).join('، '):'';
 const fullName=(u:WcCustomer)=>[u.first_name,u.last_name].filter(Boolean).join(' ')||u.username||'مشتری';
 
@@ -51,7 +51,7 @@ export default function CustomersScreen(){
    <Text style={[s.meta,{color:t.muted}]}>{selected.email||'ایمیل ثبت نشده'} · {selected.billing?.phone||'تلفن ثبت نشده'}</Text>
    <View style={[s.row,{gap:9,marginTop:15}]}>
     <Pressable onPress={()=>contact('phone')} style={[s.action,{backgroundColor:t.teal}]}><Ionicons name="call-outline" size={16} color="#fff"/><Text style={{color:'#fff',fontSize:11}}>تماس</Text></Pressable>
-    <Pressable onPress={()=>contact('email')} style={[s.action,{backgroundColor:t.orange||'#FF8A00'}]}><Ionicons name="mail-outline" size={16} color="#fff"/><Text style={{color:'#fff',fontSize:11}}>ایمیل</Text></Pressable>
+    <Pressable onPress={()=>contact('email')} style={[s.action,{backgroundColor:'#FF8A00'}]}><Ionicons name="mail-outline" size={16} color="#fff"/><Text style={{color:'#fff',fontSize:11}}>ایمیل</Text></Pressable>
    </View>
   </View>
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
@@ -65,7 +65,7 @@ export default function CustomersScreen(){
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>{section('نام گیرنده',[selected.shipping?.first_name,selected.shipping?.last_name].filter(Boolean).join(' '))}{section('نشانی',addressText(selected.shipping)||'نشانی ارسال جداگانه ثبت نشده است')}</View>
   <View style={[s.row,{marginTop:8,marginBottom:9}]}><Text style={[s.sectionTitle,{color:t.text,margin:0}]}>تاریخچه سفارش‌ها</Text><Text style={{color:t.muted,fontSize:10}}>{faNum(orders.length)} سفارش اخیر</Text></View>
   {ordersLoading?<ActivityIndicator color={t.teal} style={{marginTop:20}}/>:orders.length?orders.map(o=><View key={o.id} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
-   <View style={s.row}><Text style={[s.name,{color:t.text}]}>سفارش #{faNum(o.id)}</Text><View style={[s.badge,{backgroundColor:t.softTeal||'#E8F6F5'}]}><Text style={{color:t.teal,fontSize:10}}>{STATUS[o.status]||o.status}</Text></View></View>
+   <View style={s.row}><Text style={[s.name,{color:t.text}]}>سفارش #{faNum(o.id)}</Text><View style={[s.badge,{backgroundColor:'#E8F6F5'}]}><Text style={{color:t.teal,fontSize:10}}>{STATUS[o.status]||o.status}</Text></View></View>
    <Text style={[s.meta,{color:t.muted}]}>{faDate(o.date_created)} · {o.payment_method_title||'روش پرداخت نامشخص'}</Text>
    {(o.line_items||[]).slice(0,4).map(line=><View key={line.id} style={[s.row,{marginTop:7}]}><Text style={{color:t.muted,fontSize:10}}>{faNum(line.quantity)} عدد</Text><Text numberOfLines={1} style={{color:t.text,fontSize:10,flex:1,textAlign:'right',marginLeft:8}}>{line.name}</Text></View>)}
    {(o.line_items||[]).length>4&&<Text style={{color:t.muted,fontSize:9,textAlign:'right',marginTop:5}}>و {faNum(o.line_items.length-4)} قلم دیگر</Text>}
