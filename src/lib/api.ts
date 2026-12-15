@@ -317,9 +317,10 @@ export async function deleteCategory(id: number) {
 export type WcOrderFull = {
   id: number; status: string; total: string; currency: string;
   date_created: string; payment_method_title: string;
-  billing: { first_name: string; last_name: string; phone: string; email: string };
+  billing: { first_name: string; last_name: string; phone: string; email: string; address_1?: string; address_2?: string; city?: string; state?: string; postcode?: string; country?: string };
+  shipping?: { first_name?: string; last_name?: string; address_1?: string; address_2?: string; city?: string; state?: string; postcode?: string; country?: string; phone?: string };
   line_items: { id: number; product_id: number; variation_id: number; name: string; quantity: number; total: string; total_tax?: string }[];
-  shipping_lines?: { total: string }[];
+  shipping_lines?: { total: string; method_title?: string }[];
   tax_lines?: { tax_total: string; shipping_tax_total?: string }[];
   refunds?: { total: string }[];
 };

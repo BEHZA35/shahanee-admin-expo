@@ -62,8 +62,9 @@ export default function OrdersScreen(){
   try{const r=await fetchOrderRefunds(id);Alert.alert('سوابق بازپرداخت سفارش #'+id,r.data.length?r.data.map(x=>`بازپرداخت #${x.id} · ${faGroup(Number(x.amount))} · ${faDate(x.date_created)}\n${x.reason||'بدون توضیح'}`).join('\n\n'):'برای این سفارش سابقه بازپرداختی ثبت نشده است.');}
   catch(e:any){Alert.alert('دریافت سوابق بازپرداخت ناموفق بود',String(e?.message||''));}
  };
+ const address=(a:any)=>[a?.address_1,a?.address_2,a?.city,a?.state,a?.postcode,a?.country].filter(Boolean).join('، ')||'ثبت نشده';
  const details=(o:WcOrderFull)=>Alert.alert('جزئیات سفارش #'+o.id,
-  `مشتری: ${o.billing?.first_name||''} ${o.billing?.last_name||''}\nتلفن: ${o.billing?.phone||'—'}\nایمیل: ${o.billing?.email||'—'}\nپرداخت: ${o.payment_method_title||'—'}\nتاریخ: ${faDate(o.date_created)}\n\nاقلام:\n${(o.line_items||[]).map(x=>`${x.name} × ${x.quantity} — ${faGroup(Number(x.total))}`).join('\n')||'بدون قلم'}`);
+  `مشتری: ${o.billing?.first_name||''} ${o.billing?.last_name||''}\nتلفن: ${o.billing?.phone||'—'}\nایمیل: ${o.billing?.email||'—'}\n\nنشانی صورتحساب:\n${address(o.billing)}\n\nنشانی ارسال:\n${address(o.shipping||o.billing)}\n\nروش پرداخت: ${o.payment_method_title||'—'}\nروش ارسال: ${o.shipping_lines?.map(x=>x.method_title).filter(Boolean).join('، ')||'—'}\nهزینه ارسال: ${faGroup((o.shipping_lines||[]).reduce((n,x)=>n+Number(x.total||0),0))}\nتاریخ: ${faDate(o.date_created)}\n\nاقلام:\n${(o.line_items||[]).map(x=>`${x.name} × ${x.quantity} — ${faGroup(Number(x.total))}`).join('\n')||'بدون قلم'}`);
  return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content}>
   <Text style={[s.title,{color:t.text}]}>مدیریت سفارش‌ها</Text>
   <Text style={[s.sub,{color:t.muted}]}>جست‌وجو، مشاهده جزئیات و به‌روزرسانی مستقیم سفارش‌های ووکامرس</Text>
