@@ -271,7 +271,7 @@ async function writeRequest<T>(path: string, method: 'POST' | 'PUT' | 'DELETE', 
 }
 
 export async function fetchProducts(page = 1, search = '') {
-  return request<WcProduct[]>('/wc/v3/products', { per_page: 30, page, orderby: 'date', order: 'desc', ...(search ? { search } : {}) });
+  return request<WcProduct[]>('/wc/v3/products', { per_page: 30, page, orderby: 'registered_date', order: 'desc', ...(search ? { search } : {}) });
 }
 
 export async function fetchCategories(page = 1) {
