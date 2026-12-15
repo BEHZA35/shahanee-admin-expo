@@ -15,6 +15,7 @@ export type WcOrder = {
   status: string;
   total: string;
   date_created: string;
+  currency?: string;
 };
 
 export type DashboardData = {
@@ -132,7 +133,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
   const prev7From = today - 13 * DAY;
   const last30From = today - 29 * DAY;
 
-  const [all, recent, sales, monthSales, products, customers, newCustomers, pending, stockItems, topSellers, categories, generalSettings] = await Promise.all([
+  const [all, recent, sales, monthSales, products, customers, newCustomers, pending, processing, onHold, stockItems, topSellers, categories, generalSettings] = await Promise.all([
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1 }),
     fetchOrdersSince(last30From),
     request<{ total_sales: string }>('/wc/v3/reports/sales', { period: 'year' }),
@@ -140,7 +141,9 @@ export async function fetchDashboard(): Promise<DashboardData> {
     request<unknown[]>('/wc/v3/products', { per_page: 1, status: 'publish' }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1 }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1, after: new Date(last30From).toISOString() }),
-    request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'pending,processing,on-hold' }),
+    request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'pending' }),
+    request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'processing' }),
+    request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'on-hold' }),
     request<WcProduct[]>('/wc/v3/products', { per_page: 100, status: 'publish' }),
     request<{ product_id: number; title: string; quantity: number }[]>('/wc/v3/reports/top_sellers', { date_min: new Date(last30From).toISOString().slice(0,10), date_max: now.toISOString().slice(0,10) }).catch(() => ({ data: [], total: 0, totalPages: 1 })),
     request<{ category_id: number; category_name: string; total_sales: string }[]>('/wc/v3/reports/products/categories', { date_min: new Date(last30From).toISOString().slice(0,10), date_max: now.toISOString().slice(0,10) }).catch(() => ({ data: [], total: 0, totalPages: 1 })),
@@ -170,14 +173,14 @@ export async function fetchDashboard(): Promise<DashboardData> {
     totalOrders: all.total,
     revenue: Number(sales.data.total_sales) || 0,
     monthlyRevenue: Number(monthSales.data.total_sales) || 0,
-    currency: generalSettings.data.find(x => x.id === 'currency')?.value || recent.find(o => (o as any).currency)?.currency || 'IRT',
+    currency: generalSettings.data.find(x => x.id === 'currency')?.value || recent.find(o => o.currency)?.currency || 'IRT',
     averageOrderValue: curOrders.length ? sum(curOrders) / curOrders.length : 0,
     revenueDelta: pct(sum(curOrders), sum(prevOrders)),
     ordersDelta: pct(curOrders.length, prevOrders.length),
     newCustomers: newCustomers.total,
     totalCustomers: customers.total,
     activeProducts: products.total,
-    pendingOrders: pending.total,
+    pendingOrders: pending.total + processing.total + onHold.total,
     weekly: { labels, values },
     lowStockProducts: stockItems.data.filter(p => p.manage_stock && p.stock_quantity !== null && p.stock_quantity > 0 && p.stock_quantity <= 3).map(p => ({ id: p.id, name: p.name, stock_quantity: Number(p.stock_quantity) })),
     outOfStockProducts: stockItems.data.filter(p => p.stock_status === 'outofstock').map(p => ({ id: p.id, name: p.name })),
