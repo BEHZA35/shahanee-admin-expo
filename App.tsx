@@ -45,10 +45,9 @@ function Tabs() {
           height: 78,
           paddingTop: 8,
           paddingBottom: 10,
-          flexDirection: 'row-reverse',
           direction: 'rtl',
         },
-        tabBarItemStyle: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center' },
+        tabBarItemStyle: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', direction: 'rtl' },
         tabBarIconStyle: { marginTop: 0, marginBottom: 2 },
         tabBarLabelStyle: {
           fontFamily: 'IRANYekanX',
