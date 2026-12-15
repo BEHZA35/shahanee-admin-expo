@@ -253,9 +253,9 @@ export type WcOrderFull = {
   line_items: { id: number; name: string; quantity: number; total: string }[];
 };
 
-export async function fetchOrders(page = 1, status = '') {
+export async function fetchOrders(page = 1, status = '', search = '') {
   return request<WcOrderFull[]>('/wc/v3/orders', {
-    per_page: 30, page, orderby: 'date', order: 'desc', ...(status ? { status } : {}),
+    per_page: 30, page, orderby: 'date', order: 'desc', ...(status ? { status } : {}), ...(search ? { search } : {}),
   });
 }
 
