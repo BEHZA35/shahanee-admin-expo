@@ -26,6 +26,7 @@ export type DashboardData = {
   activeProducts: number;
   pendingOrders: number;
   weekly: { labels: string[]; values: number[] };
+  lowStockProducts: { id: number; name: string; stock_quantity: number }[];
 };
 
 const PAID = ['completed', 'processing', 'on-hold'];
@@ -110,12 +111,13 @@ export async function fetchDashboard(): Promise<DashboardData> {
   const last7From = today - 6 * DAY;
   const prev7From = today - 13 * DAY;
 
-  const [all, recent, sales, products, customers] = await Promise.all([
+  const [all, recent, sales, products, customers, stockItems] = await Promise.all([
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1 }),
     fetchOrdersSince(prev7From),
     request<{ total_sales: string }>('/wc/v3/reports/sales', { period: 'year' }),
     request<unknown[]>('/wc/v3/products', { per_page: 1, status: 'publish' }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1 }),
+    request<WcProduct[]>('/wc/v3/products', { per_page: 100, status: 'publish', stock_status: 'instock', orderby: 'stock_quantity', order: 'asc' }),
   ]);
 
   const paid = recent.filter((o) => PAID.includes(o.status));
@@ -146,6 +148,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
     activeProducts: products.total,
     pendingOrders: recent.filter((o) => o.status === 'processing' || o.status === 'on-hold').length,
     weekly: { labels, values },
+    lowStockProducts: stockItems.data.filter(p => p.stock_quantity !== null && p.stock_quantity <= 3).map(p => ({ id: p.id, name: p.name, stock_quantity: Number(p.stock_quantity) })),
   };
 }
 
