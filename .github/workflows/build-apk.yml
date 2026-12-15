@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: shahanee-admin-android-build
+  cancel-in-progress: true
+
 jobs:
   build-android:
     name: Build Android APK
