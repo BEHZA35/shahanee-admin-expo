@@ -12,6 +12,9 @@ import LoginScreen from './src/screens/LoginScreen';
 import OrdersScreen from './src/screens/OrdersScreen';
 import ReportsScreen from './src/screens/ReportsScreen';
 import MoreScreen from './src/screens/MoreScreen';
+import CatalogScreen from './src/screens/CatalogScreen';
+import CustomersScreen from './src/screens/CustomersScreen';
+import SettingsScreen from './src/screens/SettingsScreen';
 import AppLockScreen from './src/screens/AppLockScreen';
 
 I18nManager.allowRTL(true);
@@ -55,6 +58,9 @@ function Tabs() {
       <Tab.Screen name="orders" component={OrdersScreen} options={{ tabBarLabel: 'سفارش‌ها' }} />
       <Tab.Screen name="reports" component={ReportsScreen} options={{ tabBarLabel: 'گزارش‌ها' }} />
       <Tab.Screen name="more" component={MoreScreen} options={{ tabBarLabel: 'همه بخش‌ها' }} />
+      <Tab.Screen name="catalog" component={CatalogScreen} options={{ tabBarButton: () => null }} />
+      <Tab.Screen name="customers" component={CustomersScreen} options={{ tabBarButton: () => null }} />
+      <Tab.Screen name="settings" component={SettingsScreen} options={{ tabBarButton: () => null }} />
     </Tab.Navigator>
   );
 }
