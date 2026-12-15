@@ -1,6 +1,9 @@
+import React, { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
-// تم تیرهٔ شاهانه با زمینهٔ ذغالی؛ فیروزه‌ای فقط رنگ تأکیدی برند است.
+export type ThemeMode = 'system' | 'light' | 'dark';
+const MODE_KEY = 'shahanee_theme_mode';
 export const palettes = {
   light: {
     bg: '#F6F4F0', card: '#FFFFFF', border: '#E4E0D9',
@@ -18,6 +21,16 @@ export const palettes = {
   },
 };
 export type Palette = typeof palettes.light;
-export function useTheme(): Palette {
-  return palettes[useColorScheme() === 'dark' ? 'dark' : 'light'];
+type ThemeContextValue = { mode: ThemeMode; resolved: 'light' | 'dark'; setMode: (mode: ThemeMode) => Promise<void> };
+const ThemeContext = createContext<ThemeContextValue>({ mode: 'system', resolved: 'dark', setMode: async () => {} });
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const system = useColorScheme();
+  const [mode, setModeState] = useState<ThemeMode>('system');
+  useEffect(() => { SecureStore.getItemAsync(MODE_KEY).then(v => { if (v === 'light' || v === 'dark' || v === 'system') setModeState(v); }).catch(() => {}); }, []);
+  const setMode = async (next: ThemeMode) => { setModeState(next); await SecureStore.setItemAsync(MODE_KEY, next); };
+  const resolved = mode === 'system' ? (system === 'light' ? 'light' : 'dark') : mode;
+  const value = useMemo(() => ({ mode, resolved, setMode }), [mode, resolved]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
+export function useThemeMode() { return useContext(ThemeContext); }
+export function useTheme(): Palette { return palettes[useThemeMode().resolved]; }
