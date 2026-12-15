@@ -42,6 +42,8 @@ export default function CatalogScreen() {
   const [search, setSearch] = useState('');
   const [productPage, setProductPage] = useState(1);
   const [productTotalPages, setProductTotalPages] = useState(1);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'publish' | 'draft'>('all');
+  const [stockFilter, setStockFilter] = useState<'all' | 'instock' | 'outofstock'>('all');
   const [editingProduct, setEditingProduct] = useState<WcProduct | null>(null);
   const [editingCategory, setEditingCategory] = useState<WcCategory | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -87,14 +89,14 @@ export default function CatalogScreen() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [p, c] = await Promise.all([fetchProducts(productPage, search), fetchCategories()]);
+      const [p, c] = await Promise.all([fetchProducts(productPage, search, { status: statusFilter, stockStatus: stockFilter }), fetchCategories()]);
       setProducts(p.data);
       setProductTotalPages(Math.max(1, p.totalPages));
       setCategories(c.data);
     } catch (e: any) {
       Alert.alert('خطا در دریافت اطلاعات', String(e?.message || 'اتصال به ووکامرس برقرار نشد.'));
     } finally { setLoading(false); }
-  }, [search, productPage]);
+  }, [search, productPage, statusFilter, stockFilter]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -318,6 +320,16 @@ export default function CatalogScreen() {
           </View>
         ) : <>
           {mode === 'products' && <TextInput value={search} onChangeText={value => { setSearch(value); setProductPage(1); }} placeholder="جست‌وجوی نام محصول…" placeholderTextColor={t.muted} style={[styles.search, { backgroundColor: t.card, borderColor: t.border, color: t.text }]} />}
+          {mode === 'products' && <>
+            <Text style={{ color: t.muted, fontSize: 11, textAlign: 'right', marginBottom: 7, fontFamily: 'IRANYekanX-Bold' }}>وضعیت انتشار</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', gap: 7, marginBottom: 10 }}>
+              {([{ value: 'all', label: 'همه' }, { value: 'publish', label: 'منتشرشده' }, { value: 'draft', label: 'پیش‌نویس' }] as const).map(item => <Pressable key={item.value} onPress={() => { setStatusFilter(item.value); setProductPage(1); }} style={[styles.chip, { borderColor: statusFilter === item.value ? t.teal : t.border, backgroundColor: statusFilter === item.value ? t.teal : t.card }]}><Text style={{ color: statusFilter === item.value ? '#fff' : t.text, fontSize: 11, fontFamily: 'IRANYekanX' }}>{item.label}</Text></Pressable>)}
+            </ScrollView>
+            <Text style={{ color: t.muted, fontSize: 11, textAlign: 'right', marginBottom: 7, fontFamily: 'IRANYekanX-Bold' }}>وضعیت موجودی</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', gap: 7, marginBottom: 12 }}>
+              {([{ value: 'all', label: 'همه' }, { value: 'instock', label: 'موجود' }, { value: 'outofstock', label: 'ناموجود' }] as const).map(item => <Pressable key={item.value} onPress={() => { setStockFilter(item.value); setProductPage(1); }} style={[styles.chip, { borderColor: stockFilter === item.value ? t.teal : t.border, backgroundColor: stockFilter === item.value ? t.teal : t.card }]}><Text style={{ color: stockFilter === item.value ? '#fff' : t.text, fontSize: 11, fontFamily: 'IRANYekanX' }}>{item.label}</Text></Pressable>)}
+            </ScrollView>
+          </>}
           <Pressable onPress={() => mode === 'products' ? startProduct() : startCategory()} style={[styles.action, { backgroundColor: t.teal }]}>
             <Ionicons name="add-circle-outline" size={20} color="#fff" />
             <Text style={{ color: '#fff', fontFamily: 'IRANYekanX-Bold' }}>{mode === 'products' ? 'افزودن محصول' : 'افزودن دسته‌بندی'}</Text>
