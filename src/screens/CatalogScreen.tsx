@@ -256,6 +256,9 @@ export default function CatalogScreen() {
                 })}
                 <Text style={[styles.note, { color: t.muted }]}>برای هر ترکیب سایز و رنگ، قیمت، موجودی و شناسه مستقل ثبت می‌شود. مقادیر پیش‌فرض فقط برای خانه‌های خالی استفاده می‌شوند.</Text>
               </> : <>
+              <Text style={[styles.fieldLabel, { color: t.muted }]}>بهای تمام‌شده هر واحد (تومان)</Text>
+              <TextInput value={costPrice} onChangeText={setCostPrice} keyboardType="decimal-pad" placeholder="هزینه خرید هر واحد" placeholderTextColor={t.muted} style={[styles.field,{color:t.text,borderColor:t.border}]}/>
+              <Text style={[styles.note,{color:t.muted}]}>برای گزارش سود، هزینه خرید هر محصول را وارد کنید. هزینه تنوع‌های متغیر باید جداگانه تکمیل شود.</Text>
               <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت اصلی (تومان)</Text>
               <TextInput value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="مثلاً ۵۵۵۰۰۰" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
               <Text style={[styles.fieldLabel, { color: t.muted }]}>قیمت تخفیف (اختیاری)</Text>
