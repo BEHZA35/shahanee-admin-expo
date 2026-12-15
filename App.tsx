@@ -88,7 +88,12 @@ function Root() {
   return <NavigationContainer>{user ? <Tabs /> : <LoginScreen />}</NavigationContainer>;
 }
 
-function AppShell() {\n  const { resolved } = useThemeMode();\n  return <><StatusBar style={resolved === 'dark' ? 'light' : 'dark'} /><Root /></>;\n}\n\nexport default function App() {
+function AppShell() {
+  const { resolved } = useThemeMode();
+  return <><StatusBar style={resolved === 'dark' ? 'light' : 'dark'} /><Root /></>;
+}
+
+export default function App() {
   const [loaded, fontError] = useFonts({
     IRANYekanX: require('./assets/fonts/IRANYekanX-Regular.ttf'),
     'IRANYekanX-Bold': require('./assets/fonts/IRANYekanX-Bold.ttf'),
