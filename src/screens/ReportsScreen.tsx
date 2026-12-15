@@ -45,11 +45,16 @@ export default function ReportsScreen(){
     ['سفارش‌های در انتظار/پردازش',data.pendingOrders],
     ['کل مشتریان',data.totalCustomers],
     ['مشتریان جدید ۳۰ روز اخیر',data.newCustomers],
+    ['مشتریان جدید ۳۰ روز اخیر',data.newCustomers],
     ['محصولات فعال',data.activeProducts],
     [],
     ['فروش هفت روز اخیر'],
     ['روز','مبلغ'],
     ...data.weekly.labels.map((label,i)=>[label,data.weekly.values[i]]),
+    [],
+    ['مشتریان جدیدتر'],
+    ['نام','ایمیل','تعداد سفارش','مجموع خرید'],
+    ...data.recentCustomers.map(u=>[u.name,u.email,u.orders,u.spent]),
     [],
     ['پرفروش‌ها ۳۰ روز اخیر'],
     ['محصول','تعداد فروش'],
@@ -98,6 +103,10 @@ export default function ReportsScreen(){
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
     <Text style={[s.sectionTitle,{color:t.text}]}>پرفروش‌ترین محصولات ۳۰ روز اخیر</Text>
     {data.topProducts.length?data.topProducts.map((p,i)=><View key={p.id} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.teal,width:24,fontFamily:'IRANYekanX-Bold'}}>{faNum(i+1)}</Text><Text numberOfLines={1} style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.muted,fontSize:10,marginStart:8}}>{faNum(p.quantity)} عدد</Text></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>گزارش پرفروش‌ها موجود نیست یا فروشی ثبت نشده است.</Text>}
+   </View>
+   <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
+    <Text style={[s.sectionTitle,{color:t.text}]}>مشتریان تازه‌ثبت‌نام‌شده</Text>
+    {data.recentCustomers.length?data.recentCustomers.map(u=><View key={u.id} style={[s.row,{borderBottomColor:t.border}]}><View style={{flex:1}}><Text style={{color:t.text,textAlign:'right',fontSize:11}}>{u.name}</Text><Text style={{color:t.muted,textAlign:'right',fontSize:9,marginTop:3}}>{u.email}</Text></View><View style={{alignItems:'flex-end',marginStart:8}}><Text style={{color:t.teal,fontSize:10}}>{faNum(u.orders)} سفارش</Text><Text style={{color:t.muted,fontSize:9,marginTop:3}}>{faGroup(u.spent)} {currencyLabel(data.currency)}</Text></View></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>مشتری تازه‌ای برای نمایش دریافت نشد.</Text>}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
     <Text style={[s.sectionTitle,{color:t.text}]}>عملکرد دسته‌بندی‌ها ۳۰ روز اخیر</Text>
