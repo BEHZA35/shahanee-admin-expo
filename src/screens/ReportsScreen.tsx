@@ -99,11 +99,11 @@ export default function ReportsScreen(){
   {loading?<ActivityIndicator color={t.teal} style={{marginTop:30}}/>:data?<>
    <View style={s.grid}>
     {[{l:'درآمد سال جاری',v:faGroup(data.revenue)+' '+currencyLabel(data.currency)},{l:'درآمد ماه جاری',v:faGroup(data.monthlyRevenue)+' '+currencyLabel(data.currency)},{l:'میانگین مبلغ سفارش',v:faGroup(data.averageOrderValue)+' '+currencyLabel(data.currency)},{l:'کل سفارش‌ها',v:faGroup(data.totalOrders)},{l:'سفارش‌های در انتظار و پردازش',v:faGroup(data.pendingOrders)},{l:'کل مشتریان',v:faGroup(data.totalCustomers)},{l:'مشتریان جدید ۳۰ روز اخیر',v:faGroup(data.newCustomers)},{l:'محصولات فعال',v:faGroup(data.activeProducts)}].map(x=><View key={x.l} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}><Text style={[s.label,{color:t.muted}]}>{x.l}</Text><Text style={[s.value,{color:t.text}]}>{x.v}</Text></View>)}
-    <Text style={{color:t.muted,textAlign:'right',fontSize:9,marginTop:8}}>{series?.note}</Text>
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
-    <Text style={[s.sectionTitle,{color:t.text}]}>فروش هفت روز اخیر</Text>
+    <Text style={[s.sectionTitle,{color:t.text}]}>روند فروش در بازه انتخاب‌شده</Text>
     <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:5}}>جمع فروش بازه انتخاب‌شده: {faGroup(weekTotal)} {currencyLabel(data.currency)}</Text>
+    <Text style={{color:t.muted,textAlign:'right',fontSize:9,marginTop:8}}>{series?.note}</Text>
     {weekTotal<=0?<Text style={{color:t.muted,textAlign:'center',fontSize:12,marginTop:22}}>در بازه انتخاب‌شده فروش ثبت‌شده‌ای وجود ندارد.</Text>:(series?.labels||[]).map((day,i)=><View key={day+i} style={s.day}><Text style={{color:t.muted,fontSize:10,width:54,textAlign:'right'}}>{day}</Text><View style={[s.barBg,{backgroundColor:t.border}]}><View style={[s.bar,{width:`${Math.max(0,((series?.values[i]||0)/max)*100)}%`,backgroundColor:t.teal}]}/></View><Text style={{color:t.text,fontSize:10,width:76,textAlign:'left'}}>{faGroup(series?.values[i]||0)}</Text></View>)}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
