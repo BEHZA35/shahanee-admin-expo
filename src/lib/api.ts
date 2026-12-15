@@ -279,6 +279,15 @@ export type WcOrderFull = {
   line_items: { id: number; name: string; quantity: number; total: string }[];
 };
 
+export type WcCustomer = {
+  id: number; first_name: string; last_name: string; email: string; username: string;
+  date_created: string; orders_count: number; total_spent: string;
+  billing?: { phone?: string };
+};
+export async function fetchCustomers(page = 1, search = '') {
+  return request<WcCustomer[]>('/wc/v3/customers', { per_page: 30, page, orderby: 'date', order: 'desc', ...(search ? { search } : {}) });
+}
+
 export async function fetchOrders(page = 1, status = '', search = '') {
   return request<WcOrderFull[]>('/wc/v3/orders', {
     per_page: 30, page, orderby: 'date', order: 'desc', ...(status ? { status } : {}), ...(search ? { search } : {}),
