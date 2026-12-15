@@ -7,7 +7,7 @@ import { fetchOrders, updateOrderStatus, fetchOrderRefunds, WcOrderFull } from '
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:16,paddingBottom:110},
- title:{fontSize:22,textAlign:'right',fontFamily:'IRANYekanX-Bold'},
+ title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:16},
  filters:{flexDirection:'row-reverse',gap:7,marginBottom:14},
  filter:{paddingVertical:9,paddingHorizontal:12,borderRadius:12,borderWidth:1},
@@ -15,8 +15,8 @@ const s=StyleSheet.create({
  search:{flex:1,borderWidth:1,borderRadius:13,paddingHorizontal:13,paddingVertical:10,textAlign:'right',fontFamily:'IRANYekanX',fontSize:12},
  card:{borderWidth:1,borderRadius:17,padding:14,marginBottom:10},
  row:{flexDirection:'row-reverse',justifyContent:'space-between',alignItems:'center'},
- name:{fontSize:14,textAlign:'right',fontFamily:'IRANYekanX-Bold'},
- meta:{fontSize:11,textAlign:'right',marginTop:5},
+ name:{fontSize:14,lineHeight:25,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
+ meta:{fontSize:11,lineHeight:21,textAlign:'right',marginTop:5,flexShrink:1},
  actions:{flexDirection:'row-reverse',flexWrap:'wrap',gap:7,marginTop:12},
  action:{paddingVertical:8,paddingHorizontal:10,borderRadius:10},
  pager:{flexDirection:'row-reverse',justifyContent:'space-between',alignItems:'center',paddingVertical:14}
