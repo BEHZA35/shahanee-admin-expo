@@ -32,6 +32,7 @@ export type DashboardData = {
   qualityIssues: { id: number; name: string; issues: string[] }[];
   topProducts: { id: number; name: string; quantity: number }[];
   categorySales: { id: number; name: string; amount: number }[];
+  recentOrders: { id: number; status: string; total: number; date: string; customer: string }[];
 };
 
 const PAID = ['completed', 'processing'];
@@ -126,7 +127,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
     request<unknown[]>('/wc/v3/customers', { per_page: 1, after: new Date(last30From).toISOString() }),
     request<WcProduct[]>('/wc/v3/products', { per_page: 100, status: 'publish' }),
     request<{ product_id: number; title: string; quantity: number }[]>('/wc/v3/reports/top_sellers', { date_min: new Date(last30From).toISOString().slice(0,10), date_max: now.toISOString().slice(0,10) }).catch(() => ({ data: [], total: 0, totalPages: 1 })),
-    request<{ category_id: number; category_name: string; amount: string }[]>('/wc/v3/reports/products/categories', { date_min: new Date(last30From).toISOString().slice(0,10), date_max: now.toISOString().slice(0,10) }).catch(() => ({ data: [], total: 0, totalPages: 1 })),
+    request<{ category_id: number; category_name: string; total_sales: string }[]>('/wc/v3/reports/products/categories', { date_min: new Date(last30From).toISOString().slice(0,10), date_max: now.toISOString().slice(0,10) }).catch(() => ({ data: [], total: 0, totalPages: 1 })),
   ]);
 
   const paid = recent.filter((o) => PAID.includes(o.status));
@@ -162,7 +163,8 @@ export async function fetchDashboard(): Promise<DashboardData> {
     outOfStockProducts: stockItems.data.filter(p => p.stock_status === 'outofstock').map(p => ({ id: p.id, name: p.name })),
     qualityIssues: products.data.map(p => ({ id: p.id, name: p.name, issues: [...(!p.sku ? ['شناسه SKU ندارد'] : []), ...(!p.images?.length ? ['تصویر ندارد'] : []), ...(!p.price ? ['قیمت ندارد'] : []), ...(!p.categories?.length ? ['دسته‌بندی ندارد'] : [])] })).filter(p => p.issues.length > 0),
     topProducts: topSellers.data.slice(0, 5).map(p => ({ id: p.product_id, name: p.title, quantity: Number(p.quantity) })),
-    categorySales: categories.data.slice(0, 8).map(p => ({ id: p.category_id, name: p.category_name, amount: Number(p.amount) })),
+    categorySales: categories.data.slice(0, 8).map(p => ({ id: p.category_id, name: p.category_name, amount: Number(p.total_sales) })),
+    recentOrders: [...recent].sort((a,b) => Date.parse(b.date_created)-Date.parse(a.date_created)).slice(0,5).map(o => ({ id:o.id, status:o.status, total:Number(o.total), date:o.date_created, customer: '' })),
   };
 }
 
