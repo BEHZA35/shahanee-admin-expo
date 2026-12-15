@@ -60,7 +60,7 @@ export default function OrdersScreen(){
  };
  const saveTracking=async()=>{
   const normalizedCode=normalizePostTrackingCode(trackingCode);
-  if(!trackingOrder||!/^\\d{24}$/.test(normalizedCode)){Alert.alert('کد رهگیری نامعتبر است','کد رهگیری مرسوله پست باید دقیقاً ۲۴ رقم باشد.');return;}
+  if(!trackingOrder||!/^\d{24}$/.test(normalizedCode)){Alert.alert('کد رهگیری نامعتبر است','کد رهگیری مرسوله پست باید دقیقاً ۲۴ رقم باشد.');return;}
   setSavingTracking(true);
   try{await updateOrderTracking(trackingOrder,normalizedCode);Alert.alert('ذخیره شد','کد رهگیری ۲۴ رقمی در اطلاعات سفارش ذخیره شد.');setTrackingOrder(null);setTrackingCode('');await load();}
   catch(e:any){Alert.alert('ذخیره کد رهگیری ناموفق بود',String(e?.message||''));}
