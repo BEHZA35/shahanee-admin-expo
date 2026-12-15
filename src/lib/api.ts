@@ -87,6 +87,10 @@ export async function createShopManager(input: { username: string; name: string;
   return writeRequest<WpStaff>('/wp/v2/users', 'POST', { ...input, roles: ['shop_manager'] });
 }
 
+export async function updateCurrentProfile(input: { name?: string; email?: string; password?: string }) {
+  return writeRequest<WpUser>('/wp/v2/users/me', 'PUT', input);
+}
+
 export async function updateShopManager(id: number, input: { name: string; email: string }) {
   return writeRequest<WpStaff>(`/wp/v2/users/${id}`, 'PUT', input);
 }
