@@ -25,7 +25,7 @@ type ThemeContextValue = { mode: ThemeMode; resolved: 'light' | 'dark'; setMode:
 const ThemeContext = createContext<ThemeContextValue>({ mode: 'system', resolved: 'dark', setMode: async () => {} });
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>('system');
+  const [mode, setModeState] = useState<ThemeMode>('dark');
   useEffect(() => { SecureStore.getItemAsync(MODE_KEY).then(v => { if (v === 'light' || v === 'dark' || v === 'system') setModeState(v); }).catch(() => {}); }, []);
   const setMode = async (next: ThemeMode) => { setModeState(next); await SecureStore.setItemAsync(MODE_KEY, next); };
   const resolved = mode === 'system' ? (system === 'light' ? 'light' : 'dark') : mode;
