@@ -65,13 +65,13 @@ function Tabs() {
         ),
       })}
     >
-      {/* ترتیب آرایه = از راست به چپ در حالت RTL */}
-      <Tab.Screen name="home" component={DashboardScreen} options={{ tabBarLabel: 'خانه' }} />
-      <Tab.Screen name="reports" component={ReportsScreen} options={{ tabBarLabel: 'گزارش‌ها' }} />
-      <Tab.Screen name="orders" component={OrdersScreen} options={{ tabBarLabel: 'سفارش‌ها', tabBarIcon: ({ color }) => <Ionicons name="bag-handle-outline" size={23} color={color} /> }} />
-      <Tab.Screen name="customers" component={CustomersScreen} options={{ tabBarLabel: 'مشتریان' }} />
-      <Tab.Screen name="settings" component={SettingsScreen} options={{ tabBarLabel: 'تنظیمات' }} />
+      {/* ترتیب صفحه‌ها معکوس است تا «خانه» در لبه راست نوار RTL قرار بگیرد. */}
       <Tab.Screen name="more" component={CatalogScreen} options={{ tabBarLabel: 'کالاها' }} />
+      <Tab.Screen name="settings" component={SettingsScreen} options={{ tabBarLabel: 'تنظیمات' }} />
+      <Tab.Screen name="customers" component={CustomersScreen} options={{ tabBarLabel: 'مشتریان' }} />
+      <Tab.Screen name="orders" component={OrdersScreen} options={{ tabBarLabel: 'سفارش‌ها', tabBarIcon: ({ color }) => <Ionicons name="bag-handle-outline" size={23} color={color} /> }} />
+      <Tab.Screen name="reports" component={ReportsScreen} options={{ tabBarLabel: 'گزارش‌ها' }} />
+      <Tab.Screen name="home" component={DashboardScreen} options={{ tabBarLabel: 'خانه' }} />
     </Tab.Navigator>
   );
 }
