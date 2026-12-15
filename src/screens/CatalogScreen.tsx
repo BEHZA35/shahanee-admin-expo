@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
 import { useTheme } from '../theme';
 import { fetchProducts, fetchCategories, saveProduct, saveCategory, saveProductVariations, fetchProductVariations, uploadProductImage, WcProduct, WcCategory } from '../lib/api';
@@ -31,6 +32,8 @@ const styles = StyleSheet.create({
 
 export default function CatalogScreen() {
   const t = useTheme();
+  const route = useRoute<any>();
+  const navigation = useNavigation<any>();
   const [mode, setMode] = useState<Mode>('products');
   const [products, setProducts] = useState<WcProduct[]>([]);
   const [categories, setCategories] = useState<WcCategory[]>([]);
@@ -126,6 +129,14 @@ export default function CatalogScreen() {
     setEditingCategory(c || null); setName(c?.name || '');
     setDescription(c?.description || ''); setParent(c?.parent || 0); setShowForm(true);
   };
+
+  useEffect(() => {
+    if (route.params?.openAddProduct) {
+      setMode('products');
+      startProduct();
+      navigation.setParams({ openAddProduct: false });
+    }
+  }, [route.params?.openAddProduct]);
 
   const chooseImages = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
