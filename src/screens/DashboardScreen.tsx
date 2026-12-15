@@ -269,7 +269,7 @@ function SalesChart({ labels, values, currency }: { labels: string[]; values: nu
 export default function DashboardScreen() {
   const t = useTheme();
   const s = useMemo(() => makeStyles(t), [t]);
-  const { user } = useAuth();
+  const { user, lockApp, localLockConfigured } = useAuth();
   const navigation = useNavigation<any>();
   const { resolved, setMode } = useThemeMode();
   const isDark = resolved === 'dark';
@@ -330,7 +330,10 @@ export default function DashboardScreen() {
     >
       {/* سربرگ با لوگوی واقعاً وسط‌چین */}
       <View style={s.header}>
-        {user?.avatar_urls?.['96'] ? <Image source={{ uri: user.avatar_urls['96'] }} style={s.avatar} /> : <View style={s.avatar} />}
+        <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 7 }}>
+          {user?.avatar_urls?.['96'] ? <Image source={{ uri: user.avatar_urls['96'] }} style={s.avatar} /> : <View style={s.avatar} />}
+          {localLockConfigured && <Pressable onPress={lockApp} accessibilityRole="button" accessibilityLabel="قفل برنامه" style={{ height: 42, paddingHorizontal: 10, borderRadius: 13, flexDirection: 'row-reverse', alignItems: 'center', gap: 5, backgroundColor: '#FCE8E6', borderWidth: 1, borderColor: '#F3C5C1' }}><Ionicons name="log-out-outline" size={17} color="#B3261E" /><Text style={{ color: '#B3261E', fontSize: 10, fontFamily: 'IRANYekanX-Bold' }}>خروج</Text></Pressable>}
+        </View>
         <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
         <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 7 }}><Pressable onPress={() => setMode(isDark ? 'light' : 'dark')} style={[s.bell, { backgroundColor: t.card, borderRadius: 15, borderWidth: 1, borderColor: t.border }]}><Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={21} color={t.orange} /></Pressable><Pressable onPress={() => navigation.navigate('orders')} style={[s.bell, { backgroundColor: t.card, borderRadius: 15, borderWidth: 1, borderColor: t.border }]}>
           <Ionicons name="notifications-outline" size={23} color={t.teal} />
