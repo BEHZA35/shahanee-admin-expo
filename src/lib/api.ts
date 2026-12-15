@@ -414,7 +414,7 @@ export function normalizePostTrackingCode(value: string) {
   return value
     .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
     .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    .replace(/\\s+/g, '');
+    .replace(/\s+/g, '');
 }
 
 export function getOrderTrackingCode(order: Pick<WcOrderFull, 'meta_data'>) {
@@ -424,7 +424,7 @@ export function getOrderTrackingCode(order: Pick<WcOrderFull, 'meta_data'>) {
 
 export async function updateOrderTracking(id: number, trackingCode: string) {
   const normalized = normalizePostTrackingCode(trackingCode);
-  if (!/^\\d{24}$/.test(normalized)) throw new Error('کد رهگیری پست باید دقیقاً ۲۴ رقم باشد.');
+  if (!/^\d{24}$/.test(normalized)) throw new Error('کد رهگیری پست باید دقیقاً ۲۴ رقم باشد.');
   return writeRequest<WcOrderFull>(`/wc/v3/orders/${id}`, 'PUT', { meta_data: [{ key: '_shahanee_tracking_number', value: normalized }] });
 }
 
