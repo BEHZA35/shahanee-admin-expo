@@ -7,17 +7,17 @@ import { createShopManager, deleteShopManager, updateShopManager, fetchDashboard
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:18,paddingBottom:110},
- title:{fontSize:22,textAlign:'right',fontFamily:'IRANYekanX-Bold'},
+ title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:18},
  card:{borderWidth:1,borderRadius:17,padding:15,marginBottom:12},
  row:{flexDirection:'row-reverse',alignItems:'center',gap:12},
- label:{fontSize:13,textAlign:'right',fontFamily:'IRANYekanX-Bold'},
- desc:{fontSize:11,textAlign:'right',marginTop:4,lineHeight:19},
+ label:{fontSize:13,lineHeight:24,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
+ desc:{fontSize:11,textAlign:'right',marginTop:4,lineHeight:22,flexShrink:1},
  options:{flexDirection:'row-reverse',gap:7,marginTop:13},
  option:{flex:1,borderRadius:11,paddingVertical:11,alignItems:'center',borderWidth:1},
  button:{borderRadius:13,padding:13,alignItems:'center',justifyContent:'center',flexDirection:'row-reverse',gap:8,marginTop:8},
  logout:{borderRadius:14,padding:14,alignItems:'center',marginTop:12},
- field:{borderWidth:1,borderRadius:11,paddingHorizontal:12,paddingVertical:10,textAlign:'right',fontFamily:'IRANYekanX',fontSize:12,marginTop:9},
+ field:{borderWidth:1,borderRadius:11,paddingHorizontal:12,paddingVertical:10,textAlign:'right',fontFamily:'IRANYekanX',fontSize:12,lineHeight:22,marginTop:9,includeFontPadding:false},
  staffRow:{flexDirection:'row-reverse',alignItems:'center',paddingVertical:10,borderBottomWidth:1},
 });
 export default function SettingsScreen(){
