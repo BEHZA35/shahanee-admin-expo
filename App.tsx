@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from './src/auth';
-import { useTheme } from './src/theme';
+import { ThemeProvider, useTheme, useThemeMode } from './src/theme';
 import DashboardScreen from './src/screens/DashboardScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import CatalogScreen from './src/screens/CatalogScreen';
@@ -88,8 +88,7 @@ function Root() {
   return <NavigationContainer>{user ? <Tabs /> : <LoginScreen />}</NavigationContainer>;
 }
 
-export default function App() {
-  const scheme = useColorScheme();
+function AppShell() {\n  const { resolved } = useThemeMode();\n  return <><StatusBar style={resolved === 'dark' ? 'light' : 'dark'} /><Root /></>;\n}\n\nexport default function App() {
   const [loaded, fontError] = useFonts({
     IRANYekanX: require('./assets/fonts/IRANYekanX-Regular.ttf'),
     'IRANYekanX-Bold': require('./assets/fonts/IRANYekanX-Bold.ttf'),
@@ -105,9 +104,10 @@ export default function App() {
   }
 
   return (
-    <AuthProvider>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Root />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppShell />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
