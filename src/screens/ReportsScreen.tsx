@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useTheme } from '../theme';
-import { fetchDashboard, fetchSalesSeries, DashboardData, SalesSeriesRange } from '../lib/api';
+import { fetchDashboard, fetchSalesSeries, fetchProfitSummary, DashboardData, SalesSeriesRange } from '../lib/api';
 import { faGroup, faNum, currencyLabel } from '../lib/format';
 
 const s=StyleSheet.create({
@@ -26,10 +26,11 @@ export default function ReportsScreen(){
  const t=useTheme();
  const [data,setData]=useState<DashboardData|null>(null);
  const [range,setRange]=useState<SalesSeriesRange>('7d');
+ const [profit,setProfit]=useState<any>(null);
  const [series,setSeries]=useState<{labels:string[];values:number[];total:number;note:string}|null>(null);
  const [loading,setLoading]=useState(true);
  const [exporting,setExporting]=useState(false);
- const load=useCallback(async()=>{setLoading(true);try{const [dashboard,salesSeries]=await Promise.all([fetchDashboard(),fetchSalesSeries(range)]);setData(dashboard);setSeries(salesSeries);}catch(e:any){Alert.alert('گزارش دریافت نشد',String(e?.message||'خطای دریافت اطلاعات'));}finally{setLoading(false);}},[range]);
+ const load=useCallback(async()=>{setLoading(true);try{const [dashboard,salesSeries,profitSummary]=await Promise.all([fetchDashboard(),fetchSalesSeries(range),fetchProfitSummary(30)]);setData(dashboard);setSeries(salesSeries);setProfit(profitSummary);}catch(e:any){Alert.alert('گزارش دریافت نشد',String(e?.message||'خطای دریافت اطلاعات'));}finally{setLoading(false);}},[range]);
  useEffect(()=>{load();},[load]);
  const max=Math.max(...(series?.values||[1]),1);
  const weekTotal=series?.total||0;
@@ -107,6 +108,13 @@ export default function ReportsScreen(){
     {weekTotal<=0?<Text style={{color:t.muted,textAlign:'center',fontSize:12,marginTop:22}}>در بازه انتخاب‌شده فروش ثبت‌شده‌ای وجود ندارد.</Text>:(series?.labels||[]).map((day,i)=><View key={day+i} style={s.day}><Text style={{color:t.muted,fontSize:10,width:54,textAlign:'right'}}>{day}</Text><View style={[s.barBg,{backgroundColor:t.border}]}><View style={[s.bar,{width:`${Math.max(0,((series?.values[i]||0)/max)*100)}%`,backgroundColor:t.teal}]}/></View><Text style={{color:t.text,fontSize:10,width:76,textAlign:'left'}}>{faGroup(series?.values[i]||0)}</Text></View>)}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
+    <Text style={[s.sectionTitle,{color:t.text}]}>برآورد سود عملیاتی کالاها · ۳۰ روز اخیر</Text>
+    {profit?<>
+     {[{l:'فروش اقلام (بدون ارسال)',v:profit.sales},{l:'بهای خرید ثبت‌شده',v:profit.cogs},{l:'مالیات ثبت‌شده',v:profit.tax},{l:'هزینه ارسال دریافت‌شده از مشتری',v:profit.shippingCollected},{l:'بازپرداخت‌ها',v:profit.refunds},{l:'مانده پس از اقلام بالا',v:profit.contribution}].map(x=><View key={x.l} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{x.l}</Text><Text style={{color:x.l.startsWith('مانده')?t.teal:t.text,fontFamily:'IRANYekanX-Bold',fontSize:11}}>{faGroup(x.v)} {currencyLabel(profit.currency)}</Text></View>)}
+     <Text style={{color:profit.missingCostLines?t.orange:t.muted,textAlign:'right',fontSize:10,lineHeight:19,marginTop:9}}>ردیف‌های فاقد بهای خرید یا دارای تنوع: {faNum(profit.missingCostLines)}. {profit.note}</Text>
+    </>:<Text style={{color:t.muted,textAlign:'right'}}>داده محاسبه سود در دسترس نیست.</Text>}
+   </View>
+   <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
     <Text style={[s.sectionTitle,{color:t.text}]}>پرفروش‌ترین محصولات ۳۰ روز اخیر</Text>
     {data.topProducts.length?data.topProducts.map((p,i)=><View key={p.id} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.teal,width:24,fontFamily:'IRANYekanX-Bold'}}>{faNum(i+1)}</Text><Text numberOfLines={1} style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.muted,fontSize:10,marginStart:8}}>{faNum(p.quantity)} عدد</Text></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>گزارش پرفروش‌ها موجود نیست یا فروشی ثبت نشده است.</Text>}
    </View>
@@ -123,7 +131,7 @@ export default function ReportsScreen(){
     {[{label:'موجودی کم (۱ تا ۳ عدد)',value:data.lowStockProducts.length,color:t.orange},{label:'ناموجود',value:data.outOfStockProducts.length,color:'#E53935'},{label:'محصولات دارای نقص اطلاعات',value:data.qualityIssues.length,color:t.orange}].map(x=><View key={x.label} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{x.label}</Text><Text style={{color:x.color,fontFamily:'IRANYekanX-Bold'}}>{faNum(x.value)}</Text></View>)}
     <Text style={{color:t.muted,textAlign:'right',fontSize:9,marginTop:9,lineHeight:17}}>کنترل کیفیت فقط ۱۰۰ محصول منتشرشده دریافت‌شده در این درخواست را بررسی می‌کند؛ شمارش موجودی نیز به محصولات دریافت‌شده از API محدود است.</Text>
    </View>
-   <Text style={{color:t.muted,fontSize:10,textAlign:'right',lineHeight:18}}>مبالغ با واحد پول واقعی تنظیم‌شده در ووکامرس نمایش داده می‌شوند. درآمد خالص، هزینه ارسال، مالیات و بازپرداخت‌ها در این نسخه از درآمد کسر نشده‌اند. هزینه ارسال، مالیات، سود خالص و بازپرداخت‌ها در این نسخه از درآمد کسر نشده‌اند.</Text>
+   <Text style={{color:t.muted,fontSize:10,textAlign:'right',lineHeight:18}}>مبالغ با واحد پول واقعی تنظیم‌شده در ووکامرس نمایش داده می‌شوند. بخش سود، برآورد مشارکت پس از بهای خرید، مالیات و بازپرداخت‌ها را نشان می‌دهد؛ تا زمان ثبت هزینه واقعی ارسال و بهای خرید تمام تنوع‌ها، سود خالص قطعی محسوب نمی‌شود.</Text>
   </>:<Text style={{color:t.muted,textAlign:'center',marginTop:30}}>اطلاعات گزارش در دسترس نیست.</Text>}
  </ScrollView></View>;
 }
