@@ -46,6 +46,24 @@ const DAY = 24 * 60 * 60 * 1000;
 
 let creds: Credentials | null = null;
 
+// درخواست‌های REST روی هاست اشتراکی نباید برای همیشه معطل بمانند.
+const REQUEST_TIMEOUT_MS = 45_000;
+
+async function fetchWithTimeout(url: string, init: RequestInit = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error('ارتباط با سرور بیش از ۴۵ ثانیه طول کشید. اتصال اینترنت و وضعیت هاست را بررسی کنید و دوباره تلاش کنید.');
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function request<T>(path: string, query: Record<string, string | number> = {}) {
   if (!creds) throw new Error('not_logged_in');
 
@@ -54,7 +72,7 @@ async function request<T>(path: string, query: Record<string, string | number> =
     .join('&');
   const url = `${creds.siteUrl.replace(/\/+$/, '')}/wp-json${path}${qs ? `?${qs}` : ''}`;
 
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     headers: {
       Authorization: 'Basic ' + encode(`${creds.username}:${creds.appPassword}`),
       Accept: 'application/json',
@@ -269,7 +287,7 @@ export type WcCategory = {
 async function writeRequest<T>(path: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown): Promise<T> {
   if (!creds) throw new Error('not_logged_in');
   const url = `${creds.siteUrl.replace(/\/+$/, '')}/wp-json${path}`;
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method,
     headers: {
       Authorization: 'Basic ' + encode(`${creds.username}:${creds.appPassword}`),
@@ -454,7 +472,7 @@ export async function uploadProductImage(uri: string, filename: string, mimeType
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   const url = `${creds.siteUrl.replace(/\/+$/, '')}/wp-json/wp/v2/media`;
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method: 'POST',
     headers: {
       Authorization: 'Basic ' + encode(`${creds.username}:${creds.appPassword}`),
