@@ -30,7 +30,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setMode = async (next: ThemeMode) => { setModeState(next); await SecureStore.setItemAsync(MODE_KEY, next); };
   const resolved = mode === 'system' ? (system === 'light' ? 'light' : 'dark') : mode;
   const value = useMemo(() => ({ mode, resolved, setMode }), [mode, resolved]);
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return React.createElement(ThemeContext.Provider, { value }, children);
 }
 export function useThemeMode() { return useContext(ThemeContext); }
 export function useTheme(): Palette { return palettes[useThemeMode().resolved]; }
