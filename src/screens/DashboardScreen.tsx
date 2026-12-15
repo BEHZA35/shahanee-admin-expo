@@ -308,6 +308,7 @@ export default function DashboardScreen() {
     { label: 'افزودن محصول', icon: 'add-circle', color: t.teal },
     { label: 'سفارش‌ها', icon: 'bag-handle', color: t.orange },
     { label: 'گزارش‌ها', icon: 'stats-chart', color: t.teal },
+    { label: 'مشتریان', icon: 'people', color: t.orange },
     { label: 'تنظیمات', icon: 'settings', color: t.orange },
   ];
 
@@ -367,7 +368,7 @@ export default function DashboardScreen() {
           <Pressable
             key={q.label}
             style={[s.tile, { backgroundColor: q.color + '22' }]}
-            onPress={() => q.label === 'افزودن محصول' ? navigation.navigate('more', { openAddProduct: true }) : navigation.navigate(q.label === 'سفارش‌ها' ? 'orders' : q.label === 'گزارش‌ها' ? 'reports' : 'settings')}
+            onPress={() => q.label === 'افزودن محصول' ? navigation.navigate('more', { openAddProduct: true }) : navigation.navigate(q.label === 'سفارش‌ها' ? 'orders' : q.label === 'گزارش‌ها' ? 'reports' : q.label === 'مشتریان' ? 'customers' : 'settings')}
           >
             <View style={[s.tileIcon, { backgroundColor: q.color + '33' }]}>
               <Ionicons name={q.icon} size={24} color={q.color} />
