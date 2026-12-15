@@ -307,9 +307,9 @@ export default function DashboardScreen() {
   // ترتیب آرایه در RTL: از راست به چپ
   const quick: { label: string; icon: IconName; color: string }[] = [
     { label: 'تنظیمات', icon: 'settings', color: t.orange },
-    { label: 'محصولات', icon: 'cube', color: t.teal },
+    { label: 'افزودن محصول', icon: 'add-circle', color: t.teal },
     { label: 'سفارش‌ها', icon: 'bag-handle', color: t.orange },
-    { label: 'مدیران و نقش‌ها', icon: 'people', color: t.teal },
+    { label: 'گزارش‌ها', icon: 'stats-chart', color: t.teal },
   ];
 
   // رنگ متن روی بنر، بسته به تصویر روشن یا تاریک
@@ -370,7 +370,7 @@ export default function DashboardScreen() {
           <Pressable
             key={q.label}
             style={[s.tile, { backgroundColor: q.color + '22' }]}
-            onPress={() => navigation.navigate(q.label === 'محصولات' ? 'more' : q.label === 'سفارش‌ها' ? 'orders' : 'settings')}
+            onPress={() => q.label === 'افزودن محصول' ? navigation.navigate('more', { openAddProduct: true }) : navigation.navigate(q.label === 'سفارش‌ها' ? 'orders' : q.label === 'گزارش‌ها' ? 'reports' : 'settings')}
           >
             <View style={[s.tileIcon, { backgroundColor: q.color + '33' }]}>
               <Ionicons name={q.icon} size={24} color={q.color} />
