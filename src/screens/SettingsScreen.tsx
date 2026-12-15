@@ -23,7 +23,7 @@ const s=StyleSheet.create({
  staffRow:{flexDirection:'row-reverse',alignItems:'center',paddingVertical:10,borderBottomWidth:1},
 });
 export default function SettingsScreen(){
- const t=useTheme(); const {mode,setMode}=useThemeMode(); const {user,signOut,biometricEnabled,setBiometricEnabled}=useAuth();
+ const t=useTheme(); const {mode,setMode}=useThemeMode(); const {user,signOut,biometricEnabled,setBiometricEnabled,saveLocalLock,localLockConfigured}=useAuth();
  const [checking,setChecking]=useState(false);
  const [staff,setStaff]=useState<WpStaff[]>([]);
  const [staffLoading,setStaffLoading]=useState(false);
@@ -36,6 +36,10 @@ export default function SettingsScreen(){
  const [editName,setEditName]=useState('');
  const [editEmail,setEditEmail]=useState('');
  const [securityBusy,setSecurityBusy]=useState(false);
+ const [appLockUsername,setAppLockUsername]=useState('');
+ const [appLockPassword,setAppLockPassword]=useState('');
+ const [appLockConfirm,setAppLockConfirm]=useState('');
+ const [appLockBusy,setAppLockBusy]=useState(false);
  const [profileName,setProfileName]=useState(user?.name||'');
  const [profileEmail,setProfileEmail]=useState((user as any)?.email||'');
  const [newPassword,setNewPassword]=useState('');
@@ -47,6 +51,7 @@ export default function SettingsScreen(){
  const loadStaff=useCallback(async()=>{if(!isAdmin)return;setStaffLoading(true);try{setStaff(await fetchStaff());}catch(e:any){Alert.alert('دریافت مدیران ناموفق بود',String(e?.message||''));}finally{setStaffLoading(false);}},[isAdmin]);
  useEffect(()=>{loadStaff();},[loadStaff]);
  const toggleBiometric=async()=>{setSecurityBusy(true);try{await setBiometricEnabled(!biometricEnabled);Alert.alert('امنیت ورود',!biometricEnabled?'ورود با اثر انگشت، تشخیص چهره یا رمز قفل دستگاه فعال شد.':'ورود بیومتریک غیرفعال شد.');}catch(e:any){Alert.alert('فعال‌سازی انجام نشد',e?.message==='biometric_not_available'?'این دستگاه اثر انگشت یا تشخیص چهرهٔ ثبت‌شده ندارد. ابتدا قفل صفحه و اطلاعات بیومتریک گوشی را تنظیم کنید.':'احراز هویت دستگاه تأیید نشد.');}finally{setSecurityBusy(false);}};
+ const saveAppLock=async()=>{if(appLockUsername.trim().length<3||appLockPassword.length<6){Alert.alert('اطلاعات ناقص','نام کاربری حداقل ۳ و رمز شخصی حداقل ۶ کاراکتر باشد.');return;}if(appLockPassword!==appLockConfirm){Alert.alert('عدم تطابق رمز','تکرار رمز با رمز انتخابی یکسان نیست.');return;}setAppLockBusy(true);try{await saveLocalLock(appLockUsername,appLockPassword);setAppLockPassword('');setAppLockConfirm('');Alert.alert('قفل اپلیکیشن فعال شد','از این پس پس از بازشدن برنامه، با نام کاربری و رمز شخصی یا اثر انگشت وارد می‌شوید.');}catch(e:any){Alert.alert('ذخیره انجام نشد',String(e?.message||''));}finally{setAppLockBusy(false);}};
  const beginEdit=(p:WpStaff)=>{setEditing(p);setEditName(p.name||'');setEditEmail(p.email||'');};
  const saveEdit=async()=>{if(!editing||!editName.trim()||!editEmail.trim())return;try{await updateShopManager(editing.id,{name:editName.trim(),email:editEmail.trim()});setEditing(null);await loadStaff();Alert.alert('ذخیره شد','اطلاعات مدیر فروشگاه به‌روزرسانی شد.');}catch(e:any){Alert.alert('ویرایش ناموفق بود',String(e?.message||''));}};
  const confirmDelete=(p:WpStaff)=>{if(p.roles.includes('administrator'))return;Alert.alert('حذف مدیر فروشگاه',`حساب «${p.name}» حذف شود؟ سفارش‌ها و محتوای متعلق به این کاربر به حساب مدیر فعلی منتقل می‌شود.`,[{text:'انصراف',style:'cancel'},{text:'حذف حساب',style:'destructive',onPress:async()=>{try{await deleteShopManager(p.id,user?.id||0);await loadStaff();Alert.alert('حساب حذف شد','مدیر فروشگاه از وردپرس حذف شد.');}catch(e:any){Alert.alert('حذف ناموفق بود',String(e?.message||''));}}}]);};
@@ -86,6 +91,13 @@ export default function SettingsScreen(){
    <TextInput value={newPassword} onChangeText={setNewPassword} secureTextEntry placeholder="رمز عبور جدید (اختیاری، حداقل ۱۲ کاراکتر)" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
    <Pressable onPress={saveProfile} disabled={profileBusy} style={[s.button,{backgroundColor:t.teal,opacity:profileBusy?0.6:1}]}>{profileBusy?<ActivityIndicator color="#fff"/>:<Ionicons name="save-outline" size={17} color="#fff"/>}<Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold'}}>ذخیره اطلاعات حساب</Text></Pressable>
    <Text style={{color:t.muted,textAlign:'right',fontSize:9,lineHeight:17,marginTop:8}}>نام کاربری ورود در وردپرس به‌صورت پیش‌فرض قابل تغییر از REST API استاندارد نیست؛ برای تغییر واقعی آن باید از پیشخوان وردپرس یا افزونه اختصاصی سمت سرور استفاده شود. آواتار انتخابی فعلاً روی همین دستگاه ذخیره می‌شود.</Text>
+  </View>
+  <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
+   <View style={s.row}><Ionicons name="key-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>نام کاربری و رمز دلخواه اپلیکیشن</Text><Text style={[s.desc,{color:t.muted}]}>این مشخصات فقط قفل ورود همین اپ روی این گوشی هستند و رمز وردپرس یا Application Password را تغییر نمی‌دهند. {localLockConfigured?"قفل شخصی تنظیم شده است.":"برای استفاده از قفل شخصی، آن را تعریف کنید."}</Text></View></View>
+   <TextInput value={appLockUsername} onChangeText={setAppLockUsername} autoCapitalize="none" placeholder="نام کاربری دلخواه اپلیکیشن" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
+   <TextInput value={appLockPassword} onChangeText={setAppLockPassword} secureTextEntry placeholder={localLockConfigured?"رمز جدید اپلیکیشن":"رمز دلخواه (حداقل ۶ کاراکتر)"} placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
+   <TextInput value={appLockConfirm} onChangeText={setAppLockConfirm} secureTextEntry placeholder="تکرار رمز دلخواه" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
+   <Pressable onPress={saveAppLock} disabled={appLockBusy} style={[s.button,{backgroundColor:t.teal,opacity:appLockBusy?0.65:1}]}>{appLockBusy?<ActivityIndicator color="#fff"/>:<Ionicons name="shield-checkmark-outline" size={18} color="#fff"/>}<Text style={{color:"#fff",fontFamily:"IRANYekanX-Bold",fontSize:12}}>{localLockConfigured?"تغییر نام کاربری و رمز اپلیکیشن":"ذخیره قفل شخصی اپلیکیشن"}</Text></Pressable>
   </View>
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <View style={s.row}><Ionicons name="color-palette-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>نمایش و پوسته</Text><Text style={[s.desc,{color:t.muted}]}>حالت برنامه را مستقل از تنظیمات گوشی انتخاب کنید.</Text></View></View>

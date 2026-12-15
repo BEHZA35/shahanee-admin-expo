@@ -14,6 +14,7 @@ import OrdersScreen from './src/screens/OrdersScreen';
 import ReportsScreen from './src/screens/ReportsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import CustomersScreen from './src/screens/CustomersScreen';
+import AppLockScreen from './src/screens/AppLockScreen';
 
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
@@ -70,12 +71,12 @@ function Tabs() {
 }
 
 function Root() {
-  const { user, ready } = useAuth();
+  const { user, ready, locked } = useAuth();
   const t = useTheme();
   if (!ready) {
     return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg }}><ActivityIndicator color={t.teal} /></View>;
   }
-  return <NavigationContainer>{user ? <Tabs /> : <LoginScreen />}</NavigationContainer>;
+  return <NavigationContainer key={user ? `authenticated-${user.id}` : 'guest'}>{user ? (locked ? <AppLockScreen /> : <Tabs />) : <LoginScreen />}</NavigationContainer>;
 }
 
 function AppShell() {

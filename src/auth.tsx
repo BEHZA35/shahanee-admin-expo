@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -6,32 +5,38 @@ import { login, logout, Credentials, WpUser } from './lib/api';
 
 const KEY = 'shahane_session';
 const BIOMETRIC_KEY = 'shahanee_biometric_enabled';
+const APP_LOCK_KEY = 'shahanee_local_app_lock';
 
-// فقط مدیر کل و مدیر فروشگاه اجازه ورود دارند
 export const canManage = (u: WpUser) =>
   u.roles.some((r) => r === 'administrator' || r === 'shop_manager');
 
+type LocalLock = { username: string; password: string };
 type Ctx = {
   user: WpUser | null;
   ready: boolean;
+  locked: boolean;
+  localLockConfigured: boolean;
   signIn: (c: Credentials) => Promise<void>;
   signOut: () => Promise<void>;
   biometricEnabled: boolean;
   setBiometricEnabled: (enabled: boolean) => Promise<void>;
+  saveLocalLock: (username: string, password: string) => Promise<void>;
+  unlockLocal: (username: string, password: string) => Promise<void>;
+  unlockBiometric: () => Promise<void>;
 };
 
 const AuthCtx = createContext<Ctx>({
-  user: null,
-  ready: false,
-  signIn: async () => {},
-  signOut: async () => {},
-  biometricEnabled: false,
-  setBiometricEnabled: async () => {},
+  user: null, ready: false, locked: false, localLockConfigured: false,
+  signIn: async () => {}, signOut: async () => {}, biometricEnabled: false,
+  setBiometricEnabled: async () => {}, saveLocalLock: async () => {},
+  unlockLocal: async () => {}, unlockBiometric: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<WpUser | null>(null);
   const [ready, setReady] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [localLockConfigured, setLocalLockConfigured] = useState(false);
   const [biometricEnabled, setBiometricEnabledState] = useState(false);
 
   useEffect(() => {
@@ -39,40 +44,66 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const raw = await SecureStore.getItemAsync(KEY);
         const biometric = await SecureStore.getItemAsync(BIOMETRIC_KEY);
+        const localLock = await SecureStore.getItemAsync(APP_LOCK_KEY);
         setBiometricEnabledState(biometric === 'true');
+        setLocalLockConfigured(!!localLock);
         if (raw) {
           const u = await login(JSON.parse(raw) as Credentials);
-          if (canManage(u)) {
-            if (biometric === 'true') {
-              const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'برای ورود به مدیریت شاهانه احراز هویت کنید', cancelLabel: 'لغو', fallbackLabel: 'استفاده از رمز گوشی', disableDeviceFallback: false });
-              if (!result.success) { logout(); return; }
-            }
-            setUser(u);
-          } else {
+          if (!canManage(u)) {
             logout();
             await SecureStore.deleteItemAsync(KEY);
+          } else {
+            setUser(u);
+            setLocked(!!localLock);
           }
         }
       } catch (e: any) {
-        // اگر رمز برنامه باطل شده باشد نشست پاک می‌شود؛ اگر فقط اینترنت قطع بوده، نشست نگه داشته می‌شود
         const msg = String(e?.message ?? '');
-        if (msg.includes('401') || msg.includes('403')) {
-          await SecureStore.deleteItemAsync(KEY);
-        }
-      } finally {
-        setReady(true);
-      }
+        if (msg.includes('401') || msg.includes('403')) await SecureStore.deleteItemAsync(KEY);
+      } finally { setReady(true); }
     })();
   }, []);
 
   const signIn = async (c: Credentials) => {
     const u = await login(c);
-    if (!canManage(u)) {
-      logout();
-      throw new Error('no_access');
-    }
+    if (!canManage(u)) { logout(); throw new Error('no_access'); }
     await SecureStore.setItemAsync(KEY, JSON.stringify(c));
     setUser(u);
+    setLocked(false);
+  };
+
+  const saveLocalLock = async (username: string, password: string) => {
+    if (username.trim().length < 3 || password.length < 6) throw new Error('local_lock_weak');
+    const lock: LocalLock = { username: username.trim(), password };
+    await SecureStore.setItemAsync(APP_LOCK_KEY, JSON.stringify(lock));
+    setLocalLockConfigured(true);
+    setLocked(false);
+  };
+
+  const unlockLocal = async (username: string, password: string) => {
+    const raw = await SecureStore.getItemAsync(APP_LOCK_KEY);
+    if (!raw) throw new Error('local_lock_missing');
+    const saved = JSON.parse(raw) as LocalLock;
+    if (saved.username !== username.trim() || saved.password !== password) throw new Error('local_lock_invalid');
+    setLocked(false);
+  };
+
+  const unlockBiometric = async () => {
+    const raw = await SecureStore.getItemAsync(KEY);
+    if (!raw) throw new Error('session_missing');
+    const hardware = await LocalAuthentication.hasHardwareAsync();
+    const enrolled = await LocalAuthentication.isEnrolledAsync();
+    if (!hardware || !enrolled) throw new Error('biometric_not_available');
+    const result = await LocalAuthentication.authenticateAsync({
+      promptMessage: 'برای ورود به مدیریت شاهانه احراز هویت کنید',
+      cancelLabel: 'لغو',
+      disableDeviceFallback: false,
+    });
+    if (!result.success) throw new Error('biometric_not_confirmed');
+    const u = await login(JSON.parse(raw) as Credentials);
+    if (!canManage(u)) throw new Error('no_access');
+    setUser(u);
+    setLocked(false);
   };
 
   const setBiometricEnabled = async (enabled: boolean) => {
@@ -80,7 +111,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const hardware = await LocalAuthentication.hasHardwareAsync();
       const enrolled = await LocalAuthentication.isEnrolledAsync();
       if (!hardware || !enrolled) throw new Error('biometric_not_available');
-      const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'فعال‌سازی ورود امن شاهانه', cancelLabel: 'انصراف', fallbackLabel: 'رمز گوشی', disableDeviceFallback: false });
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: 'فعال‌سازی ورود امن شاهانه', cancelLabel: 'انصراف', disableDeviceFallback: false,
+      });
       if (!result.success) throw new Error('biometric_not_confirmed');
     }
     await SecureStore.setItemAsync(BIOMETRIC_KEY, enabled ? 'true' : 'false');
@@ -90,10 +123,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     logout();
     await SecureStore.deleteItemAsync(KEY);
+    await SecureStore.deleteItemAsync(APP_LOCK_KEY);
+    setLocalLockConfigured(false);
+    setLocked(false);
     setUser(null);
   };
 
-  return <AuthCtx.Provider value={{ user, ready, signIn, signOut, biometricEnabled, setBiometricEnabled }}>{children}</AuthCtx.Provider>;
+  return <AuthCtx.Provider value={{
+    user, ready, locked, localLockConfigured, signIn, signOut, biometricEnabled,
+    setBiometricEnabled, saveLocalLock, unlockLocal, unlockBiometric,
+  }}>{children}</AuthCtx.Provider>;
 }
 
 export const useAuth = () => useContext(AuthCtx);
