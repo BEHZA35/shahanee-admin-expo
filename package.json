@@ -25,7 +25,8 @@
     "react-native-screens": "~4.4.0",
     "react-native-svg": "15.8.0",
     "expo-image-picker": "~16.0.6",
-    "expo-file-system": "~18.0.12"
+    "expo-file-system": "~18.0.12",
+    "expo-sharing": "~13.0.1"
   },
   "devDependencies": {
     "@types/base-64": "^1.0.2",
