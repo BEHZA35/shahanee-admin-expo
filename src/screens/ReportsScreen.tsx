@@ -9,16 +9,16 @@ import { faGroup, faNum, currencyLabel } from '../lib/format';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:16,paddingBottom:110},
- title:{fontSize:22,textAlign:'right',fontFamily:'IRANYekanX-Bold'},
+ title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:16},
  grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'},
  card:{width:'48%',borderWidth:1,borderRadius:17,padding:14,marginBottom:12},
- label:{fontSize:11,textAlign:'right'},value:{fontSize:17,textAlign:'right',fontFamily:'IRANYekanX-Bold',marginTop:8},
+ label:{fontSize:11,lineHeight:20,textAlign:'right',flexShrink:1},value:{fontSize:17,lineHeight:28,textAlign:'right',fontFamily:'IRANYekanX-Bold',marginTop:8,flexShrink:1},
  section:{borderWidth:1,borderRadius:17,padding:15,marginTop:5,marginBottom:12},
  day:{flexDirection:'row-reverse',alignItems:'center',marginTop:13},
  barBg:{height:8,borderRadius:5,flex:1,marginHorizontal:10,overflow:'hidden'},
  bar:{height:8,borderRadius:5},
- sectionTitle:{fontFamily:'IRANYekanX-Bold',fontSize:14,textAlign:'right'},
+ sectionTitle:{fontFamily:'IRANYekanX-Bold',fontSize:14,lineHeight:24,textAlign:'right',flexShrink:1},
  row:{flexDirection:'row-reverse',alignItems:'center',paddingVertical:9,borderBottomWidth:1},
  button:{flexDirection:'row-reverse',alignItems:'center',justifyContent:'center',gap:8,padding:13,borderRadius:13,marginBottom:14}
 });
