@@ -195,6 +195,34 @@ export async function fetchDashboard(): Promise<DashboardData> {
 }
 
 
+export type SalesSeriesRange = '7d' | '30d' | '12m';
+export async function fetchSalesSeries(range: SalesSeriesRange) {
+  const now = new Date();
+  const paidOrders = new Set(PAID);
+  if (range === '12m') {
+    const months = Array.from({length:12},(_,i)=>new Date(now.getFullYear(),now.getMonth()-11+i,1));
+    const values = await Promise.all(months.map(async start => {
+      const end = new Date(start.getFullYear(),start.getMonth()+1,0);
+      const r = await request<{total_sales:string}>('/wc/v3/reports/sales',{date_min:start.toISOString().slice(0,10),date_max:end.toISOString().slice(0,10)}).catch(()=>null);
+      return r ? Number(r.data.total_sales)||0 : 0;
+    }));
+    return { labels: months.map(d=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'short'}).format(d)), values, total: values.reduce((a,b)=>a+b,0), note: 'مجموع ماهانه از گزارش فروش ووکامرس' };
+  }
+  const days = range === '7d' ? 7 : 30;
+  const from = new Date(now.getFullYear(),now.getMonth(),now.getDate()-(days-1)).getTime();
+  const orders = (await fetchOrdersSince(from)).filter(o=>paidOrders.has(o.status));
+  const labels:string[]=[];
+  const values:number[]=[];
+  for(let i=days-1;i>=0;i--){
+    const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);
+    const end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+1);
+    labels.push(range==='7d'?WEEKDAYS[(start.getDay()+1)%7]:new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'short'}).format(start));
+    values.push(orders.filter(o=>{const time=Date.parse(o.date_created);return time>=start.getTime()&&time<end.getTime();}).reduce((sum,o)=>sum+Number(o.total),0));
+  }
+  return {labels,values,total:values.reduce((a,b)=>a+b,0),note:'بر اساس سفارش‌های دریافتی در بازه؛ دریافت سفارش‌ها حداکثر تا ۱۰۰۰ رکورد را پیمایش می‌کند.'};
+}
+
+
 export type WcProduct = {
   id: number;
   name: string;
