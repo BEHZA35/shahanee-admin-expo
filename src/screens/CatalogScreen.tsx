@@ -149,6 +149,7 @@ export default function CatalogScreen() {
 
   const submit = async () => {
     if (!name.trim()) { Alert.alert('اطلاعات ناقص', 'نام را وارد کنید.'); return; }
+    if (mode === 'products' && status === 'publish' && !(pickedImages.length || editingProduct?.images?.length)) { Alert.alert('انتشار مجاز نیست', 'برای انتشار محصول، حداقل یک تصویر ثبت کنید. محصول بدون تصویر در پیش‌نویس باقی می‌ماند.'); return; }
     if (mode === 'products' && status === 'publish' && (productType === 'simple' ? (!price.trim() || !stock.trim()) : !variableRowsValid)) { Alert.alert('انتشار مجاز نیست', 'برای انتشار، قیمت و موجودی تمام تنوع‌ها را کامل و معتبر وارد کنید.'); return; }
     setSaving(true);
     try {
