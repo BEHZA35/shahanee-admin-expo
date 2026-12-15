@@ -254,6 +254,7 @@ export type WcProduct = {
   categories: { id: number; name: string }[];
   images: { id?: number; src: string }[];
   attributes?: { id?: number; name: string; options: string[]; variation?: boolean; visible?: boolean }[];
+  meta_data?: { id?: number; key: string; value: any }[];
 };
 
 export type WcCategory = {
@@ -297,6 +298,7 @@ export async function saveProduct(input: {
   stock_quantity?: number | null; manage_stock?: boolean; categories?: { id: number }[];
   attributes?: { name: string; options: string[]; variation: boolean; visible: boolean }[];
   images?: { id?: number; src?: string }[];
+  meta_data?: { key: string; value: any }[];
 }) {
   const { id, ...body } = input;
   return writeRequest<WcProduct>(id ? `/wc/v3/products/${id}` : '/wc/v3/products', id ? 'PUT' : 'POST', body);
