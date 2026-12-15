@@ -12,9 +12,10 @@ const palettes: Record<string, { bg: string; accent: string; hair: string; shirt
   man3: { bg: '#E9EEF8', accent: '#667FAE', hair: '#34313D', shirt: '#526D9A', skin: '#C99173' },
 };
 export default function AvatarIllustration({ preset, size = 86 }: Props) {
-  const p = palettes[preset] || palettes.woman1;
-  const female = preset.startsWith('woman');
-  const longHair = preset === 'woman1' || preset === 'woman3';
+  const selected = palettes[preset] ? preset : 'woman1';
+  const p = palettes[selected];
+  const female = selected.startsWith('woman');
+  const longHair = selected === 'woman1' || selected === 'woman3';
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: p.bg }}>
       <Svg width={size} height={size} viewBox="0 0 100 100">
