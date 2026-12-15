@@ -10,12 +10,15 @@ const palettes: Record<string, { bg: string; accent: string; hair: string; shirt
   man1: { bg: '#E4F4F2', accent: '#0799A5', hair: '#26343A', shirt: '#176B73', skin: '#DCA889' },
   man2: { bg: '#FFF0D7', accent: '#D58A35', hair: '#49362E', shirt: '#C77A32', skin: '#F0C5A3' },
   man3: { bg: '#E9EEF8', accent: '#667FAE', hair: '#34313D', shirt: '#526D9A', skin: '#C99173' },
+  girl: { bg: '#FCE8F0', accent: '#D96F9B', hair: '#553744', shirt: '#D96F9B', skin: '#F0C3A8' },
+  boy: { bg: '#E5F0FF', accent: '#5487C7', hair: '#3A332F', shirt: '#5487C7', skin: '#E5B99A' },
 };
 export default function AvatarIllustration({ preset, size = 86 }: Props) {
   const selected = palettes[preset] ? preset : 'woman1';
   const p = palettes[selected];
-  const female = selected.startsWith('woman');
-  const longHair = selected === 'woman1' || selected === 'woman3';
+  const child = selected === 'girl' || selected === 'boy';
+  const female = selected.startsWith('woman') || selected === 'girl';
+  const longHair = selected === 'woman1' || selected === 'woman3' || selected === 'girl';
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: p.bg }}>
       <Svg width={size} height={size} viewBox="0 0 100 100">
@@ -33,10 +36,11 @@ export default function AvatarIllustration({ preset, size = 86 }: Props) {
         {female && !longHair && <Path d="M24 49 Q17 19 49 17 Q81 17 77 52 L69 46 Q63 31 49 31 Q34 31 30 48Z" fill={p.hair} />}
         <Path d="M18 100 Q20 70 39 68 L61 68 Q81 72 83 100Z" fill={p.shirt} />
         <Path d="M42 65 L58 65 L60 75 Q50 83 40 75Z" fill={p.skin} />
-        <Ellipse cx="50" cy="47" rx="22" ry="27" fill={p.skin} />
+        <Ellipse cx="50" cy={child ? 48 : 47} rx={child ? 24 : 22} ry={child ? 29 : 27} fill={p.skin} />
         <Path d="M28 42 Q27 18 50 18 Q73 18 72 42 Q65 31 51 31 Q38 31 28 42Z" fill={p.hair} />
         {female && <Path d="M28 39 Q20 52 27 77 Q17 74 19 52 Q18 22 48 15 Q77 14 81 43 Q83 63 75 78 Q78 53 69 39Z" fill={p.hair} />}
-        <Ellipse cx="42" cy="49" rx="2" ry="2.5" fill="#49352F" />
+        {child && <><Circle cx="34" cy="59" r="3" fill="#E98E8E" opacity=".35" /><Circle cx="66" cy="59" r="3" fill="#E98E8E" opacity=".35" /></>}
+        <Ellipse cx="42" cy="49" rx={child ? 2.2 : 2} ry={child ? 2.7 : 2.5} fill="#49352F" />
         <Ellipse cx="58" cy="49" rx="2" ry="2.5" fill="#49352F" />
         <Path d="M45 60 Q50 64 55 60" fill="none" stroke="#A85F58" strokeWidth="1.8" strokeLinecap="round" />
         {female && <Circle cx="50" cy="82" r="3" fill="#F6D99A" />}
