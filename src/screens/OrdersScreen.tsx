@@ -9,7 +9,7 @@ const s=StyleSheet.create({
  page:{flex:1},content:{padding:16,paddingBottom:110},
  title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:16},
- filters:{flexDirection:'row-reverse',gap:7,marginBottom:14},
+ filters:{flexDirection:'row-reverse',flexWrap:'wrap',gap:7,marginBottom:14,justifyContent:'flex-start'},
  filter:{paddingVertical:9,paddingHorizontal:12,borderRadius:12,borderWidth:1},
  searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:13},
  search:{flex:1,borderWidth:1,borderRadius:13,paddingHorizontal:13,paddingVertical:10,textAlign:'right',fontFamily:'IRANYekanX',fontSize:12},
@@ -61,7 +61,7 @@ export default function OrdersScreen(){
    <TextInput value={search} onChangeText={setSearch} onSubmitEditing={applySearch} returnKeyType="search" placeholder="شماره سفارش یا عبارت جست‌وجو..." placeholderTextColor={t.muted} style={[s.search,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/>
    <Pressable onPress={applySearch} style={{backgroundColor:t.teal,borderRadius:12,width:46,alignItems:'center',justifyContent:'center'}}><Ionicons name="search" size={19} color="#fff"/></Pressable>
   </View>
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>{filters.map(f=><Pressable key={f.id} onPress={()=>selectFilter(f.id)} style={[s.filter,{borderColor:t.border,backgroundColor:filter===f.id?t.teal:t.card}]}><Text style={{color:filter===f.id?'#fff':t.text,fontSize:10}}>{f.label}</Text></Pressable>)}</ScrollView>
+  <View style={s.filters}>{filters.map(f=><Pressable key={f.id} onPress={()=>selectFilter(f.id)} style={[s.filter,{borderColor:t.border,backgroundColor:filter===f.id?t.teal:t.card}]}><Text style={{color:filter===f.id?'#fff':t.text,fontSize:10}}>{f.label}</Text></Pressable>)}</View>
   {loading?<ActivityIndicator color={t.teal} style={{marginTop:30}}/>:items.length?items.map(o=><View key={o.id} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <Pressable onPress={()=>details(o)}>
     <View style={s.row}><View style={{flex:1}}><Text style={[s.name,{color:t.text}]}>سفارش #{faNum(o.id)}</Text><Text style={[s.meta,{color:t.muted}]}>{o.billing?.first_name||''} {o.billing?.last_name||''} · {faDate(o.date_created)}</Text></View><Text style={{color:t.teal,fontFamily:'IRANYekanX-Bold'}}>{faGroup(Number(o.total))} {currencyLabel(o.currency)}</Text></View>
