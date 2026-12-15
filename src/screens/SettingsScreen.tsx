@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import * as SecureStore from 'expo-secure-store';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useThemeMode, ThemeMode } from '../theme';
 import { useAuth } from '../auth';
-import { createShopManager, deleteShopManager, updateShopManager, fetchDashboard, fetchStaff, WpStaff } from '../lib/api';
+import { createShopManager, deleteShopManager, updateShopManager, updateCurrentProfile, fetchDashboard, fetchStaff, WpStaff } from '../lib/api';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:18,paddingBottom:110},
@@ -34,6 +36,13 @@ export default function SettingsScreen(){
  const [editName,setEditName]=useState('');
  const [editEmail,setEditEmail]=useState('');
  const [securityBusy,setSecurityBusy]=useState(false);
+ const [profileName,setProfileName]=useState(user?.name||'');
+ const [profileEmail,setProfileEmail]=useState((user as any)?.email||'');
+ const [newPassword,setNewPassword]=useState('');
+ const [profileBusy,setProfileBusy]=useState(false);
+ const [avatarUri,setAvatarUri]=useState<string|null>(null);
+ const [avatarPreset,setAvatarPreset]=useState('crown');
+ useEffect(()=>{SecureStore.getItemAsync('shahanee_avatar_uri').then(setAvatarUri).catch(()=>{});SecureStore.getItemAsync('shahanee_avatar_preset').then(v=>v&&setAvatarPreset(v)).catch(()=>{});},[]);
  const isAdmin=!!user?.roles?.includes('administrator');
  const loadStaff=useCallback(async()=>{if(!isAdmin)return;setStaffLoading(true);try{setStaff(await fetchStaff());}catch(e:any){Alert.alert('دریافت مدیران ناموفق بود',String(e?.message||''));}finally{setStaffLoading(false);}},[isAdmin]);
  useEffect(()=>{loadStaff();},[loadStaff]);
@@ -41,6 +50,9 @@ export default function SettingsScreen(){
  const beginEdit=(p:WpStaff)=>{setEditing(p);setEditName(p.name||'');setEditEmail(p.email||'');};
  const saveEdit=async()=>{if(!editing||!editName.trim()||!editEmail.trim())return;try{await updateShopManager(editing.id,{name:editName.trim(),email:editEmail.trim()});setEditing(null);await loadStaff();Alert.alert('ذخیره شد','اطلاعات مدیر فروشگاه به‌روزرسانی شد.');}catch(e:any){Alert.alert('ویرایش ناموفق بود',String(e?.message||''));}};
  const confirmDelete=(p:WpStaff)=>{if(p.roles.includes('administrator'))return;Alert.alert('حذف مدیر فروشگاه',`حساب «${p.name}» حذف شود؟ سفارش‌ها و محتوای متعلق به این کاربر به حساب مدیر فعلی منتقل می‌شود.`,[{text:'انصراف',style:'cancel'},{text:'حذف حساب',style:'destructive',onPress:async()=>{try{await deleteShopManager(p.id,user?.id||0);await loadStaff();Alert.alert('حساب حذف شد','مدیر فروشگاه از وردپرس حذف شد.');}catch(e:any){Alert.alert('حذف ناموفق بود',String(e?.message||''));}}}]);};
+ const saveProfile=async()=>{if(!profileName.trim()||!profileEmail.trim()){Alert.alert('اطلاعات ناقص','نام و ایمیل را وارد کنید.');return;}if(newPassword&&newPassword.length<12){Alert.alert('رمز کوتاه است','رمز جدید باید حداقل ۱۲ کاراکتر باشد.');return;}setProfileBusy(true);try{await updateCurrentProfile({name:profileName.trim(),email:profileEmail.trim(),...(newPassword?{password:newPassword}:{})});setNewPassword('');Alert.alert('ذخیره شد','اطلاعات حساب به‌روزرسانی شد. برای اطمینان از اعمال رمز جدید، نشست فعلی را خارج و با رمز برنامهٔ جدید وارد شوید.');}catch(e:any){Alert.alert('ذخیره ناموفق بود',String(e?.message||''));}finally{setProfileBusy(false);}};
+ const chooseAvatar=async()=>{const p=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!p.granted){Alert.alert('دسترسی لازم است','برای انتخاب تصویر آواتار اجازه دسترسی به گالری را بدهید.');return;}const r=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:true,aspect:[1,1],quality:0.85});if(!r.canceled&&r.assets[0]?.uri){setAvatarUri(r.assets[0].uri);await SecureStore.setItemAsync('shahanee_avatar_uri',r.assets[0].uri);}};
+ const choosePreset=async(id:string)=>{setAvatarPreset(id);setAvatarUri(null);await SecureStore.deleteItemAsync('shahanee_avatar_uri');await SecureStore.setItemAsync('shahanee_avatar_preset',id);};
  const doLogout=()=>Alert.alert('خروج از حساب','از حساب مدیریت خارج می‌شوید؟',[{text:'انصراف',style:'cancel'},{text:'خروج',style:'destructive',onPress:()=>signOut()}]);
  const checkConnection=async()=>{setChecking(true);try{await fetchDashboard();Alert.alert('اتصال موفق','ارتباط با REST API ووکامرس برقرار است و اطلاعات فروشگاه دریافت شد.');}catch(e:any){Alert.alert('اتصال ناموفق',String(e?.message||'اینترنت یا دسترسی REST API را بررسی کنید.'));}finally{setChecking(false);}};
  const addManager=async()=>{
@@ -60,6 +72,20 @@ export default function SettingsScreen(){
   <Text style={[s.sub,{color:t.muted}]}>ظاهر برنامه، حساب، اتصال فروشگاه و دسترسی مدیران</Text>
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <View style={s.row}><Ionicons name="person-circle-outline" size={25} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>حساب فعال</Text><Text style={[s.desc,{color:t.muted}]}>{user?.name||'مدیر فروشگاه'} · {user?.roles?.join('، ')||'مدیر'}</Text></View></View>
+  </View>
+  <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
+   <View style={s.row}><Ionicons name="person-circle-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>پروفایل و تصویر آواتار</Text><Text style={[s.desc,{color:t.muted}]}>نام نمایشی، ایمیل و رمز عبور حساب وردپرس را مدیریت کنید.</Text></View></View>
+   <View style={{alignItems:'center',marginVertical:12}}>
+    {avatarUri?<Image source={{uri:avatarUri}} style={{width:86,height:86,borderRadius:43}}/>:<View style={{width:86,height:86,borderRadius:43,backgroundColor:avatarPreset==='crown'?'#FFF0D7':avatarPreset==='bear'?'#E4F4F2':avatarPreset==='star'?'#EEEAFE':'#FCE8E6',alignItems:'center',justifyContent:'center'}}><Ionicons name={avatarPreset==='crown'?'ribbon':avatarPreset==='bear'?'paw':avatarPreset==='star'?'star':'person'} size={42} color={t.teal}/></View>}
+    <Pressable onPress={chooseAvatar} style={[s.button,{backgroundColor:t.teal,paddingHorizontal:18}]}><Ionicons name="image-outline" size={17} color="#fff"/><Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold',fontSize:11}}>انتخاب تصویر از گالری</Text></Pressable>
+   </View>
+   <Text style={{color:t.text,textAlign:'right',fontFamily:'IRANYekanX-Bold',fontSize:11,marginTop:5}}>آواتارهای آماده</Text>
+   <View style={{flexDirection:'row-reverse',justifyContent:'space-around',marginTop:10}}>{[{id:'crown',icon:'ribbon',bg:'#FFF0D7'},{id:'bear',icon:'paw',bg:'#E4F4F2'},{id:'star',icon:'star',bg:'#EEEAFE'},{id:'person',icon:'person',bg:'#FCE8E6'}].map(a=><Pressable key={a.id} onPress={()=>choosePreset(a.id)} style={{width:54,height:54,borderRadius:27,backgroundColor:a.bg,borderWidth:avatarPreset===a.id&&!avatarUri?2:0,borderColor:t.teal,alignItems:'center',justifyContent:'center'}}><Ionicons name={a.icon as any} size={27} color={t.teal}/></Pressable>)}</View>
+   <TextInput value={profileName} onChangeText={setProfileName} placeholder="نام نمایشی" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
+   <TextInput value={profileEmail} onChangeText={setProfileEmail} keyboardType="email-address" autoCapitalize="none" placeholder="ایمیل حساب" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
+   <TextInput value={newPassword} onChangeText={setNewPassword} secureTextEntry placeholder="رمز عبور جدید (اختیاری، حداقل ۱۲ کاراکتر)" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
+   <Pressable onPress={saveProfile} disabled={profileBusy} style={[s.button,{backgroundColor:t.teal,opacity:profileBusy?0.6:1}]}>{profileBusy?<ActivityIndicator color="#fff"/>:<Ionicons name="save-outline" size={17} color="#fff"/>}<Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold'}}>ذخیره اطلاعات حساب</Text></Pressable>
+   <Text style={{color:t.muted,textAlign:'right',fontSize:9,lineHeight:17,marginTop:8}}>نام کاربری ورود در وردپرس به‌صورت پیش‌فرض قابل تغییر از REST API استاندارد نیست؛ برای تغییر واقعی آن باید از پیشخوان وردپرس یا افزونه اختصاصی سمت سرور استفاده شود. آواتار انتخابی فعلاً روی همین دستگاه ذخیره می‌شود.</Text>
   </View>
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <View style={s.row}><Ionicons name="color-palette-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>نمایش و پوسته</Text><Text style={[s.desc,{color:t.muted}]}>حالت برنامه را مستقل از تنظیمات گوشی انتخاب کنید.</Text></View></View>
