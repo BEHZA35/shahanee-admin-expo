@@ -117,7 +117,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
     request<{ total_sales: string }>('/wc/v3/reports/sales', { period: 'year' }),
     request<unknown[]>('/wc/v3/products', { per_page: 1, status: 'publish' }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1 }),
-    request<WcProduct[]>('/wc/v3/products', { per_page: 100, status: 'publish', stock_status: 'instock', orderby: 'stock_quantity', order: 'asc' }),
+    request<WcProduct[]>('/wc/v3/products', { per_page: 100, status: 'publish', stock_status: 'instock' }),
   ]);
 
   const paid = recent.filter((o) => PAID.includes(o.status));
