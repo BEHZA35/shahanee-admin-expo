@@ -15,6 +15,7 @@
           }
         }
       ],
+      "expo-local-authentication",
       [
         "expo-image-picker",
         {
