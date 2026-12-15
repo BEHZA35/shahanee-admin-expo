@@ -30,7 +30,9 @@ export default function ReportsScreen(){
  const [series,setSeries]=useState<{labels:string[];values:number[];total:number;note:string}|null>(null);
  const [loading,setLoading]=useState(true);
  const [exporting,setExporting]=useState(false);
- const load=useCallback(async()=>{setLoading(true);try{const [dashboard,salesSeries,profitSummary]=await Promise.all([fetchDashboard(),fetchSalesSeries(range),fetchProfitSummary(30)]);setData(dashboard);setSeries(salesSeries);setProfit(profitSummary);}catch(e:any){Alert.alert('گزارش دریافت نشد',String(e?.message||'خطای دریافت اطلاعات'));}finally{setLoading(false);}},[range]);
+ const reportDays:Record<SalesSeriesRange,number>={'7d':7,'30d':30,'12m':365};
+ const rangeLabel=range==='7d'?'۷ روز اخیر':range==='30d'?'۳۰ روز اخیر':'۱۲ ماه اخیر';
+ const load=useCallback(async()=>{setLoading(true);try{const [dashboard,salesSeries,profitSummary]=await Promise.all([fetchDashboard(),fetchSalesSeries(range),fetchProfitSummary(reportDays[range])]);setData(dashboard);setSeries(salesSeries);setProfit(profitSummary);}catch(e:any){Alert.alert('گزارش دریافت نشد',String(e?.message||'خطای دریافت اطلاعات'));}finally{setLoading(false);}},[range,reportDays[range]]);
  useEffect(()=>{load();},[load]);
  const max=Math.max(...(series?.values||[1]),1);
  const weekTotal=series?.total||0;
@@ -48,12 +50,11 @@ export default function ReportsScreen(){
     ['سفارش‌های در انتظار/پردازش',data.pendingOrders],
     ['کل مشتریان',data.totalCustomers],
     ['مشتریان جدید ۳۰ روز اخیر',data.newCustomers],
-    ['مشتریان جدید ۳۰ روز اخیر',data.newCustomers],
     ['محصولات فعال',data.activeProducts],
     [],
     ['روند فروش'],
     ['روز','مبلغ'],
-    ['بازه گزارش',range],
+    ['بازه گزارش',rangeLabel],
     ['توضیح',series?.note||''],
     ...((series?.labels||[]).map((label,i)=>[label,series?.values[i]||0])),
     [],
@@ -61,11 +62,11 @@ export default function ReportsScreen(){
     ['نام','ایمیل','تعداد سفارش','مجموع خرید'],
     ...data.recentCustomers.map(u=>[u.name,u.email,u.orders,u.spent]),
     [],
-    ['پرفروش‌ها ۳۰ روز اخیر'],
+    ['پرفروش‌ها '+rangeLabel],
     ['محصول','تعداد فروش'],
     ...data.topProducts.map(p=>[p.name,p.quantity]),
     [],
-    ['فروش دسته‌بندی‌ها ۳۰ روز اخیر'],
+    ['فروش دسته‌بندی‌ها '+rangeLabel],
     ['دسته‌بندی','فروش'],
     ...data.categorySales.map(p=>[p.name,p.amount]),
     [],
@@ -108,14 +109,14 @@ export default function ReportsScreen(){
     {weekTotal<=0?<Text style={{color:t.muted,textAlign:'center',fontSize:12,marginTop:22}}>در بازه انتخاب‌شده فروش ثبت‌شده‌ای وجود ندارد.</Text>:(series?.labels||[]).map((day,i)=><View key={day+i} style={s.day}><Text style={{color:t.muted,fontSize:10,width:54,textAlign:'right'}}>{day}</Text><View style={[s.barBg,{backgroundColor:t.border}]}><View style={[s.bar,{width:`${Math.max(0,((series?.values[i]||0)/max)*100)}%`,backgroundColor:t.teal}]}/></View><Text style={{color:t.text,fontSize:10,width:76,textAlign:'left'}}>{faGroup(series?.values[i]||0)}</Text></View>)}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
-    <Text style={[s.sectionTitle,{color:t.text}]}>برآورد سود عملیاتی کالاها · ۳۰ روز اخیر</Text>
+    <Text style={[s.sectionTitle,{color:t.text}]}>برآورد سود عملیاتی کالاها · {rangeLabel}</Text>
     {profit?<>
      {[{l:'فروش اقلام (بدون ارسال)',v:profit.sales},{l:'بهای خرید ثبت‌شده',v:profit.cogs},{l:'مالیات ثبت‌شده',v:profit.tax},{l:'هزینه ارسال دریافت‌شده از مشتری',v:profit.shippingCollected},{l:'بازپرداخت‌ها',v:profit.refunds},{l:'مانده پس از اقلام بالا',v:profit.contribution}].map(x=><View key={x.l} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{x.l}</Text><Text style={{color:x.l.startsWith('مانده')?t.teal:t.text,fontFamily:'IRANYekanX-Bold',fontSize:11}}>{faGroup(x.v)} {currencyLabel(profit.currency)}</Text></View>)}
      <Text style={{color:profit.missingCostLines?t.orange:t.muted,textAlign:'right',fontSize:10,lineHeight:19,marginTop:9}}>ردیف‌های فاقد بهای خرید یا دارای تنوع: {faNum(profit.missingCostLines)}. {profit.note}</Text>
     </>:<Text style={{color:t.muted,textAlign:'right'}}>داده محاسبه سود در دسترس نیست.</Text>}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
-    <Text style={[s.sectionTitle,{color:t.text}]}>پرفروش‌ترین محصولات ۳۰ روز اخیر</Text>
+    <Text style={[s.sectionTitle,{color:t.text}]}>پرفروش‌ترین محصولات · {rangeLabel}</Text>
     {data.topProducts.length?data.topProducts.map((p,i)=><View key={p.id} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.teal,width:24,fontFamily:'IRANYekanX-Bold'}}>{faNum(i+1)}</Text><Text numberOfLines={1} style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.muted,fontSize:10,marginStart:8}}>{faNum(p.quantity)} عدد</Text></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>گزارش پرفروش‌ها موجود نیست یا فروشی ثبت نشده است.</Text>}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
@@ -123,7 +124,7 @@ export default function ReportsScreen(){
     {data.recentCustomers.length?data.recentCustomers.map(u=><View key={u.id} style={[s.row,{borderBottomColor:t.border}]}><View style={{flex:1}}><Text style={{color:t.text,textAlign:'right',fontSize:11}}>{u.name}</Text><Text style={{color:t.muted,textAlign:'right',fontSize:9,marginTop:3}}>{u.email}</Text></View><View style={{alignItems:'flex-end',marginStart:8}}><Text style={{color:t.teal,fontSize:10}}>{faNum(u.orders)} سفارش</Text><Text style={{color:t.muted,fontSize:9,marginTop:3}}>{faGroup(u.spent)} {currencyLabel(data.currency)}</Text></View></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>مشتری تازه‌ای برای نمایش دریافت نشد.</Text>}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
-    <Text style={[s.sectionTitle,{color:t.text}]}>عملکرد دسته‌بندی‌ها ۳۰ روز اخیر</Text>
+    <Text style={[s.sectionTitle,{color:t.text}]}>عملکرد دسته‌بندی‌ها · {rangeLabel}</Text>
     {data.categorySales.length?data.categorySales.map(p=><View key={p.id} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.teal,fontSize:10,fontFamily:'IRANYekanX-Bold'}}>{faGroup(p.amount)} {currencyLabel(data.currency)}</Text></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>داده فروش دسته‌بندی‌ها از API دریافت نشد.</Text>}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
