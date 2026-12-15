@@ -21,7 +21,7 @@ I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
 
 // فونت پیش‌فرض همه متن‌ها: IRANYekanX
-(Text as any).defaultProps = { style: { fontFamily: 'IRANYekanX' } };
+(Text as any).defaultProps = { style: { fontFamily: 'IRANYekanX', includeFontPadding: false, flexShrink: 1 } };
 
 const Tab = createBottomTabNavigator();
 
