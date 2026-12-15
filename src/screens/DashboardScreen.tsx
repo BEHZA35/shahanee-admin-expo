@@ -18,7 +18,7 @@ import { useTheme, Palette, useThemeMode } from '../theme';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../auth';
 import { fetchDashboard, DashboardData } from '../lib/api';
-import { faNum, faGroup, faToman, pctText } from '../lib/format';
+import { faNum, faGroup, faToman, pctText, faDate } from '../lib/format';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Stat = { label: string; value: string; delta: number | null; icon: IconName; color: string };
@@ -396,6 +396,32 @@ export default function DashboardScreen() {
         <Pressable onPress={() => navigation.navigate('more')} style={{ alignSelf: 'flex-start', paddingTop: 10 }}>
           <Text style={{ color: t.teal, fontSize: 11, fontFamily: 'IRANYekanX-Bold' }}>مشاهده کاتالوگ</Text>
         </Pressable>
+      </View>
+
+      <View style={s.card}>
+        <View style={s.cardHeader}><View style={[s.calIcon,{backgroundColor:'#E5393522'}]}><Ionicons name="close-circle-outline" size={18} color="#E53935"/></View><Text style={s.cardTitle}>محصولات ناموجود</Text><Text style={{marginStart:'auto',color:'#E53935',fontFamily:'IRANYekanX-Bold'}}>{faNum(data?.outOfStockProducts?.length || 0)}</Text></View>
+        {data?.outOfStockProducts?.length ? data.outOfStockProducts.slice(0,4).map(p=><Text key={p.id} numberOfLines={1} style={{color:t.text,textAlign:'right',fontSize:12,paddingVertical:7,borderBottomWidth:1,borderBottomColor:t.border}}>{p.name}</Text>) : <Text style={{color:t.muted,textAlign:'right',fontSize:11}}>در فهرست بررسی‌شده، محصول ناموجودی ثبت نشده است.</Text>}
+      </View>
+
+      <View style={s.card}>
+        <View style={s.cardHeader}><View style={s.calIcon}><Ionicons name="trophy-outline" size={18} color={t.teal}/></View><Text style={s.cardTitle}>پرفروش‌ترین محصولات ۳۰ روز اخیر</Text></View>
+        {data?.topProducts?.length ? data.topProducts.map((p,i)=><View key={p.id} style={{flexDirection:'row-reverse',alignItems:'center',paddingVertical:8,borderBottomWidth:1,borderBottomColor:t.border}}><Text style={{color:t.teal,fontFamily:'IRANYekanX-Bold',width:24}}>{faNum(i+1)}</Text><Text numberOfLines={1} style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.muted,fontSize:10,marginStart:8}}>{faNum(p.quantity)} عدد</Text></View>) : <Text style={{color:t.muted,textAlign:'right',fontSize:11}}>گزارش پرفروش‌ها در دسترس نیست یا فروشی ثبت نشده است.</Text>}
+      </View>
+
+      <View style={s.card}>
+        <View style={s.cardHeader}><View style={[s.calIcon,{backgroundColor:t.orange+'22'}]}><Ionicons name="construct-outline" size={18} color={t.orange}/></View><Text style={s.cardTitle}>کنترل کیفیت کاتالوگ</Text><Text style={{marginStart:'auto',color:t.orange,fontFamily:'IRANYekanX-Bold'}}>{faNum(data?.qualityIssues?.length || 0)}</Text></View>
+        {data?.qualityIssues?.length ? data.qualityIssues.slice(0,5).map(p=><View key={p.id} style={{paddingVertical:7,borderBottomWidth:1,borderBottomColor:t.border}}><Text numberOfLines={1} style={{color:t.text,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.orange,textAlign:'right',fontSize:10,marginTop:3}}>{p.issues.join(' · ')}</Text></View>) : <Text style={{color:t.muted,textAlign:'right',fontSize:11}}>در ۱۰۰ محصول بررسی‌شده، مورد ناقصی پیدا نشد.</Text>}
+        <Text style={{color:t.muted,textAlign:'right',fontSize:9,marginTop:7}}>بررسی بر اساس حداکثر ۱۰۰ محصول منتشرشده اخیر است.</Text>
+      </View>
+
+      <View style={s.card}>
+        <View style={s.cardHeader}><View style={s.calIcon}><Ionicons name="albums-outline" size={18} color={t.teal}/></View><Text style={s.cardTitle}>فروش بر اساس دسته‌بندی</Text></View>
+        {data?.categorySales?.length ? data.categorySales.map(p=><View key={p.id} style={{flexDirection:'row-reverse',alignItems:'center',paddingVertical:8,borderBottomWidth:1,borderBottomColor:t.border}}><Text numberOfLines={1} style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.teal,fontSize:10,fontFamily:'IRANYekanX-Bold',marginStart:8}}>{faGroup(p.amount)} تومان</Text></View>) : <Text style={{color:t.muted,textAlign:'right',fontSize:11}}>داده فروش دسته‌بندی‌ها در دسترس نیست.</Text>}
+      </View>
+
+      <View style={s.card}>
+        <View style={s.cardHeader}><View style={s.calIcon}><Ionicons name="time-outline" size={18} color={t.teal}/></View><Text style={s.cardTitle}>آخرین سفارش‌ها</Text><Pressable onPress={()=>navigation.navigate('orders')} style={{marginStart:'auto'}}><Text style={{color:t.teal,fontSize:10}}>همه سفارش‌ها</Text></Pressable></View>
+        {data?.recentOrders?.length ? data.recentOrders.map(o=><Pressable key={o.id} onPress={()=>navigation.navigate('orders')} style={{flexDirection:'row-reverse',alignItems:'center',paddingVertical:8,borderBottomWidth:1,borderBottomColor:t.border}}><Text style={{color:t.text,fontFamily:'IRANYekanX-Bold',fontSize:11}}>#{faNum(o.id)}</Text><Text style={{color:t.muted,fontSize:10,marginStart:8,flex:1,textAlign:'right'}}>{faDate(o.date)}</Text><Text style={{color:t.teal,fontSize:10}}>{faGroup(o.total)} تومان</Text></Pressable>) : <Text style={{color:t.muted,textAlign:'right',fontSize:11}}>سفارش تازه‌ای در بازه بررسی‌شده نیست.</Text>}
       </View>
     </ScrollView>
   );
