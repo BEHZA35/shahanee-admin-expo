@@ -7,14 +7,14 @@ import {faDate,faGroup,faNum} from '../lib/format';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:16,paddingBottom:110},
- title:{fontSize:22,textAlign:'right',fontFamily:'IRANYekanX-Bold'},
+ title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:15},
  searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:14},
  field:{flex:1,borderWidth:1,borderRadius:13,paddingHorizontal:13,paddingVertical:10,textAlign:'right',fontFamily:'IRANYekanX',fontSize:12},
  card:{borderWidth:1,borderRadius:16,padding:14,marginBottom:10},
  row:{flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between'},
- name:{fontSize:13,fontFamily:'IRANYekanX-Bold',textAlign:'right'},
- meta:{fontSize:10,textAlign:'right',marginTop:5},
+ name:{fontSize:13,lineHeight:23,fontFamily:'IRANYekanX-Bold',textAlign:'right',flexShrink:1},
+ meta:{fontSize:10,lineHeight:19,textAlign:'right',marginTop:5,flexShrink:1},
  pager:{flexDirection:'row-reverse',justifyContent:'space-between',alignItems:'center',paddingVertical:14}
 });
 export default function CustomersScreen(){
