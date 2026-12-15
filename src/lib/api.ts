@@ -256,7 +256,7 @@ export async function fetchProductVariations(productId: number) {
 
 export async function saveProductVariations(
   productId: number,
-  rows: { attributes: { name: string; option: string }[]; regularPrice: string; stockQuantity: number; sku: string }[],
+  rows: { attributes: { name: string; option: string }[]; regularPrice: string; salePrice?: string; stockQuantity: number; sku: string }[],
 ) {
   const existing = await fetchProductVariations(productId);
   for (const row of rows) {
@@ -264,6 +264,7 @@ export async function saveProductVariations(
     const body = {
       attributes: row.attributes,
       regular_price: row.regularPrice,
+      sale_price: row.salePrice || '',
       manage_stock: true,
       stock_quantity: row.stockQuantity,
       sku: row.sku || undefined,
