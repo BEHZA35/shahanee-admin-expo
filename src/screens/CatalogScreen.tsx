@@ -157,7 +157,13 @@ export default function CatalogScreen() {
         if (productType === 'simple' && salePrice && price && Number(normalizeDigits(salePrice)) >= Number(normalizeDigits(price))) throw new Error('قیمت تخفیف باید کمتر از قیمت اصلی باشد.');
         if (productType === 'simple' && stock.trim() && (!/^\d+$/.test(normalizeDigits(stock)))) throw new Error('موجودی باید عدد صحیح و غیرمنفی باشد.');
         if (productType === 'variable' && !variableRowsValid) throw new Error('قیمت و موجودی تمام تنوع‌ها باید معتبر باشد؛ حداکثر ۱۰۰ ترکیب مجاز است.');
-        const images = [...(await Promise.all(pickedImages.map(async (asset, index) => uploadProductImage(asset.uri, asset.fileName || `shahanee-${Date.now()}-${index}.jpg`, asset.mimeType || 'image/jpeg'))))];
+        const uploadedImages = await Promise.all(pickedImages.map(async (asset, index) =>
+          uploadProductImage(asset.uri, asset.fileName || `shahanee-${Date.now()}-${index}.jpg`, asset.mimeType || 'image/jpeg')
+        ));
+        const existingImages = pickedImages.length
+          ? (editingProduct?.images || []).filter(image => image.id).map(image => ({ id: image.id }))
+          : [];
+        const images = [...existingImages, ...uploadedImages];
         const variableAttributes = productType === 'variable' ? [
           ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean), variation: true, visible: true }] : []),
           ...(colorOptions.trim() ? [{ name: 'رنگ', options: colorOptions.split(',').map(x => x.trim()).filter(Boolean), variation: true, visible: true }] : []),
@@ -290,7 +296,7 @@ export default function CatalogScreen() {
                 <Ionicons name="images-outline" size={19} color={t.teal} />
                 <Text style={{ color: t.teal, fontFamily: 'IRANYekanX-Bold' }}>انتخاب تصویر از گالری</Text>
               </Pressable>
-              <Text style={[styles.note, { color: t.muted }]}>{pickedImages.length ? `${pickedImages.length} تصویر جدید انتخاب شده؛ پس از ذخیره در رسانه وردپرس بارگذاری می‌شود.` : `تصاویر فعلی: ${editingProduct?.images?.length || 0} · انتخاب تصویر جدید، گالری محصول را با تصاویر انتخاب‌شده جایگزین می‌کند.`}</Text>
+              <Text style={[styles.note, { color: t.muted }]}>{pickedImages.length ? `${pickedImages.length} تصویر جدید انتخاب شده؛ پس از ذخیره در رسانه وردپرس بارگذاری می‌شود.` : `تصاویر فعلی: ${editingProduct?.images?.length || 0} · تصاویر جدید به گالری فعلی اضافه می‌شوند و تصاویر قبلی حفظ خواهند شد.`}</Text>
               {pickedImages.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', gap: 8, marginTop: 8 }}>{pickedImages.map((img, i) => <Image key={img.assetId || img.uri || String(i)} source={{ uri: img.uri }} style={{ width: 68, height: 68, borderRadius: 12 }} />)}</ScrollView>}
               <Text style={[styles.fieldLabel, { color: t.muted }]}>وضعیت انتشار</Text>
               <View style={styles.inline}>
