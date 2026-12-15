@@ -114,6 +114,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setConnectionIssue(false);
       setLocked(false);
     } catch (e: any) {
+      if (e?.message === 'no_access') {
+        setConnectionIssue(false);
+        throw e;
+      }
       setConnectionIssue(true);
       throw new Error('connection_error');
     }
