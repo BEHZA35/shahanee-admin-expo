@@ -32,7 +32,7 @@ export type DashboardData = {
   qualityIssues: { id: number; name: string; issues: string[] }[];
   topProducts: { id: number; name: string; quantity: number }[];
   categorySales: { id: number; name: string; amount: number }[];
-  recentOrders: { id: number; status: string; total: number; date: string; customer: string }[];
+  recentOrders: { id: number; status: string; total: number; date: string }[];
 };
 
 const PAID = ['completed', 'processing'];
@@ -164,7 +164,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
     qualityIssues: products.data.map(p => ({ id: p.id, name: p.name, issues: [...(!p.sku ? ['شناسه SKU ندارد'] : []), ...(!p.images?.length ? ['تصویر ندارد'] : []), ...(!p.price ? ['قیمت ندارد'] : []), ...(!p.categories?.length ? ['دسته‌بندی ندارد'] : [])] })).filter(p => p.issues.length > 0),
     topProducts: topSellers.data.slice(0, 5).map(p => ({ id: p.product_id, name: p.title, quantity: Number(p.quantity) })),
     categorySales: categories.data.slice(0, 8).map(p => ({ id: p.category_id, name: p.category_name, amount: Number(p.total_sales) })),
-    recentOrders: [...recent].sort((a,b) => Date.parse(b.date_created)-Date.parse(a.date_created)).slice(0,5).map(o => ({ id:o.id, status:o.status, total:Number(o.total), date:o.date_created, customer: '' })),
+    recentOrders: [...recent].sort((a,b) => Date.parse(b.date_created)-Date.parse(a.date_created)).slice(0,5).map(o => ({ id:o.id, status:o.status, total:Number(o.total), date:o.date_created })),
   };
 }
 
