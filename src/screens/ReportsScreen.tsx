@@ -5,7 +5,7 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useTheme } from '../theme';
 import { fetchDashboard, DashboardData } from '../lib/api';
-import { faDate, faGroup, faNum } from '../lib/format';
+import { faGroup, faNum, currencyLabel } from '../lib/format';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:16,paddingBottom:110},
@@ -38,7 +38,9 @@ export default function ReportsScreen(){
    const rows=[
     ['گزارش مدیریت شاهانه'],
     ['تاریخ تهیه',new Date().toLocaleString('fa-IR')],
-    ['درآمد سال جاری (واحد پول فروشگاه)',data.revenue],
+    ['درآمد سال جاری ('+currencyLabel(data.currency)+')',data.revenue],
+    ['درآمد ماه جاری ('+currencyLabel(data.currency)+')',data.monthlyRevenue],
+    ['میانگین مبلغ سفارش ('+currencyLabel(data.currency)+')',data.averageOrderValue],
     ['کل سفارش‌ها',data.totalOrders],
     ['سفارش‌های در انتظار/پردازش',data.pendingOrders],
     ['کل مشتریان',data.totalCustomers],
@@ -90,7 +92,7 @@ export default function ReportsScreen(){
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
     <Text style={[s.sectionTitle,{color:t.text}]}>فروش هفت روز اخیر</Text>
-    <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:5}}>جمع فروش سفارش‌های تکمیل‌شده و در حال انجام: {faGroup(weekTotal)} تومان</Text>
+    <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:5}}>جمع فروش سفارش‌های تکمیل‌شده و در حال انجام: {faGroup(weekTotal)} {currencyLabel(data.currency)}</Text>
     {weekTotal<=0?<Text style={{color:t.muted,textAlign:'center',fontSize:12,marginTop:22}}>در این بازه فروش ثبت‌شده‌ای وجود ندارد.</Text>:(data.weekly.labels||[]).map((day,i)=><View key={day+i} style={s.day}><Text style={{color:t.muted,fontSize:10,width:54,textAlign:'right'}}>{day}</Text><View style={[s.barBg,{backgroundColor:t.border}]}><View style={[s.bar,{width:`${Math.max(0,(data.weekly.values[i]/max)*100)}%`,backgroundColor:t.teal}]}/></View><Text style={{color:t.text,fontSize:10,width:76,textAlign:'left'}}>{faGroup(data.weekly.values[i])}</Text></View>)}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
@@ -99,14 +101,14 @@ export default function ReportsScreen(){
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
     <Text style={[s.sectionTitle,{color:t.text}]}>عملکرد دسته‌بندی‌ها ۳۰ روز اخیر</Text>
-    {data.categorySales.length?data.categorySales.map(p=><View key={p.id} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.teal,fontSize:10,fontFamily:'IRANYekanX-Bold'}}>{faGroup(p.amount)} تومان</Text></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>داده فروش دسته‌بندی‌ها از API دریافت نشد.</Text>}
+    {data.categorySales.length?data.categorySales.map(p=><View key={p.id} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.teal,fontSize:10,fontFamily:'IRANYekanX-Bold'}}>{faGroup(p.amount)} {currencyLabel(data.currency)}</Text></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>داده فروش دسته‌بندی‌ها از API دریافت نشد.</Text>}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
     <Text style={[s.sectionTitle,{color:t.text}]}>سلامت موجودی و کاتالوگ</Text>
     {[{label:'موجودی کم (۱ تا ۳ عدد)',value:data.lowStockProducts.length,color:t.orange},{label:'ناموجود',value:data.outOfStockProducts.length,color:'#E53935'},{label:'محصولات دارای نقص اطلاعات',value:data.qualityIssues.length,color:t.orange}].map(x=><View key={x.label} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{x.label}</Text><Text style={{color:x.color,fontFamily:'IRANYekanX-Bold'}}>{faNum(x.value)}</Text></View>)}
     <Text style={{color:t.muted,textAlign:'right',fontSize:9,marginTop:9,lineHeight:17}}>کنترل کیفیت فقط ۱۰۰ محصول منتشرشده دریافت‌شده در این درخواست را بررسی می‌کند؛ شمارش موجودی نیز به محصولات دریافت‌شده از API محدود است.</Text>
    </View>
-   <Text style={{color:t.muted,fontSize:10,textAlign:'right',lineHeight:18}}>مبالغ از واحد پول بازگشتی ووکامرس دریافت می‌شوند. نمایش تومان در این صفحه مطابق تنظیم فروشگاه شاهانه است؛ واحد را در تنظیمات ووکامرس نیز بررسی کنید. هزینه ارسال، مالیات، سود خالص و بازپرداخت‌ها در این نسخه از درآمد کسر نشده‌اند.</Text>
+   <Text style={{color:t.muted,fontSize:10,textAlign:'right',lineHeight:18}}>مبالغ با واحد پول واقعی تنظیم‌شده در ووکامرس نمایش داده می‌شوند. درآمد خالص، هزینه ارسال، مالیات و بازپرداخت‌ها در این نسخه از درآمد کسر نشده‌اند. هزینه ارسال، مالیات، سود خالص و بازپرداخت‌ها در این نسخه از درآمد کسر نشده‌اند.</Text>
   </>:<Text style={{color:t.muted,textAlign:'center',marginTop:30}}>اطلاعات گزارش در دسترس نیست.</Text>}
  </ScrollView></View>;
 }
