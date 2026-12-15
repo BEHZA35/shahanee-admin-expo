@@ -186,7 +186,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
     weekly: { labels, values },
     lowStockProducts: stockItems.data.filter(p => p.manage_stock && p.stock_quantity !== null && p.stock_quantity > 0 && p.stock_quantity <= 3).map(p => ({ id: p.id, name: p.name, stock_quantity: Number(p.stock_quantity) })),
     outOfStockProducts: stockItems.data.filter(p => p.stock_status === 'outofstock').map(p => ({ id: p.id, name: p.name })),
-    qualityIssues: products.data.map(p => ({ id: p.id, name: p.name, issues: [...(!p.sku ? ['شناسه SKU ندارد'] : []), ...(!p.images?.length ? ['تصویر ندارد'] : []), ...(!p.price ? ['قیمت ندارد'] : []), ...(!p.categories?.length ? ['دسته‌بندی ندارد'] : [])] })).filter(p => p.issues.length > 0),
+    qualityIssues: products.data.map(p => ({ id: p.id, name: p.name, issues: [...(!p.sku ? ['شناسه SKU ندارد'] : []), ...(!p.images?.length ? ['تصویر ندارد'] : []), ...(!p.price ? ['قیمت ندارد'] : []), ...(!p.categories?.length ? ['دسته‌بندی ندارد'] : []), ...(!p.short_description ? ['توضیحات کوتاه ندارد'] : []), ...(!p.description ? ['توضیحات کامل ندارد'] : [])] })).filter(p => p.issues.length > 0),
     topProducts: topSellers.data.slice(0, 5).map(p => ({ id: p.product_id, name: p.title, quantity: Number(p.quantity) })),
     categorySales: categories.data.slice(0, 8).map(p => ({ id: p.category_id, name: p.category_name, amount: Number(p.total_sales) })),
     recentOrders: [...recent].sort((a,b) => Date.parse(b.date_created)-Date.parse(a.date_created)).slice(0,5).map(o => ({ id:o.id, status:o.status, total:Number(o.total), date:o.date_created })),
