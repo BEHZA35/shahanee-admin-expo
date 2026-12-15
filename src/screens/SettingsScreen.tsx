@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useThemeMode, ThemeMode } from '../theme';
 import { useAuth } from '../auth';
-import { fetchDashboard } from '../lib/api';
+import { createShopManager, fetchDashboard, fetchStaff, WpStaff } from '../lib/api';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:18,paddingBottom:110},
@@ -16,13 +16,32 @@ const s=StyleSheet.create({
  options:{flexDirection:'row-reverse',gap:7,marginTop:13},
  option:{flex:1,borderRadius:11,paddingVertical:11,alignItems:'center',borderWidth:1},
  button:{borderRadius:13,padding:13,alignItems:'center',justifyContent:'center',flexDirection:'row-reverse',gap:8,marginTop:8},
- logout:{borderRadius:14,padding:14,alignItems:'center',marginTop:12}
+ logout:{borderRadius:14,padding:14,alignItems:'center',marginTop:12},
+ field:{borderWidth:1,borderRadius:11,paddingHorizontal:12,paddingVertical:10,textAlign:'right',fontFamily:'IRANYekanX',fontSize:12,marginTop:9},
+ staffRow:{flexDirection:'row-reverse',alignItems:'center',paddingVertical:10,borderBottomWidth:1},
 });
 export default function SettingsScreen(){
  const t=useTheme(); const {mode,setMode}=useThemeMode(); const {user,signOut}=useAuth();
  const [checking,setChecking]=useState(false);
+ const [staff,setStaff]=useState<WpStaff[]>([]);
+ const [staffLoading,setStaffLoading]=useState(false);
+ const [savingStaff,setSavingStaff]=useState(false);
+ const [username,setUsername]=useState('');
+ const [name,setName]=useState('');
+ const [email,setEmail]=useState('');
+ const [password,setPassword]=useState('');
+ const isAdmin=!!user?.roles?.includes('administrator');
+ const loadStaff=useCallback(async()=>{if(!isAdmin)return;setStaffLoading(true);try{setStaff(await fetchStaff());}catch(e:any){Alert.alert('دریافت مدیران ناموفق بود',String(e?.message||''));}finally{setStaffLoading(false);}},[isAdmin]);
+ useEffect(()=>{loadStaff();},[loadStaff]);
  const doLogout=()=>Alert.alert('خروج از حساب','از حساب مدیریت خارج می‌شوید؟',[{text:'انصراف',style:'cancel'},{text:'خروج',style:'destructive',onPress:()=>signOut()}]);
  const checkConnection=async()=>{setChecking(true);try{await fetchDashboard();Alert.alert('اتصال موفق','ارتباط با REST API ووکامرس برقرار است و اطلاعات فروشگاه دریافت شد.');}catch(e:any){Alert.alert('اتصال ناموفق',String(e?.message||'اینترنت یا دسترسی REST API را بررسی کنید.'));}finally{setChecking(false);}};
+ const addManager=async()=>{
+  if(!username.trim()||!name.trim()||!email.trim()||password.length<12){Alert.alert('اطلاعات ناقص','نام کاربری، نام، ایمیل و رمز عبور حداقل ۱۲ کاراکتری را وارد کنید.');return;}
+  setSavingStaff(true);
+  try{await createShopManager({username:username.trim(),name:name.trim(),email:email.trim(),password});setUsername('');setName('');setEmail('');setPassword('');await loadStaff();Alert.alert('مدیر فروشگاه ایجاد شد','کاربر جدید با نقش محدود shop_manager ساخته شد.');}
+  catch(e:any){Alert.alert('ساخت مدیر ناموفق بود',String(e?.message||'مجوز ایجاد کاربر یا اطلاعات را بررسی کنید.'));}
+  finally{setSavingStaff(false);}
+ };
  const choices:{id:ThemeMode;title:string;icon:'phone-portrait-outline'|'sunny-outline'|'moon-outline'}[]=[
   {id:'system',title:'خودکار',icon:'phone-portrait-outline'},
   {id:'light',title:'روشن',icon:'sunny-outline'},
@@ -30,43 +49,32 @@ export default function SettingsScreen(){
  ];
  return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content}>
   <Text style={[s.title,{color:t.text}]}>تنظیمات شاهانه</Text>
-  <Text style={[s.sub,{color:t.muted}]}>ظاهر برنامه، حساب و اتصال فروشگاه</Text>
+  <Text style={[s.sub,{color:t.muted}]}>ظاهر برنامه، حساب، اتصال فروشگاه و دسترسی مدیران</Text>
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
-   <View style={s.row}><Ionicons name="person-circle-outline" size={25} color={t.teal}/><View style={{flex:1}}>
-    <Text style={[s.label,{color:t.text}]}>حساب فعال</Text>
-    <Text style={[s.desc,{color:t.muted}]}>{user?.name||'مدیر فروشگاه'} · {user?.roles?.join('، ')||'مدیر'}</Text>
-   </View></View>
+   <View style={s.row}><Ionicons name="person-circle-outline" size={25} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>حساب فعال</Text><Text style={[s.desc,{color:t.muted}]}>{user?.name||'مدیر فروشگاه'} · {user?.roles?.join('، ')||'مدیر'}</Text></View></View>
   </View>
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
-   <View style={s.row}><Ionicons name="color-palette-outline" size={24} color={t.teal}/><View style={{flex:1}}>
-    <Text style={[s.label,{color:t.text}]}>نمایش و پوسته</Text>
-    <Text style={[s.desc,{color:t.muted}]}>حالت برنامه را مستقل از تنظیمات گوشی انتخاب کنید.</Text>
-   </View></View>
-   <View style={s.options}>{choices.map(x=><Pressable key={x.id} onPress={()=>setMode(x.id)} style={[s.option,{borderColor:mode===x.id?t.teal:t.border,backgroundColor:mode===x.id?t.teal+'20':t.bg}]}>
-    <Ionicons name={x.icon} size={19} color={mode===x.id?t.teal:t.muted}/><Text style={{color:mode===x.id?t.teal:t.text,fontSize:11,marginTop:4,fontFamily:'IRANYekanX-Bold'}}>{x.title}</Text>
-   </Pressable>)}</View>
+   <View style={s.row}><Ionicons name="color-palette-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>نمایش و پوسته</Text><Text style={[s.desc,{color:t.muted}]}>حالت برنامه را مستقل از تنظیمات گوشی انتخاب کنید.</Text></View></View>
+   <View style={s.options}>{choices.map(x=><Pressable key={x.id} onPress={()=>setMode(x.id)} style={[s.option,{borderColor:mode===x.id?t.teal:t.border,backgroundColor:mode===x.id?t.teal+'20':t.bg}]}><Ionicons name={x.icon} size={19} color={mode===x.id?t.teal:t.muted}/><Text style={{color:mode===x.id?t.teal:t.text,fontSize:11,marginTop:4,fontFamily:'IRANYekanX-Bold'}}>{x.title}</Text></Pressable>)}</View>
   </View>
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
-   <View style={s.row}><Ionicons name="storefront-outline" size={24} color={t.teal}/><View style={{flex:1}}>
-    <Text style={[s.label,{color:t.text}]}>اتصال فروشگاه</Text>
-    <Text style={[s.desc,{color:t.muted}]}>ارتباط با شاهانه از طریق WordPress Application Password و WooCommerce REST API.</Text>
-   </View></View>
-   <Pressable onPress={checkConnection} disabled={checking} style={[s.button,{backgroundColor:t.teal,opacity:checking ? 0.65 : 1}]}>
-    {checking?<ActivityIndicator color="#fff"/>:<Ionicons name="refresh-outline" size={18} color="#fff"/>}
-    <Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold',fontSize:12}}>آزمایش اتصال و دریافت اطلاعات</Text>
-   </Pressable>
+   <View style={s.row}><Ionicons name="storefront-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>اتصال فروشگاه</Text><Text style={[s.desc,{color:t.muted}]}>ارتباط با شاهانه از طریق WordPress Application Password و WooCommerce REST API.</Text></View></View>
+   <Pressable onPress={checkConnection} disabled={checking} style={[s.button,{backgroundColor:t.teal,opacity:checking?0.65:1}]}>{checking?<ActivityIndicator color="#fff"/>:<Ionicons name="refresh-outline" size={18} color="#fff"/>}<Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold',fontSize:12}}>آزمایش اتصال و دریافت اطلاعات</Text></Pressable>
   </View>
+  {isAdmin&&<View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
+   <View style={s.row}><Ionicons name="people-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>مدیریت مدیران و دسترسی‌ها</Text><Text style={[s.desc,{color:t.muted}]}>ایجاد حساب مدیر فروشگاه با نقش محدود ووکامرس؛ رمز عبور فقط برای ارسال به وردپرس استفاده می‌شود و در برنامه ذخیره نمی‌شود.</Text></View></View>
+   <TextInput value={username} onChangeText={setUsername} autoCapitalize="none" placeholder="نام کاربری" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
+   <TextInput value={name} onChangeText={setName} placeholder="نام نمایشی" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
+   <TextInput value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="ایمیل" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
+   <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="رمز عبور موقت (حداقل ۱۲ کاراکتر)" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
+   <Pressable onPress={addManager} disabled={savingStaff} style={[s.button,{backgroundColor:t.teal,opacity:savingStaff?0.65:1}]}>{savingStaff?<ActivityIndicator color="#fff"/>:<Ionicons name="person-add-outline" size={18} color="#fff"/>}<Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold',fontSize:12}}>ایجاد مدیر فروشگاه</Text></Pressable>
+   <View style={{flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between',marginTop:17}}><Text style={[s.label,{color:t.text}]}>کاربران دارای دسترسی مدیریتی</Text><Pressable onPress={loadStaff}><Ionicons name="refresh" color={t.teal} size={18}/></Pressable></View>
+   {staffLoading?<ActivityIndicator color={t.teal} style={{marginTop:12}}/>:staff.map(person=><View key={person.id} style={[s.staffRow,{borderBottomColor:t.border}]}><View style={{flex:1}}><Text style={{color:t.text,textAlign:'right',fontSize:12,fontFamily:'IRANYekanX-Bold'}}>{person.name}</Text><Text style={{color:t.muted,textAlign:'right',fontSize:10,marginTop:3}}>{person.email}</Text></View><Text style={{color:person.roles.includes('administrator')?t.orange:t.teal,fontSize:10,marginStart:10}}>{person.roles.includes('administrator')?'مدیرکل':'مدیر فروشگاه'}</Text></View>)}
+   <Text style={{color:t.muted,textAlign:'right',fontSize:9,lineHeight:17,marginTop:9}}>ایجاد مدیر فروشگاه به مجوز create_users در وردپرس نیاز دارد. نقش مدیرکل از داخل این برنامه قابل واگذاری نیست؛ تغییر یا حذف کاربران موجود نیز برای جلوگیری از قفل‌شدن دسترسی حساب اصلی در این نسخه فعال نشده است.</Text>
+  </View>}
+  {!isAdmin&&<View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}><View style={s.row}><Ionicons name="shield-checkmark-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>سطح دسترسی محدود</Text><Text style={[s.desc,{color:t.muted}]}>این حساب اجازه مدیریت کاربران و تغییر نقش‌ها را ندارد.</Text></View></View></View>}
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
-   <View style={s.row}><Ionicons name="shield-checkmark-outline" size={24} color={t.teal}/><View style={{flex:1}}>
-    <Text style={[s.label,{color:t.text}]}>امنیت حساب</Text>
-    <Text style={[s.desc,{color:t.muted}]}>اطلاعات ورود در حافظه امن دستگاه نگهداری می‌شود. رمز برنامه را در پیام یا کد برنامه قرار ندهید.</Text>
-   </View></View>
-  </View>
-  <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
-   <View style={s.row}><Ionicons name="people-outline" size={24} color={t.teal}/><View style={{flex:1}}>
-    <Text style={[s.label,{color:t.text}]}>مدیریت مدیران و دسترسی‌ها</Text>
-    <Text style={[s.desc,{color:t.muted}]}>در این نسخه ورود مدیرکل و مدیر فروشگاه پشتیبانی می‌شود. تعریف مدیر جدید، نقش سفارشی و محدودیت دسترسی هنوز پیاده‌سازی نشده و نباید به‌عنوان قابلیت فعال نمایش داده شود.</Text>
-   </View></View>
+   <View style={s.row}><Ionicons name="lock-closed-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>امنیت حساب</Text><Text style={[s.desc,{color:t.muted}]}>اطلاعات ورود در حافظه امن دستگاه نگهداری می‌شود. رمز برنامه را در پیام یا کد برنامه قرار ندهید.</Text></View></View>
   </View>
   <Pressable onPress={doLogout} style={[s.logout,{backgroundColor:'#FCE8E6'}]}><Text style={{color:'#B3261E',fontFamily:'IRANYekanX-Bold'}}>خروج امن از حساب</Text></Pressable>
  </ScrollView></View>;
