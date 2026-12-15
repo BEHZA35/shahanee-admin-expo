@@ -37,6 +37,7 @@ export type DashboardData = {
   topProducts: { id: number; name: string; quantity: number }[];
   categorySales: { id: number; name: string; amount: number }[];
   recentOrders: { id: number; status: string; total: number; date: string }[];
+  recentCustomers: { id: number; name: string; email: string; orders: number; spent: number }[];
 };
 
 const PAID = ['completed', 'processing'];
@@ -133,7 +134,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
   const prev7From = today - 13 * DAY;
   const last30From = today - 29 * DAY;
 
-  const [all, recent, sales, monthSales, products, customers, newCustomers, pending, processing, onHold, stockItems, topSellers, categories, generalSettings] = await Promise.all([
+  const [all, recent, sales, monthSales, products, customers, newCustomers, recentCustomers, pending, processing, onHold, stockItems, topSellers, categories, generalSettings] = await Promise.all([
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1 }),
     fetchOrdersSince(last30From),
     request<{ total_sales: string }>('/wc/v3/reports/sales', { period: 'year' }),
@@ -141,6 +142,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
     request<WcProduct[]>('/wc/v3/products', { per_page: 1, status: 'publish' }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1 }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1, after: new Date(last30From).toISOString() }),
+    request<{ id:number; first_name:string; last_name:string; email:string; orders_count:number; total_spent:string }[]>('/wc/v3/customers', { per_page: 5, orderby: 'registered_date', order: 'desc' }),
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'pending' }),
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'processing' }),
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'on-hold' }),
@@ -188,6 +190,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
     topProducts: topSellers.data.slice(0, 5).map(p => ({ id: p.product_id, name: p.title, quantity: Number(p.quantity) })),
     categorySales: categories.data.slice(0, 8).map(p => ({ id: p.category_id, name: p.category_name, amount: Number(p.total_sales) })),
     recentOrders: [...recent].sort((a,b) => Date.parse(b.date_created)-Date.parse(a.date_created)).slice(0,5).map(o => ({ id:o.id, status:o.status, total:Number(o.total), date:o.date_created })),
+    recentCustomers: recentCustomers.data.map(u => ({ id:u.id, name:[u.first_name,u.last_name].filter(Boolean).join(' ') || u.email, email:u.email, orders:Number(u.orders_count), spent:Number(u.total_spent) })),
   };
 }
 
