@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
+import AvatarIllustration from '../components/AvatarIllustration';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useThemeMode, ThemeMode } from '../theme';
 import { useAuth } from '../auth';
@@ -45,7 +46,7 @@ export default function SettingsScreen(){
  const [newPassword,setNewPassword]=useState('');
  const [profileBusy,setProfileBusy]=useState(false);
  const [avatarUri,setAvatarUri]=useState<string|null>(null);
- const [avatarPreset,setAvatarPreset]=useState('crown');
+ const [avatarPreset,setAvatarPreset]=useState('woman1');
  useEffect(()=>{SecureStore.getItemAsync('shahanee_avatar_uri').then(setAvatarUri).catch(()=>{});SecureStore.getItemAsync('shahanee_avatar_preset').then(v=>v&&setAvatarPreset(v)).catch(()=>{});},[]);
  const isAdmin=!!user?.roles?.includes('administrator');
  const loadStaff=useCallback(async()=>{if(!isAdmin)return;setStaffLoading(true);try{setStaff(await fetchStaff());}catch(e:any){Alert.alert('دریافت مدیران ناموفق بود',String(e?.message||''));}finally{setStaffLoading(false);}},[isAdmin]);
@@ -81,11 +82,11 @@ export default function SettingsScreen(){
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <View style={s.row}><Ionicons name="person-circle-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>پروفایل و تصویر آواتار</Text><Text style={[s.desc,{color:t.muted}]}>نام نمایشی، ایمیل و رمز عبور حساب وردپرس را مدیریت کنید.</Text></View></View>
    <View style={{alignItems:'center',marginVertical:12}}>
-    {avatarUri?<Image source={{uri:avatarUri}} style={{width:86,height:86,borderRadius:43}}/>:<View style={{width:86,height:86,borderRadius:43,backgroundColor:avatarPreset==='crown'?'#FFF0D7':avatarPreset==='bear'?'#E4F4F2':avatarPreset==='star'?'#EEEAFE':'#FCE8E6',alignItems:'center',justifyContent:'center'}}><Ionicons name={avatarPreset==='crown'?'ribbon':avatarPreset==='bear'?'paw':avatarPreset==='star'?'star':'person'} size={42} color={t.teal}/></View>}
+    {avatarUri?<Image source={{uri:avatarUri}} style={{width:86,height:86,borderRadius:43}}/>:<AvatarIllustration preset={avatarPreset} size={86}/>}
     <Pressable onPress={chooseAvatar} style={[s.button,{backgroundColor:t.teal,paddingHorizontal:18}]}><Ionicons name="image-outline" size={17} color="#fff"/><Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold',fontSize:11}}>انتخاب تصویر از گالری</Text></Pressable>
    </View>
    <Text style={{color:t.text,textAlign:'right',fontFamily:'IRANYekanX-Bold',fontSize:11,marginTop:5}}>آواتارهای آماده</Text>
-   <View style={{flexDirection:'row-reverse',justifyContent:'space-around',marginTop:10}}>{[{id:'crown',icon:'ribbon',bg:'#FFF0D7'},{id:'bear',icon:'paw',bg:'#E4F4F2'},{id:'star',icon:'star',bg:'#EEEAFE'},{id:'person',icon:'person',bg:'#FCE8E6'}].map(a=><Pressable key={a.id} onPress={()=>choosePreset(a.id)} style={{width:54,height:54,borderRadius:27,backgroundColor:a.bg,borderWidth:avatarPreset===a.id&&!avatarUri?2:0,borderColor:t.teal,alignItems:'center',justifyContent:'center'}}><Ionicons name={a.icon as any} size={27} color={t.teal}/></Pressable>)}</View>
+   <View style={{flexDirection:'row-reverse',flexWrap:'wrap',justifyContent:'space-around',gap:10,marginTop:12}}>{[{id:'woman1',label:'خانم ۱'},{id:'woman2',label:'خانم ۲'},{id:'woman3',label:'خانم ۳'},{id:'man1',label:'آقا ۱'},{id:'man2',label:'آقا ۲'},{id:'man3',label:'آقا ۳'}].map(a=><Pressable key={a.id} onPress={()=>choosePreset(a.id)} style={{width:78,alignItems:'center',padding:5,borderRadius:13,borderWidth:avatarPreset===a.id&&!avatarUri?2:1,borderColor:avatarPreset===a.id&&!avatarUri?t.teal:t.border,backgroundColor:t.bg}}><AvatarIllustration preset={a.id} size={54}/><Text style={{color:t.text,fontSize:10,marginTop:5,fontFamily:'IRANYekanX-Bold'}}>{a.label}</Text></Pressable>)}</View>
    <TextInput value={profileName} onChangeText={setProfileName} placeholder="نام نمایشی" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
    <TextInput value={profileEmail} onChangeText={setProfileEmail} keyboardType="email-address" autoCapitalize="none" placeholder="ایمیل حساب" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
    <TextInput value={newPassword} onChangeText={setNewPassword} secureTextEntry placeholder="رمز عبور جدید (اختیاری، حداقل ۱۲ کاراکتر)" placeholderTextColor={t.muted} style={[s.field,{color:t.text,borderColor:t.border,backgroundColor:t.bg}]}/>
