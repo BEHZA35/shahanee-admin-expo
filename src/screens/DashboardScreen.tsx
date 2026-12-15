@@ -11,7 +11,6 @@ import {
   RefreshControl,
   Dimensions,
   ActivityIndicator,
-  useColorScheme,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, Line, Circle, Rect, Ellipse } from 'react-native-svg';
@@ -313,8 +312,6 @@ export default function DashboardScreen() {
   ];
 
   // رنگ متن روی بنر، بسته به تصویر روشن یا تاریک
-  const bannerTitleColor = isDark ? '#FFFFFF' : '#0B4A52';
-  const bannerSubColor = isDark ? '#CFE8EA' : '#2B3A3F';
 
   return (
     <ScrollView
