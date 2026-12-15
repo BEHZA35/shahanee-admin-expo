@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { I18nManager, Text, ActivityIndicator, View, useColorScheme } from 'react-native';
+import { I18nManager, Text, ActivityIndicator, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
