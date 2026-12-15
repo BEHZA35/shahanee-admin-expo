@@ -155,6 +155,8 @@ export type WcProduct = {
   name: string;
   description?: string;
   short_description?: string;
+  weight?: string;
+  dimensions?: { length: string; width: string; height: string };
   type: 'simple' | 'variable' | 'grouped' | 'external';
   status: 'draft' | 'pending' | 'private' | 'publish';
   sku: string;
@@ -204,6 +206,7 @@ export async function fetchCategories(page = 1) {
 
 export async function saveProduct(input: {
   id?: number; name: string; type: 'simple' | 'variable'; status: 'draft' | 'publish';
+  short_description?: string; weight?: string; dimensions?: { length: string; width: string; height: string };
   regular_price?: string; sale_price?: string; sku?: string; description?: string;
   stock_quantity?: number | null; manage_stock?: boolean; categories?: { id: number }[];
   attributes?: { name: string; options: string[]; variation: boolean; visible: boolean }[];
