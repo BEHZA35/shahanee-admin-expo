@@ -46,9 +46,14 @@ export default function CatalogScreen() {
   const [sku, setSku] = useState('');
   const [stock, setStock] = useState('');
   const [description, setDescription] = useState('');
+  const [shortDescription, setShortDescription] = useState('');
+  const [weight, setWeight] = useState('');
+  const [length, setLength] = useState('');
+  const [width, setWidth] = useState('');
+  const [height, setHeight] = useState('');
   const [status, setStatus] = useState<'draft' | 'publish'>('draft');
   const [parent, setParent] = useState(0);
-  const [categoryId, setCategoryId] = useState(0);
+  const [categoryIds, setCategoryIds] = useState<number[]>([]);
   const [productType, setProductType] = useState<'simple' | 'variable'>('simple');
   const [sizeOptions, setSizeOptions] = useState('');
   const [colorOptions, setColorOptions] = useState('');
@@ -86,7 +91,7 @@ export default function CatalogScreen() {
 
   const resetForm = () => {
     setName(''); setPrice(''); setSalePrice(''); setSku(''); setStock('');
-    setDescription(''); setStatus('draft'); setParent(0); setCategoryId(0);
+    setDescription(''); setShortDescription(''); setWeight(''); setLength(''); setWidth(''); setHeight(''); setStatus('draft'); setParent(0); setCategoryIds([]);
     setProductType('simple'); setSizeOptions(''); setColorOptions(''); setVariationPrice(''); setVariationStock(''); setPickedImages([]); setVariationValues({});
     setEditingProduct(null); setEditingCategory(null); setShowForm(false);
   };
@@ -112,8 +117,8 @@ export default function CatalogScreen() {
     setName(p?.name || ''); setPrice(p?.regular_price || p?.price || '');
     setSalePrice(p?.sale_price || ''); setSku(p?.sku || '');
     setStock(p?.stock_quantity == null ? '' : String(p.stock_quantity));
-    setDescription(p?.description || ''); setStatus(p?.status === 'publish' ? 'publish' : 'draft');
-    setCategoryId(p?.categories?.[0]?.id || 0); setShowForm(true);
+    setDescription(p?.description || ''); setShortDescription(p?.short_description || ''); setWeight(p?.weight || ''); setLength(p?.dimensions?.length || ''); setWidth(p?.dimensions?.width || ''); setHeight(p?.dimensions?.height || ''); setStatus(p?.status === 'publish' ? 'publish' : 'draft');
+    setCategoryIds(p?.categories?.map(x => x.id) || []); setShowForm(true);
   };
 
   const startCategory = (c?: WcCategory) => {
@@ -145,9 +150,10 @@ export default function CatalogScreen() {
         ] : [];
         const saved = await saveProduct({
           id: editingProduct?.id, name: name.trim(), type: productType,
-          status, regular_price: productType === 'simple' ? normalizeDigits(price) : '', sale_price: productType === 'simple' ? normalizeDigits(salePrice) : '', sku: productType === 'simple' ? sku : '', description,
+          status, regular_price: productType === 'simple' ? normalizeDigits(price) : '', sale_price: productType === 'simple' ? normalizeDigits(salePrice) : '', sku: productType === 'simple' ? sku : '', description, short_description: shortDescription,
+          weight: normalizeDigits(weight), dimensions: { length: normalizeDigits(length), width: normalizeDigits(width), height: normalizeDigits(height) },
           manage_stock: productType === 'simple' && stock.trim() !== '', stock_quantity: productType === 'simple' && stock.trim() ? Number(normalizeDigits(stock)) : null,
-          categories: categoryId ? [{ id: categoryId }] : [],
+          categories: categoryIds.map(id => ({ id })),
           attributes,
           ...(images.length ? { images: images.map(x => ({ id: x.id })) } : {}),
         });
@@ -243,9 +249,18 @@ export default function CatalogScreen() {
               <TextInput value={sku} onChangeText={setSku} placeholder="شناسه یکتا" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
               <Text style={[styles.fieldLabel, { color: t.muted }]}>دسته‌بندی</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', gap: 7 }}>
-                <Pressable onPress={() => setCategoryId(0)} style={[styles.chip, { borderColor: t.border, backgroundColor: !categoryId ? t.teal : t.bg }]}><Text style={{ color: !categoryId ? '#fff' : t.text }}>بدون دسته</Text></Pressable>
-                {categories.map(c => <Pressable key={c.id} onPress={() => setCategoryId(c.id)} style={[styles.chip, { borderColor: t.border, backgroundColor: categoryId === c.id ? t.teal : t.bg }]}><Text style={{ color: categoryId === c.id ? '#fff' : t.text }}>{c.name}</Text></Pressable>)}
+                <Pressable onPress={() => setCategoryIds([])} style={[styles.chip, { borderColor: t.border, backgroundColor: !categoryIds.length ? t.teal : t.bg }]}><Text style={{ color: !categoryIds.length ? '#fff' : t.text }}>بدون دسته</Text></Pressable>
+                {categories.map(c => { const selected = categoryIds.includes(c.id); return <Pressable key={c.id} onPress={() => setCategoryIds(prev => selected ? prev.filter(id => id !== c.id) : [...prev, c.id])} style={[styles.chip, { borderColor: t.border, backgroundColor: selected ? t.teal : t.bg }]}><Text style={{ color: selected ? '#fff' : t.text }}>{c.name}</Text></Pressable>; })}
               </ScrollView>
+              <Text style={[styles.fieldLabel, { color: t.muted }]}>توضیحات کوتاه برای صفحه محصول</Text>
+              <TextInput value={shortDescription} onChangeText={setShortDescription} multiline placeholder="خلاصه معرفی محصول برای مشتری" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border, minHeight: 65, textAlignVertical: 'top' }]} />
+              <Text style={[styles.fieldLabel, { color: t.muted }]}>وزن و ابعاد بسته‌بندی (اختیاری)</Text>
+              <TextInput value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder="وزن (کیلوگرم)" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border }]} />
+              <View style={styles.inline}>
+                <TextInput value={length} onChangeText={setLength} keyboardType="decimal-pad" placeholder="طول (cm)" placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
+                <TextInput value={width} onChangeText={setWidth} keyboardType="decimal-pad" placeholder="عرض (cm)" placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
+                <TextInput value={height} onChangeText={setHeight} keyboardType="decimal-pad" placeholder="ارتفاع (cm)" placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
+              </View>
               <Text style={[styles.fieldLabel, { color: t.muted }]}>تصاویر محصول</Text>
               <Pressable onPress={chooseImages} style={[styles.action, { backgroundColor: t.bg, borderWidth: 1, borderColor: t.border, marginBottom: 4 }]}>
                 <Ionicons name="images-outline" size={19} color={t.teal} />
@@ -266,7 +281,7 @@ export default function CatalogScreen() {
               </ScrollView>
               <Text style={[styles.note, { color: t.muted }]}>دسته‌های خالی نیز نمایش داده می‌شوند و با این ابزار حذف خودکار نمی‌شوند.</Text>
             </>}
-            <Text style={[styles.fieldLabel, { color: t.muted }]}>توضیحات</Text>
+            <Text style={[styles.fieldLabel, { color: t.muted }]}>توضیحات کامل محصول</Text>
             <TextInput value={description} onChangeText={setDescription} multiline placeholder="توضیحات (اختیاری)" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border, minHeight: 90, textAlignVertical: 'top' }]} />
             <Pressable disabled={saving} onPress={submit} style={[styles.action, { backgroundColor: t.orange, marginTop: 16, opacity: saving ? .6 : 1 }]}>
               {saving ? <ActivityIndicator color="#fff" /> : <Ionicons name="save-outline" color="#fff" size={19} />}
