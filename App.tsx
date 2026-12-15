@@ -37,6 +37,7 @@ function Tabs() {
   const t = useTheme();
   return (
     <Tab.Navigator
+      id="ShahaneeTabs"
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: t.teal,
