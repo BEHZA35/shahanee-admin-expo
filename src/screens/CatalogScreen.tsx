@@ -45,6 +45,7 @@ export default function CatalogScreen() {
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
+  const [costPrice, setCostPrice] = useState('');
   const [salePrice, setSalePrice] = useState('');
   const [sku, setSku] = useState('');
   const [stock, setStock] = useState('');
@@ -95,7 +96,7 @@ export default function CatalogScreen() {
   useEffect(() => { load(); }, [load]);
 
   const resetForm = () => {
-    setName(''); setPrice(''); setSalePrice(''); setSku(''); setStock('');
+    setName(''); setPrice(''); setCostPrice(''); setSalePrice(''); setSku(''); setStock('');
     setDescription(''); setShortDescription(''); setExtraAttributes(''); setWeight(''); setLength(''); setWidth(''); setHeight(''); setStatus('draft'); setParent(0); setCategoryIds([]);
     setProductType('simple'); setSizeOptions(''); setColorOptions(''); setVariationPrice(''); setVariationStock(''); setPickedImages([]); setVariationValues({});
     setEditingProduct(null); setEditingCategory(null); setShowForm(false);
@@ -119,7 +120,7 @@ export default function CatalogScreen() {
         setVariationValues(next);
       }).catch(() => {});
     }
-    setName(p?.name || ''); setPrice(p?.regular_price || p?.price || '');
+    setName(p?.name || ''); setPrice(p?.regular_price || p?.price || ''); setCostPrice(String((p as any)?.meta_data?.find((m:any)=>m.key==='_shahanee_cost_price')?.value||''));
     setSalePrice(p?.sale_price || ''); setSku(p?.sku || '');
     setStock(p?.stock_quantity == null ? '' : String(p.stock_quantity));
     setDescription(p?.description || ''); setShortDescription(p?.short_description || ''); setExtraAttributes(p?.attributes?.filter(a => !a.variation).map(a => `${a.name}: ${a.options.join('، ')}`).join('\n') || ''); setWeight(p?.weight || ''); setLength(p?.dimensions?.length || ''); setWidth(p?.dimensions?.width || ''); setHeight(p?.dimensions?.height || ''); setStatus(p?.status === 'publish' ? 'publish' : 'draft');
@@ -166,6 +167,7 @@ export default function CatalogScreen() {
         const saved = await saveProduct({
           id: editingProduct?.id, name: name.trim(), type: productType,
           status, regular_price: productType === 'simple' ? normalizeDigits(price) : '', sale_price: productType === 'simple' ? normalizeDigits(salePrice) : '', sku: productType === 'simple' ? sku : '', description, short_description: shortDescription,
+          meta_data: [{ key: '_shahanee_cost_price', value: normalizeDigits(costPrice) }],
           weight: normalizeDigits(weight), dimensions: { length: normalizeDigits(length), width: normalizeDigits(width), height: normalizeDigits(height) },
           manage_stock: productType === 'simple' && stock.trim() !== '', stock_quantity: productType === 'simple' && stock.trim() ? Number(normalizeDigits(stock)) : null,
           categories: categoryIds.map(id => ({ id })),
