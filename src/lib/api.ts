@@ -389,7 +389,6 @@ export async function createOrderRefund(orderId: number, amount: number, reason:
     amount: amount.toFixed(2),
     reason: reason.trim(),
     api_refund: false,
-    refund_payment: false,
   });
 }
 
