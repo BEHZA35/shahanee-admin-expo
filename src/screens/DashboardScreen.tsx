@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, Line, Circle, Rect, Ellipse } from 'react-native-svg';
-import { useTheme, Palette } from '../theme';
+import { useTheme, Palette, useThemeMode } from '../theme';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../auth';
 import { fetchDashboard, DashboardData } from '../lib/api';
@@ -124,25 +124,25 @@ const makeStyles = (t: Palette) =>
     axisText: { fontSize: 10, color: t.muted },
     sectionHeader: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'flex-start', marginBottom: 10, alignSelf: 'stretch' },
     sectionTitle: { fontSize: 15, color: t.text, marginStart: 6, textAlign: 'right', writingDirection: 'rtl', includeFontPadding: false, fontFamily: 'IRANYekanX-Bold' },
-    quickRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', direction: 'rtl' },
-    tile: { width: '23%', borderRadius: 16, paddingVertical: 12, alignItems: 'center', direction: 'rtl' },
+    quickRow: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'space-between', direction: 'rtl' },
+    tile: { width: '48.5%', minHeight: 76, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 12, marginBottom: 10, flexDirection: 'row-reverse', alignItems: 'center', direction: 'rtl' },
     tileIcon: {
       width: 44,
       height: 44,
       borderRadius: 14,
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: 6,
+      marginStart: 10,
     },
-    tileLabel: { fontSize: 11, color: t.text, textAlign: 'center', writingDirection: 'rtl', includeFontPadding: false, lineHeight: 18 },
+    tileLabel: { flex: 1, fontSize: 12, color: t.text, textAlign: 'right', writingDirection: 'rtl', includeFontPadding: false, lineHeight: 19, fontFamily: 'IRANYekanX-Bold' },
     error: { color: '#E53935', textAlign: 'center', marginBottom: 12 },
   });
 
 function BrandBanner({ userName }: { userName: string }) {
-  const scheme = useColorScheme();
+  const { resolved } = useThemeMode();
   const t = useTheme();
   const s = useMemo(() => makeStyles(t), [t]);
-  const bannerSource = scheme === 'dark'
+  const bannerSource = resolved === 'dark'
     ? require('../../assets/banner-dark.png')
     : require('../../assets/banner-light.png');
 
@@ -272,7 +272,8 @@ export default function DashboardScreen() {
   const s = useMemo(() => makeStyles(t), [t]);
   const { user } = useAuth();
   const navigation = useNavigation<any>();
-  const isDark = useColorScheme() === 'dark';
+  const { resolved, setMode } = useThemeMode();
+  const isDark = resolved === 'dark';
 
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -333,10 +334,10 @@ export default function DashboardScreen() {
       <View style={s.header}>
         {user?.avatar_urls?.['96'] ? <Image source={{ uri: user.avatar_urls['96'] }} style={s.avatar} /> : <View style={s.avatar} />}
         <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
-        <Pressable style={[s.bell, { backgroundColor: t.card, borderRadius: 15, borderWidth: 1, borderColor: t.border }]}>
+        <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 7 }}><Pressable onPress={() => setMode(isDark ? 'light' : 'dark')} style={[s.bell, { backgroundColor: t.card, borderRadius: 15, borderWidth: 1, borderColor: t.border }]}><Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={21} color={t.orange} /></Pressable><Pressable onPress={() => navigation.navigate('orders')} style={[s.bell, { backgroundColor: t.card, borderRadius: 15, borderWidth: 1, borderColor: t.border }]}>
           <Ionicons name="notifications-outline" size={23} color={t.teal} />
           {!!data?.pendingOrders && <View style={s.badge}><Text style={s.badgeText}>{faNum(data.pendingOrders)}</Text></View>}
-        </Pressable>
+        </Pressable></View>
       </View>
 
       <BrandBanner userName={user?.name ?? 'مدیر'} />
