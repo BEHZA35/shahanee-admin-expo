@@ -50,6 +50,7 @@ export default function CatalogScreen() {
   const [stock, setStock] = useState('');
   const [description, setDescription] = useState('');
   const [shortDescription, setShortDescription] = useState('');
+  const [extraAttributes, setExtraAttributes] = useState('');
   const [weight, setWeight] = useState('');
   const [length, setLength] = useState('');
   const [width, setWidth] = useState('');
@@ -95,7 +96,7 @@ export default function CatalogScreen() {
 
   const resetForm = () => {
     setName(''); setPrice(''); setSalePrice(''); setSku(''); setStock('');
-    setDescription(''); setShortDescription(''); setWeight(''); setLength(''); setWidth(''); setHeight(''); setStatus('draft'); setParent(0); setCategoryIds([]);
+    setDescription(''); setShortDescription(''); setExtraAttributes(''); setWeight(''); setLength(''); setWidth(''); setHeight(''); setStatus('draft'); setParent(0); setCategoryIds([]);
     setProductType('simple'); setSizeOptions(''); setColorOptions(''); setVariationPrice(''); setVariationStock(''); setPickedImages([]); setVariationValues({});
     setEditingProduct(null); setEditingCategory(null); setShowForm(false);
   };
@@ -121,7 +122,7 @@ export default function CatalogScreen() {
     setName(p?.name || ''); setPrice(p?.regular_price || p?.price || '');
     setSalePrice(p?.sale_price || ''); setSku(p?.sku || '');
     setStock(p?.stock_quantity == null ? '' : String(p.stock_quantity));
-    setDescription(p?.description || ''); setShortDescription(p?.short_description || ''); setWeight(p?.weight || ''); setLength(p?.dimensions?.length || ''); setWidth(p?.dimensions?.width || ''); setHeight(p?.dimensions?.height || ''); setStatus(p?.status === 'publish' ? 'publish' : 'draft');
+    setDescription(p?.description || ''); setShortDescription(p?.short_description || ''); setExtraAttributes(p?.attributes?.filter(a => !a.variation).map(a => `${a.name}: ${a.options.join('، ')}`).join('\n') || ''); setWeight(p?.weight || ''); setLength(p?.dimensions?.length || ''); setWidth(p?.dimensions?.width || ''); setHeight(p?.dimensions?.height || ''); setStatus(p?.status === 'publish' ? 'publish' : 'draft');
     setCategoryIds(p?.categories?.map(x => x.id) || []); setShowForm(true);
   };
 
@@ -156,10 +157,12 @@ export default function CatalogScreen() {
         if (productType === 'simple' && stock.trim() && (!/^\d+$/.test(normalizeDigits(stock)))) throw new Error('موجودی باید عدد صحیح و غیرمنفی باشد.');
         if (productType === 'variable' && !variableRowsValid) throw new Error('قیمت و موجودی تمام تنوع‌ها باید معتبر باشد؛ حداکثر ۱۰۰ ترکیب مجاز است.');
         const images = [...(await Promise.all(pickedImages.map(async (asset, index) => uploadProductImage(asset.uri, asset.fileName || `shahanee-${Date.now()}-${index}.jpg`, asset.mimeType || 'image/jpeg'))))];
-        const attributes = productType === 'variable' ? [
+        const variableAttributes = productType === 'variable' ? [
           ...(sizeOptions.trim() ? [{ name: 'سایز', options: sizeOptions.split(',').map(x => x.trim()).filter(Boolean), variation: true, visible: true }] : []),
           ...(colorOptions.trim() ? [{ name: 'رنگ', options: colorOptions.split(',').map(x => x.trim()).filter(Boolean), variation: true, visible: true }] : []),
         ] : [];
+        const customAttributes = extraAttributes.split('\n').map(line => { const parts = line.split(':'); return { name: (parts.shift() || '').trim(), options: parts.join(':').split(/[،,]/).map(x => x.trim()).filter(Boolean), variation: false, visible: true }; }).filter(a => a.name && a.options.length); 
+        const attributes = [...variableAttributes, ...customAttributes];
         const saved = await saveProduct({
           id: editingProduct?.id, name: name.trim(), type: productType,
           status, regular_price: productType === 'simple' ? normalizeDigits(price) : '', sale_price: productType === 'simple' ? normalizeDigits(salePrice) : '', sku: productType === 'simple' ? sku : '', description, short_description: shortDescription,
@@ -265,6 +268,9 @@ export default function CatalogScreen() {
                 <Pressable onPress={() => setCategoryIds([])} style={[styles.chip, { borderColor: t.border, backgroundColor: !categoryIds.length ? t.teal : t.bg }]}><Text style={{ color: !categoryIds.length ? '#fff' : t.text }}>بدون دسته</Text></Pressable>
                 {categories.map(c => { const selected = categoryIds.includes(c.id); return <Pressable key={c.id} onPress={() => setCategoryIds(prev => selected ? prev.filter(id => id !== c.id) : [...prev, c.id])} style={[styles.chip, { borderColor: t.border, backgroundColor: selected ? t.teal : t.bg }]}><Text style={{ color: selected ? '#fff' : t.text }}>{c.name}</Text></Pressable>; })}
               </ScrollView>
+              <Text style={[styles.fieldLabel, { color: t.muted }]}>ویژگی‌های تکمیلی محصول</Text>
+              <TextInput value={extraAttributes} onChangeText={setExtraAttributes} multiline placeholder={'هر ویژگی در یک خط؛ مثال:\nجنس: نخ پنبه‌ای\nمناسب سن: ۲ تا ۶ سال'} placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border, minHeight: 75, textAlignVertical: 'top' }]} />
+              <Text style={[styles.note, { color: t.muted }]}>این ویژگی‌ها در مشخصات محصول نمایش داده می‌شوند و تنوع سایز و رنگ را تغییر نمی‌دهند.</Text>
               <Text style={[styles.fieldLabel, { color: t.muted }]}>توضیحات کوتاه برای صفحه محصول</Text>
               <TextInput value={shortDescription} onChangeText={setShortDescription} multiline placeholder="خلاصه معرفی محصول برای مشتری" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border, minHeight: 65, textAlignVertical: 'top' }]} />
               <Text style={[styles.fieldLabel, { color: t.muted }]}>وزن و ابعاد بسته‌بندی (اختیاری)</Text>
@@ -313,7 +319,7 @@ export default function CatalogScreen() {
               {p.images?.[0]?.src ? <Image source={{ uri: p.images[0].src }} style={{ width: 54, height: 54, borderRadius: 12, marginLeft: 12 }} /> : <View style={{ width: 54, height: 54, borderRadius: 12, backgroundColor: t.bg, marginLeft: 12, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="image-outline" size={20} color={t.muted} /></View>}
               <View style={{ flex: 1 }}>
                 <Text style={[styles.rowTitle, { color: t.text }]}>{p.name}</Text>
-                <Text style={[styles.rowMeta, { color: t.muted }]}>{p.price ? `${p.price} تومان` : 'بدون قیمت'} · {p.status === 'publish' ? 'منتشرشده' : 'پیش‌نویس'} · {p.stock_status === 'instock' ? 'موجود' : 'ناموجود'}</Text>
+                <Text style={[styles.rowMeta, { color: t.muted }]}>{p.price ? `${p.price} تومان` : 'بدون قیمت'} · SKU: {p.sku || '—'} · {p.status === 'publish' ? 'منتشرشده' : 'پیش‌نویس'} · {p.stock_status === 'instock' ? 'موجود' : 'ناموجود'}</Text>
               </View>
               <Ionicons name="create-outline" size={20} color={t.teal} />
             </Pressable>) : <View style={styles.empty}><Text style={{ color: t.muted }}>محصولی پیدا نشد.</Text></View>
