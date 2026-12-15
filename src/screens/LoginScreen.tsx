@@ -36,7 +36,7 @@ function loginErrorMessage(message: string) {
 export default function LoginScreen() {
   const t = useTheme();
   const s = useMemo(() => makeStyles(t), [t]);
-  const { signIn } = useAuth();
+  const { signIn, connectionIssue } = useAuth();
 
   const [site, setSite] = useState('https://shahanee.com');
   const [username, setUsername] = useState('');
@@ -92,6 +92,7 @@ export default function LoginScreen() {
         placeholderTextColor={t.muted}
       />
 
+      {connectionIssue && <Text style={s.error}>قفل شخصی اپ پذیرفته شد، اما اتصال ذخیره‌شده به وردپرس برقرار نشد. نام کاربری وردپرس و Application Password را دوباره بررسی کنید.</Text>}
       {!!error && <Text style={s.error}>{error}</Text>}
 
       <Pressable style={s.button} onPress={submit} disabled={busy}>
