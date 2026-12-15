@@ -379,6 +379,27 @@ export default function DashboardScreen() {
           </Pressable>
         ))}
       </View>
+
+      <View style={[s.card, { marginTop: 6 }]}>
+        <View style={s.cardHeader}>
+          <View style={[s.calIcon, { backgroundColor: t.orange + '22' }]}>
+            <Ionicons name="alert-circle-outline" size={19} color={t.orange} />
+          </View>
+          <Text style={s.cardTitle}>هشدار موجودی کم</Text>
+          <View style={{ marginStart: 'auto', backgroundColor: t.orange + '22', borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3 }}>
+            <Text style={{ color: t.orange, fontFamily: 'IRANYekanX-Bold', fontSize: 11 }}>{faNum(data?.lowStockProducts?.length || 0)}</Text>
+          </View>
+        </View>
+        {data?.lowStockProducts?.length ? data.lowStockProducts.slice(0, 5).map(item => (
+          <Pressable key={item.id} onPress={() => navigation.navigate('more')} style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: t.border }}>
+            <Text numberOfLines={1} style={{ color: t.text, flex: 1, textAlign: 'right', fontSize: 12 }}>{item.name}</Text>
+            <Text style={{ color: t.orange, fontFamily: 'IRANYekanX-Bold', fontSize: 11, marginStart: 10 }}>{faNum(item.stock_quantity)} عدد</Text>
+          </Pressable>
+        )) : <Text style={{ color: t.muted, fontSize: 11, textAlign: 'right', paddingVertical: 8 }}>محصول منتشرشده‌ای با موجودی ۳ عدد یا کمتر پیدا نشد.</Text>}
+        <Pressable onPress={() => navigation.navigate('more')} style={{ alignSelf: 'flex-start', paddingTop: 10 }}>
+          <Text style={{ color: t.teal, fontSize: 11, fontFamily: 'IRANYekanX-Bold' }}>مشاهده کاتالوگ</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
