@@ -16,6 +16,8 @@ type Ctx = {
   ready: boolean;
   locked: boolean;
   localLockConfigured: boolean;
+  hasSavedSession: boolean;
+  connectionIssue: boolean;
   signIn: (c: Credentials) => Promise<void>;
   signOut: () => Promise<void>;
   biometricEnabled: boolean;
@@ -26,7 +28,7 @@ type Ctx = {
 };
 
 const AuthCtx = createContext<Ctx>({
-  user: null, ready: false, locked: false, localLockConfigured: false,
+  user: null, ready: false, locked: false, localLockConfigured: false, hasSavedSession: false, connectionIssue: false,
   signIn: async () => {}, signOut: async () => {}, biometricEnabled: false,
   setBiometricEnabled: async () => {}, saveLocalLock: async () => {},
   unlockLocal: async () => {}, unlockBiometric: async () => {},
@@ -37,6 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [locked, setLocked] = useState(false);
   const [localLockConfigured, setLocalLockConfigured] = useState(false);
+  const [hasSavedSession, setHasSavedSession] = useState(false);
+  const [connectionIssue, setConnectionIssue] = useState(false);
   const [biometricEnabled, setBiometricEnabledState] = useState(false);
 
   useEffect(() => {
@@ -47,14 +51,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const localLock = await SecureStore.getItemAsync(APP_LOCK_KEY);
         setBiometricEnabledState(biometric === 'true');
         setLocalLockConfigured(!!localLock);
-        if (raw) {
+        if (raw && localLock) {
+          // Show the local app lock first. Validate the saved WordPress session only
+          // after the user unlocks; a REST/API failure must not look like a bad app PIN.
+          setHasSavedSession(true);
+          setLocked(true);
+        } else if (raw) {
           const u = await login(JSON.parse(raw) as Credentials);
           if (!canManage(u)) {
             logout();
             await SecureStore.deleteItemAsync(KEY);
           } else {
             setUser(u);
-            setLocked(!!localLock);
+            setLocked(false);
           }
         }
       } catch (e: any) {
@@ -69,6 +78,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!canManage(u)) { logout(); throw new Error('no_access'); }
     await SecureStore.setItemAsync(KEY, JSON.stringify(c));
     setUser(u);
+    setHasSavedSession(false);
+    setConnectionIssue(false);
     setLocked(false);
   };
 
@@ -85,7 +96,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!raw) throw new Error('local_lock_missing');
     const saved = JSON.parse(raw) as LocalLock;
     if (saved.username !== username.trim() || saved.password !== password) throw new Error('local_lock_invalid');
-    setLocked(false);
+    const session = await SecureStore.getItemAsync(KEY);
+    if (!session) throw new Error('session_missing');
+    try {
+      const u = await login(JSON.parse(session) as Credentials);
+      if (!canManage(u)) { logout(); throw new Error('no_access'); }
+      setUser(u);
+      setHasSavedSession(false);
+      setConnectionIssue(false);
+      setLocked(false);
+    } catch (e: any) {
+      setConnectionIssue(true);
+      throw new Error('connection_error');
+    }
   };
 
   const unlockBiometric = async () => {
@@ -127,10 +150,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLocalLockConfigured(false);
     setLocked(false);
     setUser(null);
+    setHasSavedSession(false);
+    setConnectionIssue(false);
   };
 
   return <AuthCtx.Provider value={{
-    user, ready, locked, localLockConfigured, signIn, signOut, biometricEnabled,
+    user, ready, locked, localLockConfigured, hasSavedSession, connectionIssue, signIn, signOut, biometricEnabled,
     setBiometricEnabled, saveLocalLock, unlockLocal, unlockBiometric,
   }}>{children}</AuthCtx.Provider>;
 }
