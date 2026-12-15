@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { I18nManager, Text, ActivityIndicator, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
@@ -16,15 +15,11 @@ import ReportsScreen from './src/screens/ReportsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import CustomersScreen from './src/screens/CustomersScreen';
 
-// راست‌چین کردن کل برنامه. بار اول بعد از نصب، برنامه را یک بار کامل ببندید و دوباره باز کنید.
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
-
-// فونت پیش‌فرض همه متن‌ها: IRANYekanX
 (Text as any).defaultProps = { style: { fontFamily: 'IRANYekanX', includeFontPadding: false, flexShrink: 1 } };
 
 const Tab = createBottomTabNavigator();
-
 const ICONS: Record<string, any> = {
   home: 'home-outline',
   reports: 'stats-chart-outline',
@@ -38,6 +33,7 @@ function Tabs() {
   return (
     <Tab.Navigator
       id="ShahaneeTabs"
+      initialRouteName="home"
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: t.teal,
@@ -60,12 +56,9 @@ function Tabs() {
           includeFontPadding: false,
           marginTop: 1,
         },
-        tabBarIcon: ({ color, focused }) => (
-          <Ionicons name={ICONS[route.name]} size={23} color={color} />
-        ),
+        tabBarIcon: ({ color }) => <Ionicons name={ICONS[route.name] || 'bag-handle-outline'} size={23} color={color} />,
       })}
     >
-      {/* ترتیب صفحه‌ها معکوس است تا «خانه» در لبه راست نوار RTL قرار بگیرد. */}
       <Tab.Screen name="more" component={CatalogScreen} options={{ tabBarLabel: 'کالاها' }} />
       <Tab.Screen name="settings" component={SettingsScreen} options={{ tabBarLabel: 'تنظیمات' }} />
       <Tab.Screen name="customers" component={CustomersScreen} options={{ tabBarLabel: 'مشتریان' }} />
@@ -79,15 +72,9 @@ function Tabs() {
 function Root() {
   const { user, ready } = useAuth();
   const t = useTheme();
-
   if (!ready) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg }}>
-        <ActivityIndicator color={t.teal} />
-      </View>
-    );
+    return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg }}><ActivityIndicator color={t.teal} /></View>;
   }
-
   return <NavigationContainer>{user ? <Tabs /> : <LoginScreen />}</NavigationContainer>;
 }
 
@@ -101,21 +88,8 @@ export default function App() {
     IRANYekanX: require('./assets/fonts/IRANYekanX-Regular.ttf'),
     'IRANYekanX-Bold': require('./assets/fonts/IRANYekanX-Bold.ttf'),
   });
-
   if (!loaded && !fontError) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDF6EE' }}>
-        <ActivityIndicator size="large" color="#0799A5" />
-        <Text style={{ marginTop: 14, color: '#1F2A30' }}>در حال آماده‌سازی شاهانه…</Text>
-      </View>
-    );
+    return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDF6EE' }}><ActivityIndicator size="large" color="#0799A5" /><Text style={{ marginTop: 14, color: '#1F2A30' }}>در حال آماده‌سازی شاهانه…</Text></View>;
   }
-
-  return (
-    <ThemeProvider>
-      <AuthProvider>
-        <AppShell />
-      </AuthProvider>
-    </ThemeProvider>
-  );
+  return <ThemeProvider><AuthProvider><AppShell /></AuthProvider></ThemeProvider>;
 }
