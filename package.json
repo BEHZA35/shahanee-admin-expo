@@ -27,7 +27,8 @@
     "expo-image-picker": "~16.0.6",
     "expo-file-system": "~18.0.12",
     "expo-sharing": "~13.0.1",
-    "expo-local-authentication": "~15.0.1"
+    "expo-local-authentication": "~15.0.1",
+    "expo-notifications": "~0.29.14"
   },
   "devDependencies": {
     "@types/base-64": "^1.0.2",
