@@ -318,8 +318,39 @@ export type WcOrderFull = {
   id: number; status: string; total: string; currency: string;
   date_created: string; payment_method_title: string;
   billing: { first_name: string; last_name: string; phone: string; email: string };
-  line_items: { id: number; name: string; quantity: number; total: string }[];
+  line_items: { id: number; product_id: number; variation_id: number; name: string; quantity: number; total: string; total_tax?: string }[];
+  shipping_lines?: { total: string }[];
+  tax_lines?: { tax_total: string; shipping_tax_total?: string }[];
+  refunds?: { total: string }[];
 };
+
+export async function fetchProfitSummary(days = 30) {
+  const since = new Date(Date.now() - days * DAY).toISOString();
+  const orders = await request<WcOrderFull[]>('/wc/v3/orders', { per_page: 100, page: 1, after: since, status: 'any', orderby: 'date', order: 'desc' });
+  const productIds = [...new Set(orders.data.flatMap(o => (o.line_items || []).map(x => x.product_id)).filter(Boolean))];
+  const productCosts = new Map<number, number>();
+  for (const id of productIds) {
+    try {
+      const p = await request<WcProduct & { meta_data?: { key:string; value:any }[] }>(`/wc/v3/products/${id}`);
+      const raw = p.data.meta_data?.find(m => m.key === '_shahanee_cost_price')?.value;
+      if (raw !== undefined && raw !== null && raw !== '') productCosts.set(id, Number(raw) || 0);
+    } catch {}
+  }
+  const paid = orders.data.filter(o => PAID.includes(o.status));
+  let sales = 0, cogs = 0, tax = 0, shippingCollected = 0, refunds = 0, missingCostLines = 0;
+  for (const o of paid) {
+    sales += (o.line_items || []).reduce((n,x)=>n+Number(x.total||0),0);
+    tax += (o.tax_lines || []).reduce((n,x)=>n+Number(x.tax_total||0)+Number(x.shipping_tax_total||0),0);
+    shippingCollected += (o.shipping_lines || []).reduce((n,x)=>n+Number(x.total||0),0);
+    refunds += (o.refunds || []).reduce((n,x)=>n+Math.abs(Number(x.total||0)),0);
+    for (const line of o.line_items || []) {
+      const cost = productCosts.get(line.product_id);
+      if (cost === undefined || line.variation_id) missingCostLines++;
+      else cogs += cost * Number(line.quantity || 0);
+    }
+  }
+  return { days, orders: paid.length, sales, cogs, tax, shippingCollected, refunds, contribution: sales - cogs - tax - refunds, missingCostLines, currency: paid[0]?.currency || 'IRT', note: 'این عدد قبل از کسر هزینه واقعی پست/پیک، بسته‌بندی، کارمزد درگاه و سایر هزینه‌های عملیاتی است. بهای تنوع‌ها جداگانه بررسی نشده و خطوط فاقد بهای خرید از محاسبه بهای تمام‌شده کنار گذاشته شده‌اند.' };
+}
 
 export type WcCustomer = {
   id: number; first_name: string; last_name: string; email: string; username: string;
