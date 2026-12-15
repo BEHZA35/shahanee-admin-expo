@@ -23,13 +23,18 @@ export type DashboardData = {
   revenueDelta: number | null;
   ordersDelta: number | null;
   newCustomers: number;
+  totalCustomers: number;
   activeProducts: number;
   pendingOrders: number;
   weekly: { labels: string[]; values: number[] };
   lowStockProducts: { id: number; name: string; stock_quantity: number }[];
+  outOfStockProducts: { id: number; name: string }[];
+  qualityIssues: { id: number; name: string; issues: string[] }[];
+  topProducts: { id: number; name: string; quantity: number }[];
+  categorySales: { id: number; name: string; amount: number }[];
 };
 
-const PAID = ['completed', 'processing', 'on-hold'];
+const PAID = ['completed', 'processing'];
 const WEEKDAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -110,14 +115,18 @@ export async function fetchDashboard(): Promise<DashboardData> {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const last7From = today - 6 * DAY;
   const prev7From = today - 13 * DAY;
+  const last30From = today - 29 * DAY;
 
-  const [all, recent, sales, products, customers, stockItems] = await Promise.all([
+  const [all, recent, sales, products, customers, newCustomers, stockItems, topSellers, categories] = await Promise.all([
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1 }),
-    fetchOrdersSince(prev7From),
+    fetchOrdersSince(last30From),
     request<{ total_sales: string }>('/wc/v3/reports/sales', { period: 'year' }),
     request<unknown[]>('/wc/v3/products', { per_page: 1, status: 'publish' }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1 }),
-    request<WcProduct[]>('/wc/v3/products', { per_page: 100, status: 'publish', stock_status: 'instock' }),
+    request<unknown[]>('/wc/v3/customers', { per_page: 1, after: new Date(last30From).toISOString() }),
+    request<WcProduct[]>('/wc/v3/products', { per_page: 100, status: 'publish' }),
+    request<{ product_id: number; title: string; quantity: number }[]>('/wc/v3/reports/top_sellers', { date_min: new Date(last30From).toISOString().slice(0,10), date_max: now.toISOString().slice(0,10) }).catch(() => ({ data: [], total: 0, totalPages: 1 })),
+    request<{ category_id: number; category_name: string; amount: string }[]>('/wc/v3/reports/products/categories', { date_min: new Date(last30From).toISOString().slice(0,10), date_max: now.toISOString().slice(0,10) }).catch(() => ({ data: [], total: 0, totalPages: 1 })),
   ]);
 
   const paid = recent.filter((o) => PAID.includes(o.status));
@@ -144,11 +153,16 @@ export async function fetchDashboard(): Promise<DashboardData> {
     revenue: Number(sales.data.total_sales) || 0,
     revenueDelta: pct(sum(curOrders), sum(prevOrders)),
     ordersDelta: pct(curOrders.length, prevOrders.length),
-    newCustomers: customers.total,
+    newCustomers: newCustomers.total,
+    totalCustomers: customers.total,
     activeProducts: products.total,
     pendingOrders: recent.filter((o) => o.status === 'processing' || o.status === 'on-hold').length,
     weekly: { labels, values },
-    lowStockProducts: stockItems.data.filter(p => p.stock_quantity !== null && p.stock_quantity <= 3).map(p => ({ id: p.id, name: p.name, stock_quantity: Number(p.stock_quantity) })),
+    lowStockProducts: stockItems.data.filter(p => p.manage_stock && p.stock_quantity !== null && p.stock_quantity > 0 && p.stock_quantity <= 3).map(p => ({ id: p.id, name: p.name, stock_quantity: Number(p.stock_quantity) })),
+    outOfStockProducts: stockItems.data.filter(p => p.stock_status === 'outofstock').map(p => ({ id: p.id, name: p.name })),
+    qualityIssues: products.data.map(p => ({ id: p.id, name: p.name, issues: [...(!p.sku ? ['شناسه SKU ندارد'] : []), ...(!p.images?.length ? ['تصویر ندارد'] : []), ...(!p.price ? ['قیمت ندارد'] : []), ...(!p.categories?.length ? ['دسته‌بندی ندارد'] : [])] })).filter(p => p.issues.length > 0),
+    topProducts: topSellers.data.slice(0, 5).map(p => ({ id: p.product_id, name: p.title, quantity: Number(p.quantity) })),
+    categorySales: categories.data.slice(0, 8).map(p => ({ id: p.category_id, name: p.category_name, amount: Number(p.amount) })),
   };
 }
 
@@ -167,6 +181,7 @@ export type WcProduct = {
   regular_price: string;
   sale_price: string;
   stock_quantity: number | null;
+  manage_stock?: boolean;
   stock_status: string;
   categories: { id: number; name: string }[];
   images: { id?: number; src: string }[];
