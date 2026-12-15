@@ -123,8 +123,8 @@ const makeStyles = (t: Palette) =>
     axisText: { fontSize: 10, color: t.muted },
     sectionHeader: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'flex-start', marginBottom: 10, alignSelf: 'stretch' },
     sectionTitle: { fontSize: 15, color: t.text, marginStart: 6, textAlign: 'right', writingDirection: 'rtl', includeFontPadding: false, fontFamily: 'IRANYekanX-Bold' },
-    quickRow: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'space-between', direction: 'rtl' },
-    tile: { width: '48.5%', minHeight: 76, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 12, marginBottom: 10, flexDirection: 'row-reverse', alignItems: 'center', direction: 'rtl' },
+    quickRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', direction: 'rtl' },
+    tile: { width: '48.5%', minHeight: 76, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 12, marginBottom: 10, flexDirection: 'row', alignItems: 'center', direction: 'rtl' },
     tileIcon: {
       width: 44,
       height: 44,
@@ -305,10 +305,10 @@ export default function DashboardScreen() {
 
   // ترتیب آرایه در RTL: از راست به چپ
   const quick: { label: string; icon: IconName; color: string }[] = [
-    { label: 'تنظیمات', icon: 'settings', color: t.orange },
     { label: 'افزودن محصول', icon: 'add-circle', color: t.teal },
     { label: 'سفارش‌ها', icon: 'bag-handle', color: t.orange },
     { label: 'گزارش‌ها', icon: 'stats-chart', color: t.teal },
+    { label: 'تنظیمات', icon: 'settings', color: t.orange },
   ];
 
   // رنگ متن روی بنر، بسته به تصویر روشن یا تاریک
