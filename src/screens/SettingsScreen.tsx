@@ -51,7 +51,7 @@ export default function SettingsScreen(){
     <Text style={[s.label,{color:t.text}]}>اتصال فروشگاه</Text>
     <Text style={[s.desc,{color:t.muted}]}>ارتباط با شاهانه از طریق WordPress Application Password و WooCommerce REST API.</Text>
    </View></View>
-   <Pressable onPress={checkConnection} disabled={checking} style={[s.button,{backgroundColor:t.teal,opacity:checking?.65:1}]}>
+   <Pressable onPress={checkConnection} disabled={checking} style={[s.button,{backgroundColor:t.teal,opacity:checking ? 0.65 : 1}]}>
     {checking?<ActivityIndicator color="#fff"/>:<Ionicons name="refresh-outline" size={18} color="#fff"/>}
     <Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold',fontSize:12}}>آزمایش اتصال و دریافت اطلاعات</Text>
    </Pressable>
