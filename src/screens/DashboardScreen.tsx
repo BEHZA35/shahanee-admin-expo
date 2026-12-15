@@ -16,6 +16,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, Line, Circle, Rect, Ellipse } from 'react-native-svg';
 import { useTheme, Palette } from '../theme';
+import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../auth';
 import { fetchDashboard, DashboardData } from '../lib/api';
 import { faNum, faGroup, faToman, pctText } from '../lib/format';
@@ -191,7 +192,7 @@ function SalesChart({ labels, values }: { labels: string[]; values: number[] }) 
   const t = useTheme();
   const s = useMemo(() => makeStyles(t), [t]);
 
-  if (!values.length) return <View style={{ height: 180, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: t.muted, fontFamily: 'IRANYekanX' }}>اطلاعات فروش برای نمایش موجود نیست.</Text></View>;
+  if (!values.length || values.every((v) => !Number.isFinite(v) || v <= 0)) return <View style={{ height: 180, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: t.muted, fontFamily: 'IRANYekanX' }}>در این بازه فروش ثبت‌شده‌ای وجود ندارد.</Text></View>;
 
   const W = SCREEN_W - 60;
   const H = 180;
@@ -270,6 +271,7 @@ export default function DashboardScreen() {
   const t = useTheme();
   const s = useMemo(() => makeStyles(t), [t]);
   const { user } = useAuth();
+  const navigation = useNavigation<any>();
   const isDark = useColorScheme() === 'dark';
 
   const [data, setData] = useState<DashboardData | null>(null);
@@ -367,9 +369,7 @@ export default function DashboardScreen() {
           <Pressable
             key={q.label}
             style={[s.tile, { backgroundColor: q.color + '22' }]}
-            onPress={() => {
-              // TODO: به صفحه مربوطه وصل شود
-            }}
+            onPress={() => navigation.navigate(q.label === 'محصولات' ? 'more' : q.label === 'سفارش‌ها' ? 'orders' : 'settings')}
           >
             <View style={[s.tileIcon, { backgroundColor: q.color + '33' }]}>
               <Ionicons name={q.icon} size={24} color={q.color} />
