@@ -369,8 +369,40 @@ export async function fetchOrders(page = 1, status = '', search = '') {
 }
 
 export type WcRefund = { id: number; amount: string; reason: string; date_created: string };
+export type WcOrderNote = { id: number; note: string; customer_note: boolean; date_created: string; added_by?: string };
+
 export async function fetchOrderRefunds(orderId: number) {
   return request<WcRefund[]>(`/wc/v3/orders/${orderId}/refunds`, { per_page: 100 });
+}
+
+/** ثبت بازپرداخت دستی در ووکامرس؛ پرداخت خودکار از درگاه عمداً غیرفعال است. */
+export async function createOrderRefund(orderId: number, amount: number, reason: string) {
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error('مبلغ بازپرداخت باید بیشتر از صفر باشد.');
+  const order = await request<WcOrderFull>(`/wc/v3/orders/${orderId}`);
+  const refunds = await fetchOrderRefunds(orderId);
+  const alreadyRefunded = refunds.data.reduce((sum, item) => sum + Math.abs(Number(item.amount) || 0), 0);
+  const remaining = Math.max(0, Number(order.data.total) - alreadyRefunded);
+  if (amount > remaining + 0.000001) {
+    throw new Error(`مبلغ واردشده بیشتر از مانده قابل بازپرداخت است: ${remaining.toFixed(2)}`);
+  }
+  return writeRequest<WcRefund>(`/wc/v3/orders/${orderId}/refunds`, 'POST', {
+    amount: amount.toFixed(2),
+    reason: reason.trim(),
+    api_refund: false,
+  });
+}
+
+export async function fetchOrderNotes(orderId: number) {
+  return request<WcOrderNote[]>(`/wc/v3/orders/${orderId}/notes`, { per_page: 100 });
+}
+
+/** یادداشت داخلی سفارش؛ برای مشتری قابل مشاهده نیست. */
+export async function createOrderNote(orderId: number, note: string) {
+  if (!note.trim()) throw new Error('متن یادداشت خالی است.');
+  return writeRequest<WcOrderNote>(`/wc/v3/orders/${orderId}/notes`, 'POST', {
+    note: note.trim(),
+    customer_note: false,
+  });
 }
 
 export async function updateOrderStatus(id: number, status: string) {

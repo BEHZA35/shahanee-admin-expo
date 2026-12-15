@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Tex
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme';
 import { faDate, faGroup, faNum, currencyLabel } from '../lib/format';
-import { fetchOrders, updateOrderStatus, updateOrderTracking, fetchOrderRefunds, WcOrderFull } from '../lib/api';
+import { fetchOrders, updateOrderStatus, updateOrderTracking, fetchOrderRefunds, createOrderRefund, fetchOrderNotes, createOrderNote, WcOrderFull } from '../lib/api';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:16,paddingBottom:110},
@@ -36,6 +36,13 @@ export default function OrdersScreen(){
  const [trackingOrder,setTrackingOrder]=useState<number|null>(null);
  const [trackingCode,setTrackingCode]=useState('');
  const [savingTracking,setSavingTracking]=useState(false);
+ const [refundOrder,setRefundOrder]=useState<number|null>(null);
+ const [refundAmount,setRefundAmount]=useState('');
+ const [refundReason,setRefundReason]=useState('');
+ const [savingRefund,setSavingRefund]=useState(false);
+ const [noteOrder,setNoteOrder]=useState<number|null>(null);
+ const [noteText,setNoteText]=useState('');
+ const [savingNote,setSavingNote]=useState(false);
  const load=useCallback(async()=>{
   setLoading(true);
   try{const r=await fetchOrders(page,filter,appliedSearch);setItems(r.data);setTotalPages(Math.max(1,r.totalPages));}
@@ -62,6 +69,30 @@ export default function OrdersScreen(){
   try{const r=await fetchOrderRefunds(id);Alert.alert('سوابق بازپرداخت سفارش #'+id,r.data.length?r.data.map(x=>`بازپرداخت #${x.id} · ${faGroup(Number(x.amount))} · ${faDate(x.date_created)}\n${x.reason||'بدون توضیح'}`).join('\n\n'):'برای این سفارش سابقه بازپرداختی ثبت نشده است.');}
   catch(e:any){Alert.alert('دریافت سوابق بازپرداخت ناموفق بود',String(e?.message||''));}
  };
+ const saveRefund=async()=>{
+  const amount=Number(refundAmount.replace(/,/g,'').trim());
+  if(!refundOrder||!Number.isFinite(amount)||amount<=0){Alert.alert('مبلغ نامعتبر','مبلغ بازپرداخت را به‌درستی وارد کنید.');return;}
+  Alert.alert('تأیید بازپرداخت دستی', 'این عملیات فقط رکورد بازپرداخت را در ووکامرس ثبت می‌کند و پول را از درگاه بانکی برنمی‌گرداند. آیا ادامه می‌دهید؟',[
+   {text:'انصراف',style:'cancel'},
+   {text:'ثبت بازپرداخت',style:'destructive',onPress:async()=>{
+    setSavingRefund(true);
+    try{await createOrderRefund(refundOrder,amount,refundReason);Alert.alert('ثبت شد','بازپرداخت دستی در ووکامرس ثبت شد. برای انتقال وجه، بازپرداخت را از مسیر بانکی/درگاه انجام دهید.');setRefundOrder(null);setRefundAmount('');setRefundReason('');await load();}
+    catch(e:any){Alert.alert('ثبت بازپرداخت ناموفق بود',String(e?.message||''));}
+    finally{setSavingRefund(false);}
+   }}
+  ]);
+ };
+ const saveNote=async()=>{
+  if(!noteOrder||!noteText.trim()){Alert.alert('یادداشت خالی است','متن یادداشت را وارد کنید.');return;}
+  setSavingNote(true);
+  try{await createOrderNote(noteOrder,noteText);Alert.alert('ذخیره شد','یادداشت داخلی به سفارش اضافه شد.');setNoteOrder(null);setNoteText('');}
+  catch(e:any){Alert.alert('ثبت یادداشت ناموفق بود',String(e?.message||''));}
+  finally{setSavingNote(false);}
+ };
+ const showNotes=async(id:number)=>{
+  try{const r=await fetchOrderNotes(id);Alert.alert('یادداشت‌های سفارش #'+id,r.data.length?r.data.map(x=>`${x.customer_note?'یادداشت مشتری':'یادداشت داخلی'} · ${faDate(x.date_created)}\\n${x.note}`).join('\\n\\n'):'برای این سفارش یادداشتی ثبت نشده است.');}
+  catch(e:any){Alert.alert('دریافت یادداشت‌ها ناموفق بود',String(e?.message||''));}
+ };
  const address=(a:any)=>[a?.address_1,a?.address_2,a?.city,a?.state,a?.postcode,a?.country].filter(Boolean).join('، ')||'ثبت نشده';
  const details=(o:WcOrderFull)=>Alert.alert('جزئیات سفارش #'+o.id,
   `مشتری: ${o.billing?.first_name||''} ${o.billing?.last_name||''}\nتلفن: ${o.billing?.phone||'—'}\nایمیل: ${o.billing?.email||'—'}\n\nنشانی صورتحساب:\n${address(o.billing)}\n\nنشانی ارسال:\n${address(o.shipping||o.billing)}\n\nروش پرداخت: ${o.payment_method_title||'—'}\nروش ارسال: ${o.shipping_lines?.map(x=>x.method_title).filter(Boolean).join('، ')||'—'}\nهزینه ارسال: ${faGroup((o.shipping_lines||[]).reduce((n,x)=>n+Number(x.total||0),0))}\nتاریخ: ${faDate(o.date_created)}\n\nاقلام:\n${(o.line_items||[]).map(x=>`${x.name} × ${x.quantity} — ${faGroup(Number(x.total))}`).join('\n')||'بدون قلم'}`);
@@ -81,6 +112,9 @@ export default function OrdersScreen(){
    {busy===o.id?<ActivityIndicator color={t.teal} style={{marginTop:12}}/>:<View style={s.actions}>
     <Pressable onPress={()=>{setTrackingOrder(o.id);setTrackingCode('');}} style={[s.action,{backgroundColor:t.teal+'20'}]}><Text style={{color:t.teal,fontSize:10}}>ثبت کد رهگیری</Text></Pressable>
     <Pressable onPress={()=>refundHistory(o.id)} style={[s.action,{backgroundColor:t.border}]}><Text style={{color:t.text,fontSize:10}}>سوابق بازپرداخت</Text></Pressable>
+    <Pressable onPress={()=>{setRefundOrder(o.id);setRefundAmount('');setRefundReason('');}} style={[s.action,{backgroundColor:'#FFF1E6'}]}><Text style={{color:'#A64B00',fontSize:10}}>ثبت بازپرداخت</Text></Pressable>
+    <Pressable onPress={()=>{setNoteOrder(o.id);setNoteText('');}} style={[s.action,{backgroundColor:t.border}]}><Text style={{color:t.text,fontSize:10}}>یادداشت داخلی</Text></Pressable>
+    <Pressable onPress={()=>showNotes(o.id)} style={[s.action,{backgroundColor:t.border}]}><Text style={{color:t.text,fontSize:10}}>مشاهده یادداشت‌ها</Text></Pressable>
     {o.status!=='processing'&&<Pressable onPress={()=>change(o.id,'processing')} style={[s.action,{backgroundColor:t.teal}]}><Text style={{color:'#fff',fontSize:10}}>در حال انجام</Text></Pressable>}
     {o.status!=='completed'&&<Pressable onPress={()=>change(o.id,'completed')} style={[s.action,{backgroundColor:'#238B57'}]}><Text style={{color:'#fff',fontSize:10}}>تکمیل سفارش</Text></Pressable>}
     {o.status!=='cancelled'&&o.status!=='refunded'&&<Pressable onPress={()=>Alert.alert('لغو سفارش','آیا از لغو این سفارش مطمئن هستید؟',[{text:'انصراف',style:'cancel'},{text:'لغو سفارش',style:'destructive',onPress:()=>change(o.id,'cancelled')}])} style={[s.action,{backgroundColor:'#FCE8E6'}]}><Text style={{color:'#B3261E',fontSize:10}}>لغو</Text></Pressable>}
@@ -97,6 +131,33 @@ export default function OrdersScreen(){
      <View style={{flexDirection:'row-reverse',gap:8,marginTop:14}}>
       <Pressable onPress={saveTracking} disabled={savingTracking} style={{flex:1,backgroundColor:t.teal,borderRadius:11,padding:12,alignItems:'center'}}>{savingTracking?<ActivityIndicator color="#fff"/>:<Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold'}}>ذخیره کد</Text>}</Pressable>
       <Pressable onPress={()=>setTrackingOrder(null)} style={{flex:1,backgroundColor:t.border,borderRadius:11,padding:12,alignItems:'center'}}><Text style={{color:t.text}}>انصراف</Text></Pressable>
+     </View>
+    </View>
+   </View>
+  </Modal>
+  <Modal visible={refundOrder!==null} transparent animationType="fade" onRequestClose={()=>setRefundOrder(null)}>
+   <View style={{flex:1,backgroundColor:'rgba(0,0,0,0.6)',justifyContent:'center',padding:22}}>
+    <View style={{backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:18,padding:18}}>
+     <Text style={{color:t.text,textAlign:'right',fontFamily:'IRANYekanX-Bold',fontSize:15}}>بازپرداخت دستی سفارش #{refundOrder?faNum(refundOrder):''}</Text>
+     <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:7}}>مبلغ را با واحد پول فروشگاه وارد کنید. این کار فقط رکورد بازپرداخت ووکامرس را ثبت می‌کند و انتقال وجه بانکی انجام نمی‌دهد.</Text>
+     <TextInput value={refundAmount} onChangeText={setRefundAmount} keyboardType="decimal-pad" placeholder="مبلغ بازپرداخت" placeholderTextColor={t.muted} style={{borderWidth:1,borderColor:t.border,backgroundColor:t.bg,color:t.text,borderRadius:12,padding:12,textAlign:'right',marginTop:14}}/>
+     <TextInput value={refundReason} onChangeText={setRefundReason} placeholder="علت بازپرداخت (اختیاری)" placeholderTextColor={t.muted} style={{borderWidth:1,borderColor:t.border,backgroundColor:t.bg,color:t.text,borderRadius:12,padding:12,textAlign:'right',marginTop:9}}/>
+     <View style={{flexDirection:'row-reverse',gap:8,marginTop:14}}>
+      <Pressable onPress={saveRefund} disabled={savingRefund} style={{flex:1,backgroundColor:'#B45309',borderRadius:11,padding:12,alignItems:'center'}}>{savingRefund?<ActivityIndicator color="#fff"/>:<Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold'}}>ثبت بازپرداخت</Text>}</Pressable>
+      <Pressable onPress={()=>setRefundOrder(null)} style={{flex:1,backgroundColor:t.border,borderRadius:11,padding:12,alignItems:'center'}}><Text style={{color:t.text}}>انصراف</Text></Pressable>
+     </View>
+    </View>
+   </View>
+  </Modal>
+  <Modal visible={noteOrder!==null} transparent animationType="fade" onRequestClose={()=>setNoteOrder(null)}>
+   <View style={{flex:1,backgroundColor:'rgba(0,0,0,0.6)',justifyContent:'center',padding:22}}>
+    <View style={{backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:18,padding:18}}>
+     <Text style={{color:t.text,textAlign:'right',fontFamily:'IRANYekanX-Bold',fontSize:15}}>یادداشت داخلی سفارش #{noteOrder?faNum(noteOrder):''}</Text>
+     <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:7}}>این یادداشت فقط در مدیریت ووکامرس قابل مشاهده است و برای مشتری ارسال نمی‌شود.</Text>
+     <TextInput value={noteText} onChangeText={setNoteText} multiline placeholder="یادداشت را بنویسید..." placeholderTextColor={t.muted} style={{borderWidth:1,borderColor:t.border,backgroundColor:t.bg,color:t.text,borderRadius:12,padding:12,textAlign:'right',textAlignVertical:'top',minHeight:100,marginTop:14}}/>
+     <View style={{flexDirection:'row-reverse',gap:8,marginTop:14}}>
+      <Pressable onPress={saveNote} disabled={savingNote} style={{flex:1,backgroundColor:t.teal,borderRadius:11,padding:12,alignItems:'center'}}>{savingNote?<ActivityIndicator color="#fff"/>:<Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold'}}>ذخیره یادداشت</Text>}</Pressable>
+      <Pressable onPress={()=>setNoteOrder(null)} style={{flex:1,backgroundColor:t.border,borderRadius:11,padding:12,alignItems:'center'}}><Text style={{color:t.text}}>انصراف</Text></Pressable>
      </View>
     </View>
    </View>
