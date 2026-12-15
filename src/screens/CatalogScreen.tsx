@@ -60,7 +60,7 @@ export default function CatalogScreen() {
   const [variationPrice, setVariationPrice] = useState('');
   const [variationStock, setVariationStock] = useState('');
   const [pickedImages, setPickedImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
-  const [variationValues, setVariationValues] = useState<Record<string, { price: string; stock: string; sku: string }>>({});
+  const [variationValues, setVariationValues] = useState<Record<string, { price: string; sale: string; stock: string; sku: string }>>({});
   const variationCombos = useMemo(() => {
     const dims = [
       ...(sizeOptions.trim() ? [{ name: 'سایز', options: [...new Set(sizeOptions.split(',').map(x => x.trim()).filter(Boolean))] }] : []),
@@ -73,7 +73,8 @@ export default function CatalogScreen() {
     const value = variationValues[key];
     const rowPrice = normalizeDigits(value?.price || variationPrice);
     const rowStock = normalizeDigits(value?.stock || variationStock);
-    return /^\d+(\.\d{1,2})?$/.test(rowPrice) && /^\d+$/.test(rowStock);
+    const rowSale = normalizeDigits(value?.sale || '');
+    return /^\d+(\.\d{1,2})?$/.test(rowPrice) && /^\d+$/.test(rowStock) && (!rowSale || (/^\d+(\.\d{1,2})?$/.test(rowSale) && Number(rowSale) < Number(rowPrice)));
   });
 
   const load = useCallback(async () => {
@@ -106,10 +107,10 @@ export default function CatalogScreen() {
     setVariationValues({});
     if (p?.type === 'variable' && p.id) {
       fetchProductVariations(p.id).then(r => {
-        const next: Record<string, { price: string; stock: string; sku: string }> = {};
+        const next: Record<string, { price: string; sale: string; stock: string; sku: string }> = {};
         r.data.forEach(v => {
           const key = v.attributes.map(a => `${a.name}=${a.option}`).sort().join('|');
-          next[key] = { price: v.regular_price || v.price || '', stock: v.stock_quantity == null ? '' : String(v.stock_quantity), sku: v.sku || '' };
+          next[key] = { price: v.regular_price || v.price || '', sale: v.sale_price || '', stock: v.stock_quantity == null ? '' : String(v.stock_quantity), sku: v.sku || '' };
         });
         setVariationValues(next);
       }).catch(() => {});
@@ -160,9 +161,9 @@ export default function CatalogScreen() {
         if (productType === 'variable') {
           const rows = variationCombos.map(attrs => {
             const key = attrs.map(a => `${a.name}=${a.option}`).sort().join('|');
-            const value = variationValues[key] || { price: '', stock: '', sku: '' };
+            const value = variationValues[key] || { price: '', sale: '', stock: '', sku: '' };
             const suffix = attrs.map(a => a.option.replace(/[^\p{L}\p{N}]+/gu, '-')).join('-').slice(0, 30);
-            return { attributes: attrs, regularPrice: normalizeDigits(value.price || variationPrice), stockQuantity: Number(normalizeDigits(value.stock || variationStock)), sku: value.sku || (sku ? `${sku}-${suffix}`.slice(0, 100) : '') };
+            return { attributes: attrs, regularPrice: normalizeDigits(value.price || variationPrice), salePrice: normalizeDigits(value.sale || ''), stockQuantity: Number(normalizeDigits(value.stock || variationStock)), sku: value.sku || (sku ? `${sku}-${suffix}`.slice(0, 100) : '') };
           });
           await saveProductVariations(saved.id, rows);
         }
@@ -226,13 +227,14 @@ export default function CatalogScreen() {
                 <Text style={[styles.fieldLabel, { color: t.muted }]}>جزئیات هر تنوع ({variationCombos.length} ترکیب)</Text>
                 {variationCombos.map(attrs => {
                   const key = attrs.map(a => `${a.name}=${a.option}`).sort().join('|');
-                  const value = variationValues[key] || { price: '', stock: '', sku: '' };
+                  const value = variationValues[key] || { price: '', sale: '', stock: '', sku: '' };
                   return <View key={key} style={[styles.formCard, { borderColor: t.border, backgroundColor: t.bg, padding: 11 }]}>
                     <Text style={[styles.rowTitle, { color: t.text }]}>{attrs.map(a => `${a.name}: ${a.option}`).join(' · ')}</Text>
                     <View style={styles.inline}>
-                      <TextInput value={value.price} onChangeText={v => setVariationValues(prev => ({ ...prev, [key]: { ...prev[key], price: v } }))} keyboardType="decimal-pad" placeholder={variationPrice || 'قیمت'} placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
-                      <TextInput value={value.stock} onChangeText={v => setVariationValues(prev => ({ ...prev, [key]: { ...prev[key], stock: v } }))} keyboardType="number-pad" placeholder={variationStock || 'موجودی'} placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
+                      <TextInput value={value.price} onChangeText={v => setVariationValues(prev => ({ ...prev, [key]: { ...prev[key], price: v } }))} keyboardType="decimal-pad" placeholder={variationPrice || 'قیمت اصلی'} placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
+                      <TextInput value={value.sale} onChangeText={v => setVariationValues(prev => ({ ...prev, [key]: { ...prev[key], sale: v } }))} keyboardType="decimal-pad" placeholder="قیمت تخفیف" placeholderTextColor={t.muted} style={[styles.field, { flex: 1, color: t.text, borderColor: t.border }]} />
                     </View>
+                    <TextInput value={value.stock} onChangeText={v => setVariationValues(prev => ({ ...prev, [key]: { ...prev[key], stock: v } }))} keyboardType="number-pad" placeholder={variationStock || 'موجودی'} placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border, marginTop: 8 }]} />
                     <TextInput value={value.sku} onChangeText={v => setVariationValues(prev => ({ ...prev, [key]: { ...prev[key], sku: v } }))} placeholder="SKU اختصاصی (اختیاری)" placeholderTextColor={t.muted} style={[styles.field, { color: t.text, borderColor: t.border, marginTop: 8 }]} />
                   </View>;
                 })}
