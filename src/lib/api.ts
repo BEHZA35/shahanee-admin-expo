@@ -294,7 +294,7 @@ export async function fetchProducts(
     orderby: 'registered_date',
     order: 'desc',
     ...(search ? { search } : {}),
-    ...(filters.status && filters.status !== 'all' ? { status: filters.status } : {}),
+    ...(filters.status ? { status: filters.status === 'all' ? 'any' : filters.status } : {}),
     ...(filters.stockStatus && filters.stockStatus !== 'all' ? { stock_status: filters.stockStatus } : {}),
   });
 }
