@@ -191,14 +191,14 @@ function SalesChart({ labels, values }: { labels: string[]; values: number[] }) 
   const t = useTheme();
   const s = useMemo(() => makeStyles(t), [t]);
 
-  if (!values.length) return <ActivityIndicator color={t.teal} style={{ height: 180 }} />;
+  if (!values.length) return <View style={{ height: 180, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: t.muted, fontFamily: 'IRANYekanX' }}>اطلاعات فروش برای نمایش موجود نیست.</Text></View>;
 
   const W = SCREEN_W - 60;
   const H = 180;
   const P = 16;
   const max = Math.max(...values, 1) * 1.15;
   const pts = values.map((v, i) => ({
-    x: P + (i * (W - 2 * P)) / (values.length - 1),
+    x: values.length === 1 ? W / 2 : P + (i * (W - 2 * P)) / (values.length - 1),
     y: H - P - (v / max) * (H - 2 * P),
   }));
 
