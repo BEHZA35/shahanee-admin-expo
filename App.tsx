@@ -40,12 +40,22 @@ function Tabs() {
         tabBarActiveTintColor: t.teal,
         tabBarInactiveTintColor: t.muted,
         tabBarStyle: {
+          position: 'absolute',
+          left: 12,
+          right: 12,
+          bottom: 10,
+          height: 70,
+          paddingTop: 7,
+          paddingBottom: 8,
           backgroundColor: t.tabBar,
-          borderTopColor: t.border,
-          height: 78,
-          paddingTop: 8,
-          paddingBottom: 10,
+          borderTopWidth: 0,
+          borderRadius: 22,
           direction: 'rtl',
+          elevation: 12,
+          shadowColor: '#253B3C',
+          shadowOpacity: 0.10,
+          shadowRadius: 18,
+          shadowOffset: { width: 0, height: 5 },
         },
         tabBarItemStyle: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', direction: 'rtl' },
         tabBarIconStyle: { marginTop: 0, marginBottom: 2 },
@@ -57,7 +67,15 @@ function Tabs() {
           includeFontPadding: false,
           marginTop: 1,
         },
-        tabBarIcon: ({ color }) => <Ionicons name={ICONS[route.name] || 'bag-handle-outline'} size={23} color={color} />,
+        tabBarIcon: ({ color, focused }) => (
+          <View style={{
+            width: 42, height: 34, borderRadius: 13,
+            alignItems: 'center', justifyContent: 'center',
+            backgroundColor: focused ? t.teal + '18' : 'transparent',
+          }}>
+            <Ionicons name={ICONS[route.name] || (route.name === 'orders' ? 'bag-handle-outline' : 'cube-outline')} size={22} color={color} />
+          </View>
+        ),
       })}
     >
       <Tab.Screen name="home" component={DashboardScreen} options={{ tabBarLabel: 'خانه' }} />
