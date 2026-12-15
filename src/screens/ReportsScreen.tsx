@@ -1,23 +1,112 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import { useTheme } from '../theme';
 import { fetchDashboard, DashboardData } from '../lib/api';
-import { faGroup } from '../lib/format';
+import { faDate, faGroup, faNum } from '../lib/format';
 
-const s=StyleSheet.create({page:{flex:1},content:{padding:16,paddingBottom:110},title:{fontSize:22,textAlign:'right',fontFamily:'IRANYekanX-Bold'},sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:16},grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'},card:{width:'48%',borderWidth:1,borderRadius:17,padding:14,marginBottom:12},label:{fontSize:11,textAlign:'right'},value:{fontSize:18,textAlign:'right',fontFamily:'IRANYekanX-Bold',marginTop:8},section:{borderWidth:1,borderRadius:17,padding:15,marginTop:5},day:{flexDirection:'row-reverse',alignItems:'center',marginTop:13},barBg:{height:8,borderRadius:5,flex:1,marginHorizontal:10,overflow:'hidden'},bar:{height:8,borderRadius:5}});
+const s=StyleSheet.create({
+ page:{flex:1},content:{padding:16,paddingBottom:110},
+ title:{fontSize:22,textAlign:'right',fontFamily:'IRANYekanX-Bold'},
+ sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:16},
+ grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'},
+ card:{width:'48%',borderWidth:1,borderRadius:17,padding:14,marginBottom:12},
+ label:{fontSize:11,textAlign:'right'},value:{fontSize:17,textAlign:'right',fontFamily:'IRANYekanX-Bold',marginTop:8},
+ section:{borderWidth:1,borderRadius:17,padding:15,marginTop:5,marginBottom:12},
+ day:{flexDirection:'row-reverse',alignItems:'center',marginTop:13},
+ barBg:{height:8,borderRadius:5,flex:1,marginHorizontal:10,overflow:'hidden'},
+ bar:{height:8,borderRadius:5},
+ sectionTitle:{fontFamily:'IRANYekanX-Bold',fontSize:14,textAlign:'right'},
+ row:{flexDirection:'row-reverse',alignItems:'center',paddingVertical:9,borderBottomWidth:1},
+ button:{flexDirection:'row-reverse',alignItems:'center',justifyContent:'center',gap:8,padding:13,borderRadius:13,marginBottom:14}
+});
 export default function ReportsScreen(){
- const t=useTheme(); const [data,setData]=useState<DashboardData|null>(null); const [loading,setLoading]=useState(true);
- useEffect(()=>{fetchDashboard().then(setData).catch(e=>Alert.alert('گزارش دریافت نشد',String(e?.message||''))).finally(()=>setLoading(false));},[]);
+ const t=useTheme();
+ const [data,setData]=useState<DashboardData|null>(null);
+ const [loading,setLoading]=useState(true);
+ const [exporting,setExporting]=useState(false);
+ const load=useCallback(async()=>{setLoading(true);try{setData(await fetchDashboard());}catch(e:any){Alert.alert('گزارش دریافت نشد',String(e?.message||'خطای دریافت اطلاعات'));}finally{setLoading(false);}},[]);
+ useEffect(()=>{load();},[load]);
  const max=Math.max(...(data?.weekly.values||[1]),1);
- const paid=(data?.weekly.values||[]).reduce((a,b)=>a+b,0);
- return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content}>
- <Text style={[s.title,{color:t.text}]}>گزارش‌های فروش</Text><Text style={[s.sub,{color:t.muted}]}>خلاصه عملکرد فروشگاه بر اساس داده‌های ووکامرس</Text>
- {loading?<ActivityIndicator color={t.teal} style={{marginTop:30}}/>:data?<><View style={s.grid}>
- {[{l:'درآمد سال جاری',v:faGroup(data.revenue)+' تومان'},{l:'کل سفارش‌ها',v:faGroup(data.totalOrders)},{l:'محصولات فعال',v:faGroup(data.activeProducts)},{l:'مشتریان',v:faGroup(data.newCustomers)}].map(x=><View key={x.l} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}><Text style={[s.label,{color:t.muted}]}>{x.l}</Text><Text style={[s.value,{color:t.text}]}>{x.v}</Text></View>)}
- </View>
- <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}><Text style={{color:t.text,textAlign:'right',fontFamily:'IRANYekanX-Bold'}}>فروش هفت روز اخیر</Text><Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:5}}>جمع فروش ثبت‌شده: {faGroup(paid)} تومان</Text>
- {paid <= 0 ? <Text style={{color:t.muted,textAlign:'center',fontSize:12,marginTop:22}}>در هفت روز اخیر فروش ثبت‌شده‌ای وجود ندارد.</Text> : (data.weekly.labels||[]).map((day,i)=><View key={day+i} style={s.day}><Text style={{color:t.muted,fontSize:10,width:54,textAlign:'right'}}>{day}</Text><View style={[s.barBg,{backgroundColor:t.border}]}><View style={[s.bar,{width:`${Math.max(0,(data.weekly.values[i]/max)*100)}%`,backgroundColor:t.teal}]}/></View><Text style={{color:t.text,fontSize:10,width:76,textAlign:'left'}}>{faGroup(data.weekly.values[i])}</Text></View>)}
- </View><Text style={{color:t.muted,fontSize:10,textAlign:'right',lineHeight:18,marginTop:12}}>این گزارش بر اساس اطلاعاتی است که REST API ووکامرس در دسترس قرار می‌دهد. محاسبه سود خالص، هزینه ارسال، مالیات و مقایسه بازه‌های سفارشی در نسخه تکمیلی گزارش‌ها اضافه می‌شود.</Text>
- </>:null}
+ const weekTotal=(data?.weekly.values||[]).reduce((a,b)=>a+b,0);
+ const exportCsv=async()=>{
+  if(!data)return;
+  setExporting(true);
+  try{
+   const rows=[
+    ['گزارش مدیریت شاهانه'],
+    ['تاریخ تهیه',new Date().toLocaleString('fa-IR')],
+    ['درآمد سال جاری (واحد پول فروشگاه)',data.revenue],
+    ['کل سفارش‌ها',data.totalOrders],
+    ['سفارش‌های در انتظار/پردازش',data.pendingOrders],
+    ['کل مشتریان',data.totalCustomers],
+    ['مشتریان جدید ۳۰ روز اخیر',data.newCustomers],
+    ['محصولات فعال',data.activeProducts],
+    [],
+    ['فروش هفت روز اخیر'],
+    ['روز','مبلغ'],
+    ...data.weekly.labels.map((label,i)=>[label,data.weekly.values[i]]),
+    [],
+    ['پرفروش‌ها ۳۰ روز اخیر'],
+    ['محصول','تعداد فروش'],
+    ...data.topProducts.map(p=>[p.name,p.quantity]),
+    [],
+    ['فروش دسته‌بندی‌ها ۳۰ روز اخیر'],
+    ['دسته‌بندی','فروش'],
+    ...data.categorySales.map(p=>[p.name,p.amount]),
+    [],
+    ['محصولات نیازمند اصلاح (از ۱۰۰ محصول بررسی‌شده)'],
+    ['محصول','موارد'],
+    ...data.qualityIssues.map(p=>[p.name,p.issues.join('؛ ')]),
+    [],
+    ['محصولات کم‌موجودی'],
+    ['محصول','تعداد'],
+    ...data.lowStockProducts.map(p=>[p.name,p.stock_quantity]),
+    [],
+    ['محصولات ناموجود'],
+    ...data.outOfStockProducts.map(p=>[p.name,'ناموجود'])
+   ];
+   const csv='\uFEFF'+rows.map(row=>row.map(cell=>'"'+String(cell??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+   const uri=(FileSystem.documentDirectory||'')+'shahanee-report.csv';
+   await FileSystem.writeAsStringAsync(uri,csv,{encoding:FileSystem.EncodingType.UTF8});
+   if(await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri,{mimeType:'text/csv',dialogTitle:'خروجی گزارش شاهانه'});
+   else Alert.alert('خروجی آماده شد','قابلیت اشتراک‌گذاری فایل در این دستگاه در دسترس نیست.');
+  }catch(e:any){Alert.alert('ساخت خروجی ناموفق بود',String(e?.message||''));}
+  finally{setExporting(false);}
+ };
+ return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content} refreshControl={undefined}>
+  <Text style={[s.title,{color:t.text}]}>گزارش‌های فروش</Text>
+  <Text style={[s.sub,{color:t.muted}]}>تحلیل داده‌های واقعی دریافتی از REST API ووکامرس</Text>
+  <Pressable onPress={exportCsv} disabled={!data||exporting} style={[s.button,{backgroundColor:t.teal,opacity:!data||exporting?0.6:1}]}>
+   {exporting?<ActivityIndicator color="#fff"/>:<Ionicons name="download-outline" size={18} color="#fff"/>}
+   <Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold',fontSize:12}}>خروجی اکسل‌خوان CSV گزارش‌ها</Text>
+  </Pressable>
+  <Pressable onPress={load} style={{alignSelf:'flex-start',marginBottom:12,flexDirection:'row',alignItems:'center',gap:5}}><Ionicons name="refresh" size={16} color={t.teal}/><Text style={{color:t.teal,fontSize:11}}>به‌روزرسانی گزارش</Text></Pressable>
+  {loading?<ActivityIndicator color={t.teal} style={{marginTop:30}}/>:data?<>
+   <View style={s.grid}>
+    {[{l:'درآمد سال جاری',v:faGroup(data.revenue)+' تومان'},{l:'کل سفارش‌ها',v:faGroup(data.totalOrders)},{l:'سفارش‌های در انتظار و پردازش',v:faGroup(data.pendingOrders)},{l:'کل مشتریان',v:faGroup(data.totalCustomers)},{l:'مشتریان جدید ۳۰ روز اخیر',v:faGroup(data.newCustomers)},{l:'محصولات فعال',v:faGroup(data.activeProducts)}].map(x=><View key={x.l} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}><Text style={[s.label,{color:t.muted}]}>{x.l}</Text><Text style={[s.value,{color:t.text}]}>{x.v}</Text></View>)}
+   </View>
+   <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
+    <Text style={[s.sectionTitle,{color:t.text}]}>فروش هفت روز اخیر</Text>
+    <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:5}}>جمع فروش سفارش‌های تکمیل‌شده و در حال انجام: {faGroup(weekTotal)} تومان</Text>
+    {weekTotal<=0?<Text style={{color:t.muted,textAlign:'center',fontSize:12,marginTop:22}}>در این بازه فروش ثبت‌شده‌ای وجود ندارد.</Text>:(data.weekly.labels||[]).map((day,i)=><View key={day+i} style={s.day}><Text style={{color:t.muted,fontSize:10,width:54,textAlign:'right'}}>{day}</Text><View style={[s.barBg,{backgroundColor:t.border}]}><View style={[s.bar,{width:`${Math.max(0,(data.weekly.values[i]/max)*100)}%`,backgroundColor:t.teal}]}/></View><Text style={{color:t.text,fontSize:10,width:76,textAlign:'left'}}>{faGroup(data.weekly.values[i])}</Text></View>)}
+   </View>
+   <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
+    <Text style={[s.sectionTitle,{color:t.text}]}>پرفروش‌ترین محصولات ۳۰ روز اخیر</Text>
+    {data.topProducts.length?data.topProducts.map((p,i)=><View key={p.id} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.teal,width:24,fontFamily:'IRANYekanX-Bold'}}>{faNum(i+1)}</Text><Text numberOfLines={1} style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.muted,fontSize:10,marginStart:8}}>{faNum(p.quantity)} عدد</Text></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>گزارش پرفروش‌ها موجود نیست یا فروشی ثبت نشده است.</Text>}
+   </View>
+   <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
+    <Text style={[s.sectionTitle,{color:t.text}]}>عملکرد دسته‌بندی‌ها ۳۰ روز اخیر</Text>
+    {data.categorySales.length?data.categorySales.map(p=><View key={p.id} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.teal,fontSize:10,fontFamily:'IRANYekanX-Bold'}}>{faGroup(p.amount)} تومان</Text></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>داده فروش دسته‌بندی‌ها از API دریافت نشد.</Text>}
+   </View>
+   <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
+    <Text style={[s.sectionTitle,{color:t.text}]}>سلامت موجودی و کاتالوگ</Text>
+    {[{label:'موجودی کم (۱ تا ۳ عدد)',value:data.lowStockProducts.length,color:t.orange},{label:'ناموجود',value:data.outOfStockProducts.length,color:'#E53935'},{label:'محصولات دارای نقص اطلاعات',value:data.qualityIssues.length,color:t.orange}].map(x=><View key={x.label} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{x.label}</Text><Text style={{color:x.color,fontFamily:'IRANYekanX-Bold'}}>{faNum(x.value)}</Text></View>)}
+    <Text style={{color:t.muted,textAlign:'right',fontSize:9,marginTop:9,lineHeight:17}}>کنترل کیفیت فقط ۱۰۰ محصول منتشرشده دریافت‌شده در این درخواست را بررسی می‌کند؛ شمارش موجودی نیز به محصولات دریافت‌شده از API محدود است.</Text>
+   </View>
+   <Text style={{color:t.muted,fontSize:10,textAlign:'right',lineHeight:18}}>مبالغ از واحد پول بازگشتی ووکامرس دریافت می‌شوند. نمایش تومان در این صفحه مطابق تنظیم فروشگاه شاهانه است؛ واحد را در تنظیمات ووکامرس نیز بررسی کنید. هزینه ارسال، مالیات، سود خالص و بازپرداخت‌ها در این نسخه از درآمد کسر نشده‌اند.</Text>
+  </>:<Text style={{color:t.muted,textAlign:'center',marginTop:30}}>اطلاعات گزارش در دسترس نیست.</Text>}
  </ScrollView></View>;
 }
