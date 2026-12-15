@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, Text
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme';
 import { faDate, faGroup, faNum, currencyLabel } from '../lib/format';
-import { fetchOrders, updateOrderStatus, WcOrderFull } from '../lib/api';
+import { fetchOrders, updateOrderStatus, fetchOrderRefunds, WcOrderFull } from '../lib/api';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:16,paddingBottom:110},
@@ -48,6 +48,10 @@ export default function OrdersScreen(){
   catch(e:any){Alert.alert('خطا',String(e?.message||''));}
   finally{setBusy(null);}
  };
+ const refundHistory=async(id:number)=>{
+  try{const r=await fetchOrderRefunds(id);Alert.alert('سوابق بازپرداخت سفارش #'+id,r.data.length?r.data.map(x=>`بازپرداخت #${x.id} · ${faGroup(Number(x.amount))} · ${faDate(x.date_created)}\n${x.reason||'بدون توضیح'}`).join('\n\n'):'برای این سفارش سابقه بازپرداختی ثبت نشده است.');}
+  catch(e:any){Alert.alert('دریافت سوابق بازپرداخت ناموفق بود',String(e?.message||''));}
+ };
  const details=(o:WcOrderFull)=>Alert.alert('جزئیات سفارش #'+o.id,
   `مشتری: ${o.billing?.first_name||''} ${o.billing?.last_name||''}\nتلفن: ${o.billing?.phone||'—'}\nایمیل: ${o.billing?.email||'—'}\nپرداخت: ${o.payment_method_title||'—'}\nتاریخ: ${faDate(o.date_created)}\n\nاقلام:\n${(o.line_items||[]).map(x=>`${x.name} × ${x.quantity} — ${faGroup(Number(x.total))}`).join('\n')||'بدون قلم'}`);
  return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content}>
@@ -64,6 +68,7 @@ export default function OrdersScreen(){
     <Text style={[s.meta,{color:t.muted}]}>وضعیت: {faStatus[o.status]||o.status} · {faNum(o.line_items?.length||0)} قلم کالا · لمس برای جزئیات</Text>
    </Pressable>
    {busy===o.id?<ActivityIndicator color={t.teal} style={{marginTop:12}}/>:<View style={s.actions}>
+    <Pressable onPress={()=>refundHistory(o.id)} style={[s.action,{backgroundColor:t.border}]}><Text style={{color:t.text,fontSize:10}}>سوابق بازپرداخت</Text></Pressable>
     {o.status!=='processing'&&<Pressable onPress={()=>change(o.id,'processing')} style={[s.action,{backgroundColor:t.teal}]}><Text style={{color:'#fff',fontSize:10}}>در حال انجام</Text></Pressable>}
     {o.status!=='completed'&&<Pressable onPress={()=>change(o.id,'completed')} style={[s.action,{backgroundColor:'#238B57'}]}><Text style={{color:'#fff',fontSize:10}}>تکمیل سفارش</Text></Pressable>}
     {o.status!=='cancelled'&&o.status!=='refunded'&&<Pressable onPress={()=>Alert.alert('لغو سفارش','آیا از لغو این سفارش مطمئن هستید؟',[{text:'انصراف',style:'cancel'},{text:'لغو سفارش',style:'destructive',onPress:()=>change(o.id,'cancelled')}])} style={[s.action,{backgroundColor:'#FCE8E6'}]}><Text style={{color:'#B3261E',fontSize:10}}>لغو</Text></Pressable>}
