@@ -20,6 +20,7 @@ type Ctx = {
   connectionIssue: boolean;
   signIn: (c: Credentials) => Promise<void>;
   signOut: () => Promise<void>;
+  lockApp: () => void;
   biometricEnabled: boolean;
   setBiometricEnabled: (enabled: boolean) => Promise<void>;
   saveLocalLock: (username: string, password: string) => Promise<void>;
@@ -29,7 +30,7 @@ type Ctx = {
 
 const AuthCtx = createContext<Ctx>({
   user: null, ready: false, locked: false, localLockConfigured: false, hasSavedSession: false, connectionIssue: false,
-  signIn: async () => {}, signOut: async () => {}, biometricEnabled: false,
+  signIn: async () => {}, signOut: async () => {}, lockApp: () => {}, biometricEnabled: false,
   setBiometricEnabled: async () => {}, saveLocalLock: async () => {},
   unlockLocal: async () => {}, unlockBiometric: async () => {},
 });
@@ -96,6 +97,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!raw) throw new Error('local_lock_missing');
     const saved = JSON.parse(raw) as LocalLock;
     if (saved.username !== username.trim() || saved.password !== password) throw new Error('local_lock_invalid');
+    // If the authenticated user is still in memory, this is a normal app unlock;
+    // do not re-authenticate against WordPress or require network access.
+    if (user) {
+      setLocked(false);
+      setConnectionIssue(false);
+      return;
+    }
     const session = await SecureStore.getItemAsync(KEY);
     if (!session) throw new Error('session_missing');
     try {
@@ -143,6 +151,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setBiometricEnabledState(enabled);
   };
 
+  const lockApp = () => {
+    if (user && localLockConfigured) setLocked(true);
+  };
+
   const signOut = async () => {
     logout();
     await SecureStore.deleteItemAsync(KEY);
@@ -155,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return <AuthCtx.Provider value={{
-    user, ready, locked, localLockConfigured, hasSavedSession, connectionIssue, signIn, signOut, biometricEnabled,
+    user, ready, locked, localLockConfigured, hasSavedSession, connectionIssue, signIn, signOut, lockApp, biometricEnabled,
     setBiometricEnabled, saveLocalLock, unlockLocal, unlockBiometric,
   }}>{children}</AuthCtx.Provider>;
 }
