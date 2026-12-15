@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useTheme } from '../theme';
-import { fetchDashboard, DashboardData } from '../lib/api';
+import { fetchDashboard, fetchSalesSeries, DashboardData, SalesSeriesRange } from '../lib/api';
 import { faGroup, faNum, currencyLabel } from '../lib/format';
 
 const s=StyleSheet.create({
@@ -25,12 +25,14 @@ const s=StyleSheet.create({
 export default function ReportsScreen(){
  const t=useTheme();
  const [data,setData]=useState<DashboardData|null>(null);
+ const [range,setRange]=useState<SalesSeriesRange>('7d');
+ const [series,setSeries]=useState<{labels:string[];values:number[];total:number;note:string}|null>(null);
  const [loading,setLoading]=useState(true);
  const [exporting,setExporting]=useState(false);
- const load=useCallback(async()=>{setLoading(true);try{setData(await fetchDashboard());}catch(e:any){Alert.alert('گزارش دریافت نشد',String(e?.message||'خطای دریافت اطلاعات'));}finally{setLoading(false);}},[]);
+ const load=useCallback(async()=>{setLoading(true);try{const [dashboard,salesSeries]=await Promise.all([fetchDashboard(),fetchSalesSeries(range)]);setData(dashboard);setSeries(salesSeries);}catch(e:any){Alert.alert('گزارش دریافت نشد',String(e?.message||'خطای دریافت اطلاعات'));}finally{setLoading(false);}},[range]);
  useEffect(()=>{load();},[load]);
- const max=Math.max(...(data?.weekly.values||[1]),1);
- const weekTotal=(data?.weekly.values||[]).reduce((a,b)=>a+b,0);
+ const max=Math.max(...(series?.values||[1]),1);
+ const weekTotal=series?.total||0;
  const exportCsv=async()=>{
   if(!data)return;
   setExporting(true);
@@ -48,9 +50,11 @@ export default function ReportsScreen(){
     ['مشتریان جدید ۳۰ روز اخیر',data.newCustomers],
     ['محصولات فعال',data.activeProducts],
     [],
-    ['فروش هفت روز اخیر'],
+    ['روند فروش'],
     ['روز','مبلغ'],
-    ...data.weekly.labels.map((label,i)=>[label,data.weekly.values[i]]),
+    ['بازه گزارش',range],
+    ['توضیح',series?.note||''],
+    ...((series?.labels||[]).map((label,i)=>[label,series?.values[i]||0])),
     [],
     ['مشتریان جدیدتر'],
     ['نام','ایمیل','تعداد سفارش','مجموع خرید'],
@@ -90,15 +94,17 @@ export default function ReportsScreen(){
    {exporting?<ActivityIndicator color="#fff"/>:<Ionicons name="download-outline" size={18} color="#fff"/>}
    <Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold',fontSize:12}}>خروجی اکسل‌خوان CSV گزارش‌ها</Text>
   </Pressable>
+  <View style={{flexDirection:'row-reverse',gap:7,marginBottom:12}}>{([{id:'7d',label:'۷ روز'},{id:'30d',label:'۳۰ روز'},{id:'12m',label:'۱۲ ماه'}] as {id:SalesSeriesRange;label:string}[]).map(x=><Pressable key={x.id} onPress={()=>setRange(x.id)} style={{paddingVertical:9,paddingHorizontal:14,borderRadius:11,borderWidth:1,borderColor:range===x.id?t.teal:t.border,backgroundColor:range===x.id?t.teal:t.card}}><Text style={{color:range===x.id?'#fff':t.text,fontSize:11}}>{x.label}</Text></Pressable>)}</View>
   <Pressable onPress={load} style={{alignSelf:'flex-start',marginBottom:12,flexDirection:'row',alignItems:'center',gap:5}}><Ionicons name="refresh" size={16} color={t.teal}/><Text style={{color:t.teal,fontSize:11}}>به‌روزرسانی گزارش</Text></Pressable>
   {loading?<ActivityIndicator color={t.teal} style={{marginTop:30}}/>:data?<>
    <View style={s.grid}>
     {[{l:'درآمد سال جاری',v:faGroup(data.revenue)+' '+currencyLabel(data.currency)},{l:'درآمد ماه جاری',v:faGroup(data.monthlyRevenue)+' '+currencyLabel(data.currency)},{l:'میانگین مبلغ سفارش',v:faGroup(data.averageOrderValue)+' '+currencyLabel(data.currency)},{l:'کل سفارش‌ها',v:faGroup(data.totalOrders)},{l:'سفارش‌های در انتظار و پردازش',v:faGroup(data.pendingOrders)},{l:'کل مشتریان',v:faGroup(data.totalCustomers)},{l:'مشتریان جدید ۳۰ روز اخیر',v:faGroup(data.newCustomers)},{l:'محصولات فعال',v:faGroup(data.activeProducts)}].map(x=><View key={x.l} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}><Text style={[s.label,{color:t.muted}]}>{x.l}</Text><Text style={[s.value,{color:t.text}]}>{x.v}</Text></View>)}
+    <Text style={{color:t.muted,textAlign:'right',fontSize:9,marginTop:8}}>{series?.note}</Text>
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
     <Text style={[s.sectionTitle,{color:t.text}]}>فروش هفت روز اخیر</Text>
-    <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:5}}>جمع فروش سفارش‌های تکمیل‌شده و در حال انجام: {faGroup(weekTotal)} {currencyLabel(data.currency)}</Text>
-    {weekTotal<=0?<Text style={{color:t.muted,textAlign:'center',fontSize:12,marginTop:22}}>در این بازه فروش ثبت‌شده‌ای وجود ندارد.</Text>:(data.weekly.labels||[]).map((day,i)=><View key={day+i} style={s.day}><Text style={{color:t.muted,fontSize:10,width:54,textAlign:'right'}}>{day}</Text><View style={[s.barBg,{backgroundColor:t.border}]}><View style={[s.bar,{width:`${Math.max(0,(data.weekly.values[i]/max)*100)}%`,backgroundColor:t.teal}]}/></View><Text style={{color:t.text,fontSize:10,width:76,textAlign:'left'}}>{faGroup(data.weekly.values[i])}</Text></View>)}
+    <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:5}}>جمع فروش بازه انتخاب‌شده: {faGroup(weekTotal)} {currencyLabel(data.currency)}</Text>
+    {weekTotal<=0?<Text style={{color:t.muted,textAlign:'center',fontSize:12,marginTop:22}}>در بازه انتخاب‌شده فروش ثبت‌شده‌ای وجود ندارد.</Text>:(series?.labels||[]).map((day,i)=><View key={day+i} style={s.day}><Text style={{color:t.muted,fontSize:10,width:54,textAlign:'right'}}>{day}</Text><View style={[s.barBg,{backgroundColor:t.border}]}><View style={[s.bar,{width:`${Math.max(0,((series?.values[i]||0)/max)*100)}%`,backgroundColor:t.teal}]}/></View><Text style={{color:t.text,fontSize:10,width:76,textAlign:'left'}}>{faGroup(series?.values[i]||0)}</Text></View>)}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
     <Text style={[s.sectionTitle,{color:t.text}]}>پرفروش‌ترین محصولات ۳۰ روز اخیر</Text>
