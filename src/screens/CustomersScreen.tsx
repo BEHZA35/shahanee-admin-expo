@@ -8,14 +8,14 @@ import {faDate,faGroup,faNum} from '../lib/format';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:18,paddingTop:17,paddingBottom:120},
- title:{fontSize:23,lineHeight:36,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
- sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:15},
+ title:{fontSize:23,lineHeight:38,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1,includeFontPadding:false},
+ sub:{fontSize:12,lineHeight:22,textAlign:'right',marginTop:4,marginBottom:15,flexShrink:1,includeFontPadding:false},
  searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:16,marginTop:5},
  field:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,minHeight:52,textAlign:'right',textAlignVertical:'center',includeFontPadding:false,fontFamily:'IRANYekanX',fontSize:12},
  card:{borderWidth:1,borderRadius:22,padding:17,marginBottom:12,elevation:2,shadowColor:'#27413E',shadowOpacity:0.05,shadowRadius:12,shadowOffset:{width:0,height:4}},
  row:{flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between'},
- name:{fontSize:13,lineHeight:23,fontFamily:'IRANYekanX-Bold',textAlign:'right',flexShrink:1},
- meta:{fontSize:10,lineHeight:19,textAlign:'right',marginTop:5,flexShrink:1},
+ name:{fontSize:13,lineHeight:26,fontFamily:'IRANYekanX-Bold',textAlign:'right',flexShrink:1,includeFontPadding:false},
+ meta:{fontSize:10,lineHeight:22,textAlign:'right',marginTop:5,flexShrink:1,includeFontPadding:false},
  pager:{flexDirection:'row-reverse',justifyContent:'space-between',alignItems:'center',paddingVertical:14},
  sectionTitle:{fontSize:14,fontFamily:'IRANYekanX-Bold',textAlign:'right',marginTop:18,marginBottom:9},
  label:{fontSize:10,textAlign:'right',marginBottom:3},
@@ -68,7 +68,7 @@ export default function CustomersScreen(){
   {ordersLoading?<ActivityIndicator color={t.teal} style={{marginTop:20}}/>:orders.length?orders.map(o=><View key={o.id} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <View style={s.row}><Text style={[s.name,{color:t.text}]}>سفارش #{faNum(o.id)}</Text><View style={[s.badge,{backgroundColor:'#E8F6F5'}]}><Text style={{color:t.teal,fontSize:10}}>{STATUS[o.status]||o.status}</Text></View></View>
    <Text style={[s.meta,{color:t.muted}]}>{faDate(o.date_created)} · {o.payment_method_title||'روش پرداخت نامشخص'}</Text>
-   {(o.line_items||[]).slice(0,4).map(line=><View key={line.id} style={[s.row,{marginTop:7}]}><Text style={{color:t.muted,fontSize:10}}>{faNum(line.quantity)} عدد</Text><Text numberOfLines={1} style={{color:t.text,fontSize:10,flex:1,textAlign:'right',marginLeft:8}}>{line.name}</Text></View>)}
+   {(o.line_items||[]).slice(0,4).map(line=><View key={line.id} style={[s.row,{marginTop:7}]}><Text style={{color:t.muted,fontSize:10}}>{faNum(line.quantity)} عدد</Text><Text style={{color:t.text,fontSize:10,lineHeight:18,flex:1,flexShrink:1,textAlign:'right',marginLeft:8}}>{line.name}</Text></View>)}
    {(o.line_items||[]).length>4&&<Text style={{color:t.muted,fontSize:9,textAlign:'right',marginTop:5}}>و {faNum(o.line_items.length-4)} قلم دیگر</Text>}
    <View style={[s.row,{marginTop:12,paddingTop:9,borderTopWidth:1,borderTopColor:t.border}]}><Text style={{color:t.teal,fontFamily:'IRANYekanX-Bold',fontSize:12}}>{faGroup(Number(o.total))}</Text><Text style={{color:t.muted,fontSize:10}}>مبلغ سفارش</Text></View>
   </View>):<Text style={{color:t.muted,textAlign:'center',marginTop:16}}>برای این مشتری سفارشی ثبت نشده است.</Text>}
