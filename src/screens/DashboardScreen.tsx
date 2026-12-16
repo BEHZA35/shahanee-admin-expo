@@ -3,7 +3,7 @@ import { AppState, Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import * as Notifications from 'expo-notifications';
 import {
-  View, Text, ScrollView, Image, Pressable, StyleSheet,
+  View, Text, ScrollView, Image, ImageBackground, Pressable, StyleSheet,
   RefreshControl, ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -196,12 +196,13 @@ export default function DashboardScreen() {
         </Pressable>
       </View>
 
-      <View style={s.hero}>
+      <ImageBackground source={resolved === 'dark' ? require('../../assets/banner-dark.png') : require('../../assets/banner-light.png')} resizeMode="cover" style={s.hero} imageStyle={{ borderRadius: 26, opacity: resolved === 'dark' ? 0.48 : 0.88 }}>
+        <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: resolved === 'dark' ? 'rgba(13,31,32,0.42)' : 'rgba(235,249,245,0.18)' }]} />
         <View style={s.heroMark} />
         <Text style={s.heroKicker}>SHAHANEE  /  ADMIN SPACE</Text>
         <Text style={s.heroTitle}>امروز، شاهانه را هوشمندتر مدیریت کنید</Text>
         <Text style={s.heroSub}>مدیریت هوشمند فروشگاه شاهانه، ساده‌تر و دلنشین‌تر</Text>
-      </View>
+      </ImageBackground>
 
       {!!error && <Text style={s.error}>{error}</Text>}
 
