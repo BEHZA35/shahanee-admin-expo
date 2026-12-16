@@ -40,6 +40,10 @@ export default function CatalogScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
+  const [productPage, setProductPage] = useState(1);
+  const [productTotalPages, setProductTotalPages] = useState(1);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'publish' | 'draft'>('all');
+  const [stockFilter, setStockFilter] = useState<'all' | 'instock' | 'outofstock'>('all');
   const [editingProduct, setEditingProduct] = useState<WcProduct | null>(null);
   const [editingCategory, setEditingCategory] = useState<WcCategory | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -85,13 +89,14 @@ export default function CatalogScreen() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [p, c] = await Promise.all([fetchProducts(1, search), fetchCategories()]);
+      const [p, c] = await Promise.all([fetchProducts(productPage, search, { status: statusFilter, stockStatus: stockFilter }), fetchCategories()]);
       setProducts(p.data);
+      setProductTotalPages(Math.max(1, p.totalPages));
       setCategories(c.data);
     } catch (e: any) {
       Alert.alert('خطا در دریافت اطلاعات', String(e?.message || 'اتصال به ووکامرس برقرار نشد.'));
     } finally { setLoading(false); }
-  }, [search]);
+  }, [search, productPage, statusFilter, stockFilter]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -314,20 +319,41 @@ export default function CatalogScreen() {
             <Pressable onPress={resetForm} style={{ alignItems: 'center', padding: 10 }}><Text style={{ color: t.muted }}>انصراف</Text></Pressable>
           </View>
         ) : <>
-          {mode === 'products' && <TextInput value={search} onChangeText={setSearch} placeholder="جست‌وجوی نام محصول…" placeholderTextColor={t.muted} style={[styles.search, { backgroundColor: t.card, borderColor: t.border, color: t.text }]} />}
+          {mode === 'products' && <TextInput value={search} onChangeText={value => { setSearch(value); setProductPage(1); }} placeholder="جست‌وجوی نام محصول…" placeholderTextColor={t.muted} style={[styles.search, { backgroundColor: t.card, borderColor: t.border, color: t.text }]} />}
+          {mode === 'products' && <>
+            <Text style={{ color: t.muted, fontSize: 11, textAlign: 'right', marginBottom: 7, fontFamily: 'IRANYekanX-Bold' }}>وضعیت انتشار</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', gap: 7, marginBottom: 10 }}>
+              {([{ value: 'all', label: 'همه' }, { value: 'publish', label: 'منتشرشده' }, { value: 'draft', label: 'پیش‌نویس' }] as const).map(item => <Pressable key={item.value} onPress={() => { setStatusFilter(item.value); setProductPage(1); }} style={[styles.chip, { borderColor: statusFilter === item.value ? t.teal : t.border, backgroundColor: statusFilter === item.value ? t.teal : t.card }]}><Text style={{ color: statusFilter === item.value ? '#fff' : t.text, fontSize: 11, fontFamily: 'IRANYekanX' }}>{item.label}</Text></Pressable>)}
+            </ScrollView>
+            <Text style={{ color: t.muted, fontSize: 11, textAlign: 'right', marginBottom: 7, fontFamily: 'IRANYekanX-Bold' }}>وضعیت موجودی</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', gap: 7, marginBottom: 12 }}>
+              {([{ value: 'all', label: 'همه' }, { value: 'instock', label: 'موجود' }, { value: 'outofstock', label: 'ناموجود' }] as const).map(item => <Pressable key={item.value} onPress={() => { setStockFilter(item.value); setProductPage(1); }} style={[styles.chip, { borderColor: stockFilter === item.value ? t.teal : t.border, backgroundColor: stockFilter === item.value ? t.teal : t.card }]}><Text style={{ color: stockFilter === item.value ? '#fff' : t.text, fontSize: 11, fontFamily: 'IRANYekanX' }}>{item.label}</Text></Pressable>)}
+            </ScrollView>
+          </>}
           <Pressable onPress={() => mode === 'products' ? startProduct() : startCategory()} style={[styles.action, { backgroundColor: t.teal }]}>
             <Ionicons name="add-circle-outline" size={20} color="#fff" />
             <Text style={{ color: '#fff', fontFamily: 'IRANYekanX-Bold' }}>{mode === 'products' ? 'افزودن محصول' : 'افزودن دسته‌بندی'}</Text>
           </Pressable>
           {loading ? <ActivityIndicator color={t.teal} style={{ marginTop: 30 }} /> : mode === 'products' ? (
-            products.length ? products.map(p => <Pressable key={p.id} onPress={() => startProduct(p)} style={[styles.row, { backgroundColor: t.card, borderColor: t.border }]}>
-              {p.images?.[0]?.src ? <Image source={{ uri: p.images[0].src }} style={{ width: 54, height: 54, borderRadius: 12, marginLeft: 12 }} /> : <View style={{ width: 54, height: 54, borderRadius: 12, backgroundColor: t.bg, marginLeft: 12, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="image-outline" size={20} color={t.muted} /></View>}
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.rowTitle, { color: t.text }]}>{p.name}</Text>
-                <Text style={[styles.rowMeta, { color: t.muted }]}>{p.price ? `${p.price} تومان` : 'بدون قیمت'} · SKU: {p.sku || '—'} · {p.status === 'publish' ? 'منتشرشده' : 'پیش‌نویس'} · {p.stock_status === 'instock' ? 'موجود' : 'ناموجود'}</Text>
+            products.length ? <>
+              {products.map(p => <Pressable key={p.id} onPress={() => startProduct(p)} style={[styles.row, { backgroundColor: t.card, borderColor: t.border }]}>
+                {p.images?.[0]?.src ? <Image source={{ uri: p.images[0].src }} style={{ width: 54, height: 54, borderRadius: 12, marginLeft: 12 }} /> : <View style={{ width: 54, height: 54, borderRadius: 12, backgroundColor: t.bg, marginLeft: 12, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="image-outline" size={20} color={t.muted} /></View>}
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.rowTitle, { color: t.text }]}>{p.name}</Text>
+                  <Text style={[styles.rowMeta, { color: t.muted }]}>{p.price ? `${p.price} تومان` : 'بدون قیمت'} · SKU: {p.sku || '—'} · {p.status === 'publish' ? 'منتشرشده' : 'پیش‌نویس'} · {p.stock_status === 'instock' ? 'موجود' : 'ناموجود'}</Text>
+                </View>
+                <Ionicons name="create-outline" size={20} color={t.teal} />
+              </Pressable>)}
+              <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14 }}>
+                <Pressable disabled={productPage <= 1} onPress={() => setProductPage(p => Math.max(1, p - 1))} style={{ paddingVertical: 10, paddingHorizontal: 13, borderRadius: 10, borderWidth: 1, borderColor: t.border, opacity: productPage <= 1 ? 0.4 : 1 }}>
+                  <Text style={{ color: productPage <= 1 ? t.muted : t.teal, fontFamily: 'IRANYekanX-Bold', fontSize: 11 }}>صفحه قبل</Text>
+                </Pressable>
+                <Text style={{ color: t.muted, fontSize: 11, fontFamily: 'IRANYekanX' }}>صفحه {productPage} از {productTotalPages}</Text>
+                <Pressable disabled={productPage >= productTotalPages} onPress={() => setProductPage(p => Math.min(productTotalPages, p + 1))} style={{ paddingVertical: 10, paddingHorizontal: 13, borderRadius: 10, borderWidth: 1, borderColor: t.border, opacity: productPage >= productTotalPages ? 0.4 : 1 }}>
+                  <Text style={{ color: productPage >= productTotalPages ? t.muted : t.teal, fontFamily: 'IRANYekanX-Bold', fontSize: 11 }}>صفحه بعد</Text>
+                </Pressable>
               </View>
-              <Ionicons name="create-outline" size={20} color={t.teal} />
-            </Pressable>) : <View style={styles.empty}><Text style={{ color: t.muted }}>محصولی پیدا نشد.</Text></View>
+            </> : <View style={styles.empty}><Text style={{ color: t.muted }}>محصولی پیدا نشد.</Text></View>
           ) : categories.length ? categories.filter(c => !c.parent).map(c => renderCategoryTree(c)) : <View style={styles.empty}><Text style={{ color: t.muted }}>دسته‌بندی‌ای وجود ندارد.</Text></View>}
         </>}
       </ScrollView>

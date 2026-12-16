@@ -283,8 +283,20 @@ async function writeRequest<T>(path: string, method: 'POST' | 'PUT' | 'DELETE', 
   return payload as T;
 }
 
-export async function fetchProducts(page = 1, search = '') {
-  return request<WcProduct[]>('/wc/v3/products', { per_page: 30, page, orderby: 'registered_date', order: 'desc', ...(search ? { search } : {}) });
+export async function fetchProducts(
+  page = 1,
+  search = '',
+  filters: { status?: 'all' | 'publish' | 'draft'; stockStatus?: 'all' | 'instock' | 'outofstock' } = {},
+) {
+  return request<WcProduct[]>('/wc/v3/products', {
+    per_page: 30,
+    page,
+    orderby: 'registered_date',
+    order: 'desc',
+    ...(search ? { search } : {}),
+    ...(filters.status ? { status: filters.status === 'all' ? 'any' : filters.status } : {}),
+    ...(filters.stockStatus && filters.stockStatus !== 'all' ? { stock_status: filters.stockStatus } : {}),
+  });
 }
 
 export async function fetchCategories(page = 1) {
