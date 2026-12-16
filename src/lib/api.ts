@@ -284,11 +284,12 @@ async function writeRequest<T>(path: string, method: 'POST' | 'PUT' | 'DELETE', 
 }
 
 export async function fetchProducts(page = 1, search = '') {
-  return request<WcProduct[]>('/wc/v3/products', { per_page: 30, page, orderby: 'registered_date', order: 'desc', ...(search ? { search } : {}) });
+  // WooCommerce products accept date, not registered_date.
+  return request<WcProduct[]>('/wc/v3/products', { per_page: 30, page, orderby: 'date', order: 'desc', ...(search ? { search } : {}) });
 }
 
 export async function fetchCategories(page = 1) {
-  return request<WcCategory[]>('/wc/v3/products/categories', { per_page: 100, page, hide_empty: 'false', orderby: 'name', order: 'asc' });
+  return request<WcCategory[]>('/wc/v3/products/categories', { per_page: 100, page, hide_empty: false, orderby: 'name', order: 'asc' });
 }
 
 export async function saveProduct(input: {
@@ -358,7 +359,8 @@ export type WcCustomer = {
   billing?: { phone?: string };
 };
 export async function fetchCustomers(page = 1, search = '') {
-  return request<WcCustomer[]>('/wc/v3/customers', { per_page: 30, page, orderby: 'date', order: 'desc', ...(search ? { search } : {}) });
+  // WooCommerce customers accept registered_date, not date.
+  return request<WcCustomer[]>('/wc/v3/customers', { per_page: 30, page, orderby: 'registered_date', order: 'desc', ...(search ? { search } : {}) });
 }
 
 export async function fetchOrders(page = 1, status = '', search = '') {
