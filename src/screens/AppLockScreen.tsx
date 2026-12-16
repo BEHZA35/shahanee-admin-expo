@@ -11,7 +11,7 @@ export default function AppLockScreen() {
   const [password,setPassword]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const run=async(fn:()=>Promise<void>)=>{setBusy(true);setError('');try{await fn();}catch(e:any){const m=String(e?.message||'');setError(m==='local_lock_invalid'?'نام کاربری یا رمز اپلیکیشن اشتباه است.':m==='biometric_not_available'?'قفل بیومتریک روی گوشی تنظیم نشده است.':'احراز هویت انجام نشد؛ دوباره تلاش کنید.');}finally{setBusy(false);}};
+  const run=async(fn:()=>Promise<void>)=>{setBusy(true);setError('');try{await fn();}catch(e:any){const m=String(e?.message||'');setError(m==='local_lock_invalid'?'نام کاربری یا رمز اپلیکیشن اشتباه است.':m==='no_access'?'این حساب دیگر مجوز مدیریت فروشگاه شاهانه را ندارد. با حساب مدیر مجاز وارد شوید.':m==='biometric_not_available'?'قفل بیومتریک روی گوشی تنظیم نشده است.':m==='connection_error'?'قفل اپ درست است، اما ارتباط با وردپرس برقرار نشد. اینترنت و دسترسی REST API را بررسی کنید.':'احراز هویت انجام نشد؛ دوباره تلاش کنید.');}finally{setBusy(false);}};
   return <View style={[styles.page,{backgroundColor:t.bg}]}>
     <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain"/>
     <TextInput value={username} onChangeText={setUsername} autoCapitalize="none" placeholder="نام کاربری اپلیکیشن" placeholderTextColor={t.muted} style={[styles.input,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/>
