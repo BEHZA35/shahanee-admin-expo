@@ -30,6 +30,11 @@
     "ios": {
       "bundleIdentifier": "ir.shahanee.admin",
       "supportsTablet": false
+    },
+    "splash": {
+      "image": "./assets/shahanee-login-splash-final.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#F0FAF9"
     }
   }
 }
