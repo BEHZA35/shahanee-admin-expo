@@ -68,10 +68,10 @@ function Tabs() {
 }
 
 function Root() {
-  const { user, ready, locked, hasSavedSession, connectionIssue } = useAuth();
+  const { user, ready, locked } = useAuth();
   const t = useTheme();
   if (!ready) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg }}><ActivityIndicator color={t.teal} /></View>;
-  return <NavigationContainer key={user ? `authenticated-${user.id}` : 'guest'}>{user ? (locked ? <AppLockScreen /> : <Tabs />) : (hasSavedSession && !connectionIssue ? <AppLockScreen /> : <LoginScreen />)}</NavigationContainer>;
+  return <NavigationContainer key={user ? `authenticated-${user.id}` : 'guest'}>{user ? (locked ? <AppLockScreen /> : <Tabs />) : <LoginScreen />}</NavigationContainer>;
 }
 
 function AppShell() {
