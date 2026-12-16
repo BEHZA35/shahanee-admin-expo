@@ -1,3 +1,4 @@
+import ScreenHeader from '../components/ScreenHeader';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -76,8 +77,7 @@ export default function SettingsScreen(){
   {id:'dark',title:'ذغالی',icon:'moon-outline'}
  ];
  return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content}>
-  <Text style={[s.title,{color:t.text}]}>تنظیمات شاهانه</Text>
-  <Text style={[s.sub,{color:t.muted}]}>ظاهر برنامه، حساب، اتصال فروشگاه و دسترسی مدیران</Text>
+  <ScreenHeader title="تنظیمات شاهانه" subtitle="شخصی‌سازی ظاهر، امنیت، اتصال و مدیران فروشگاه" icon="settings-outline" />
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <View style={s.row}><Ionicons name="person-circle-outline" size={25} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>حساب فعال</Text><Text style={[s.desc,{color:t.muted}]}>{user?.name||'مدیر فروشگاه'} · {user?.roles?.join('، ')||'مدیر'}</Text></View></View>
   </View>
