@@ -6,13 +6,14 @@ import { useAuth } from '../auth';
 
 export default function AppLockScreen() {
   const t = useTheme();
+  const loginBanner = t.bg === '#172326' ? require('../../assets/banner-dark.png') : require('../../assets/banner-light.png');
   const { unlockLocal, unlockBiometric, biometricEnabled, connectionIssue } = useAuth();
   const [username,setUsername]=useState('');
   const [password,setPassword]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const run=async(fn:()=>Promise<void>)=>{setBusy(true);setError('');try{await fn();}catch(e:any){const m=String(e?.message||'');setError(m==='local_lock_invalid'?'نام کاربری یا رمز اپلیکیشن اشتباه است.':m==='no_access'?'این حساب دیگر مجوز مدیریت فروشگاه شاهانه را ندارد. با حساب مدیر مجاز وارد شوید.':m==='biometric_not_available'?'قفل بیومتریک روی گوشی تنظیم نشده است.':m==='connection_error'?'قفل اپ درست است، اما ارتباط با وردپرس برقرار نشد. اینترنت و دسترسی REST API را بررسی کنید.':'احراز هویت انجام نشد؛ دوباره تلاش کنید.');}finally{setBusy(false);}};
-  return <ImageBackground source={require('../../assets/shahanee-login-splash-final.jpg')} resizeMode="cover" blurRadius={8} style={styles.page}>
+  return <ImageBackground source={loginBanner} resizeMode="cover" blurRadius={8} style={styles.page}>
     <View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{backgroundColor:t.bg==='#172326'?'rgba(12,25,28,0.91)':'rgba(18,45,47,0.80)'}]}/>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.logoFrame}><Image source={require('../../assets/app-icon.png')} style={styles.logo} resizeMode="contain"/></View>
