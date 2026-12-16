@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { I18nManager, Text, ActivityIndicator, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
+import * as SecureStore from 'expo-secure-store';
 import { AuthProvider, useAuth } from './src/auth';
 import { ThemeProvider, useTheme, useThemeMode } from './src/theme';
 import DashboardScreen from './src/screens/DashboardScreen';
@@ -22,6 +23,7 @@ I18nManager.forceRTL(false);
 (Text as any).defaultProps = { style: { fontFamily: 'IRANYekanX', includeFontPadding: false, flexShrink: 1 } };
 
 const Tab = createBottomTabNavigator();
+const FONT_KEY = 'shahanee_font_family';
 function Tabs() {
   const t = useTheme();
   return (
@@ -78,10 +80,17 @@ function AppShell() {
 }
 
 export default function App() {
+  const [fontChoice, setFontChoice] = useState<'yekan' | 'shabnam' | 'iransans' | null>(null);
+  useEffect(() => {
+    SecureStore.getItemAsync(FONT_KEY).then(value => {
+      setFontChoice(value === 'shabnam' || value === 'iransans' ? value : 'yekan');
+    }).catch(() => setFontChoice('yekan'));
+  }, []);
   const [loaded, fontError] = useFonts({
-    IRANYekanX: require('./assets/fonts/IRANYekanX-Regular.ttf'),
-    'IRANYekanX-Bold': require('./assets/fonts/IRANYekanX-Bold.ttf'),
+    IRANYekanX: fontChoice === 'shabnam' ? require('./assets/fonts/Shabnam.ttf') : fontChoice === 'iransans' ? require('./assets/fonts/irsans.ttf') : require('./assets/fonts/IRANYekanX-Regular.ttf'),
+    'IRANYekanX-Bold': fontChoice === 'shabnam' ? require('./assets/fonts/Shabnam-Bold.ttf') : fontChoice === 'iransans' ? require('./assets/fonts/irsansb.ttf') : require('./assets/fonts/IRANYekanX-Bold.ttf'),
   });
+  if (fontChoice === null) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8F6F1' }}><ActivityIndicator size="large" color="#159F9B" /><Text style={{ marginTop: 14, color: '#263438' }}>در حال آماده‌سازی شاهانه…</Text></View>;
   if (!loaded && !fontError) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8F6F1' }}><ActivityIndicator size="large" color="#159F9B" /><Text style={{ marginTop: 14, color: '#263438' }}>در حال آماده‌سازی شاهانه…</Text></View>;
   return <ThemeProvider><AuthProvider><AppShell /></AuthProvider></ThemeProvider>;
 }
