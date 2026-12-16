@@ -354,13 +354,24 @@ export async function fetchProfitSummary(days = 30) {
   return { days, orders: paid.length, sales, cogs, tax, shippingCollected, refunds, contribution: sales - cogs - tax - refunds, missingCostLines, currency: paid[0]?.currency || 'IRT', note: 'این عدد قبل از کسر هزینه واقعی پست/پیک، بسته‌بندی، کارمزد درگاه و سایر هزینه‌های عملیاتی است. بهای تنوع‌ها جداگانه بررسی نشده و خطوط فاقد بهای خرید از محاسبه بهای تمام‌شده کنار گذاشته شده‌اند.' };
 }
 
+export type WcCustomerAddress = {
+  first_name?: string; last_name?: string; company?: string; address_1?: string;
+  address_2?: string; city?: string; state?: string; postcode?: string;
+  country?: string; email?: string; phone?: string;
+};
 export type WcCustomer = {
   id: number; first_name: string; last_name: string; email: string; username: string;
   date_created: string; orders_count: number; total_spent: string;
-  billing?: { phone?: string };
+  billing?: WcCustomerAddress;
+  shipping?: WcCustomerAddress;
 };
 export async function fetchCustomers(page = 1, search = '') {
   return request<WcCustomer[]>('/wc/v3/customers', { per_page: 30, page, orderby: 'date', order: 'desc', ...(search ? { search } : {}) });
+}
+export async function fetchCustomerOrders(customerId: number) {
+  return request<WcOrderFull[]>('/wc/v3/orders', {
+    per_page: 50, page: 1, customer: customerId, orderby: 'date', order: 'desc',
+  });
 }
 
 export async function fetchOrders(page = 1, status = '', search = '') {
