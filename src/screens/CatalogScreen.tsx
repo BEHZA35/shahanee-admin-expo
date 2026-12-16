@@ -1,3 +1,4 @@
+import ScreenHeader from '../components/ScreenHeader';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,19 +12,19 @@ const normalizeDigits = (value: string) => value.replace(/[۰-۹]/g, d => String
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 16, paddingBottom: 110 },
-  heading: { fontSize: 22, lineHeight: 34, marginBottom: 4, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', flexShrink: 1 },
+  content: { padding: 18, paddingTop: 17, paddingBottom: 120 },
+  heading: { fontSize: 23, lineHeight: 36, marginBottom: 4, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', flexShrink: 1 },
   sub: { fontSize: 12, marginBottom: 16, textAlign: 'right' },
   switch: { flexDirection: 'row-reverse', padding: 4, borderRadius: 16, marginBottom: 16 },
   switchBtn: { flex: 1, borderRadius: 12, paddingVertical: 11, alignItems: 'center' },
-  search: { borderWidth: 1, borderRadius: 17, paddingHorizontal: 15, paddingVertical: 13, textAlign: 'right', marginBottom: 13, fontFamily: 'IRANYekanX' },
+  search: { borderWidth: 1, borderRadius: 17, paddingHorizontal: 15, paddingVertical: 12, minHeight: 48, textAlign: 'right', textAlignVertical: 'center', includeFontPadding: false, marginBottom: 13, fontFamily: 'IRANYekanX' },
   action: { borderRadius: 14, paddingVertical: 13, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, marginBottom: 14 },
-  row: { borderWidth: 1, borderRadius: 21, padding: 15, marginBottom: 12, flexDirection: 'row-reverse', alignItems: 'center', elevation: 2, shadowColor: '#8A735E', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  row: { borderWidth: 1, borderRadius: 22, padding: 16, marginBottom: 12, flexDirection: 'row-reverse', alignItems: 'center', elevation: 2, shadowColor: '#27413E', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
   rowTitle: { fontSize: 14, lineHeight: 25, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', flexShrink: 1 },
   rowMeta: { fontSize: 11, lineHeight: 21, textAlign: 'right', marginTop: 4, flexShrink: 1 },
   fieldLabel: { fontSize: 12, lineHeight: 21, textAlign: 'right', marginBottom: 6, marginTop: 10, flexShrink: 1 },
-  field: { borderWidth: 1, borderRadius: 12, padding: 12, textAlign: 'right', fontFamily: 'IRANYekanX', minHeight: 46 },
-  formCard: { borderWidth: 1, borderRadius: 22, padding: 17, marginTop: 4, elevation: 2, shadowColor: '#8A735E', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  field: { borderWidth: 1, borderRadius: 12, padding: 12, textAlign: 'right', textAlignVertical: 'center', includeFontPadding: false, fontFamily: 'IRANYekanX', minHeight: 48 },
+  formCard: { borderWidth: 1, borderRadius: 24, padding: 18, marginTop: 4, elevation: 2, shadowColor: '#27413E', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
   inline: { flexDirection: 'row-reverse', gap: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1 },
   empty: { alignItems: 'center', padding: 28 },
@@ -222,8 +223,7 @@ export default function CatalogScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: t.bg }]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.heading, { color: t.text }]}>مدیریت کاتالوگ</Text>
-        <Text style={[styles.sub, { color: t.muted }]}>محصولات، دسته‌بندی‌ها و موجودی فروشگاه شاهانه</Text>
+        <ScreenHeader title="مدیریت کاتالوگ" subtitle="محصولات، دسته‌بندی‌ها و موجودی فروشگاه شاهانه" icon="cube-outline" />
         <View style={[styles.switch, { backgroundColor: t.border }]}>
           {(['products', 'categories'] as Mode[]).map(m => (
             <Pressable key={m} onPress={() => { setMode(m); resetForm(); }} style={[styles.switchBtn, mode === m && { backgroundColor: t.card, elevation: 2 }]}>

@@ -1,3 +1,4 @@
+import ScreenHeader from '../components/ScreenHeader';
 import React,{useCallback,useEffect,useState} from 'react';
 import {ActivityIndicator,Alert,Linking,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
@@ -6,12 +7,12 @@ import {fetchCustomers,fetchCustomerOrders,WcCustomer,WcOrderFull} from '../lib/
 import {faDate,faGroup,faNum} from '../lib/format';
 
 const s=StyleSheet.create({
- page:{flex:1},content:{padding:16,paddingBottom:110},
- title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
+ page:{flex:1},content:{padding:18,paddingTop:17,paddingBottom:120},
+ title:{fontSize:23,lineHeight:36,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:15},
- searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:14},
- field:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,textAlign:'right',fontFamily:'IRANYekanX',fontSize:12},
- card:{borderWidth:1,borderRadius:21,padding:16,marginBottom:12,elevation:2,shadowColor:'#8A735E',shadowOpacity:0.06,shadowRadius:10,shadowOffset:{width:0,height:4}},
+ searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:16,marginTop:5},
+ field:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,minHeight:52,textAlign:'right',textAlignVertical:'center',includeFontPadding:false,fontFamily:'IRANYekanX',fontSize:12},
+ card:{borderWidth:1,borderRadius:22,padding:17,marginBottom:12,elevation:2,shadowColor:'#27413E',shadowOpacity:0.05,shadowRadius:12,shadowOffset:{width:0,height:4}},
  row:{flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between'},
  name:{fontSize:13,lineHeight:23,fontFamily:'IRANYekanX-Bold',textAlign:'right',flexShrink:1},
  meta:{fontSize:10,lineHeight:19,textAlign:'right',marginTop:5,flexShrink:1},
@@ -73,8 +74,7 @@ export default function CustomersScreen(){
   </View>):<Text style={{color:t.muted,textAlign:'center',marginTop:16}}>برای این مشتری سفارشی ثبت نشده است.</Text>}
  </ScrollView></View>;
  return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content}>
-  <Text style={[s.title,{color:t.text}]}>مدیریت مشتریان</Text>
-  <Text style={[s.sub,{color:t.muted}]}>جست‌وجو، پرونده مشتری و سوابق خرید</Text>
+  <ScreenHeader title="مدیریت مشتریان" subtitle="پرونده خریداران، اطلاعات تماس و سوابق خرید" icon="people-outline" />
   <View style={s.searchRow}><TextInput value={search} onChangeText={setSearch} onSubmitEditing={()=>{setApplied(search.trim());setPage(1);}} returnKeyType="search" placeholder="نام، ایمیل یا نام کاربری..." placeholderTextColor={t.muted} style={[s.field,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/><Pressable onPress={()=>{setApplied(search.trim());setPage(1);}} style={{width:46,borderRadius:12,backgroundColor:t.teal,alignItems:'center',justifyContent:'center'}}><Ionicons name="search" size={19} color="#fff"/></Pressable></View>
   {loading?<ActivityIndicator color={t.teal} style={{marginTop:30}}/>:items.length?items.map(u=><Pressable key={u.id} onPress={()=>openCustomer(u)} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <View style={s.row}><View style={{flex:1}}><Text style={[s.name,{color:t.text}]}>{fullName(u)}</Text><Text style={[s.meta,{color:t.muted}]}>{u.email||'ایمیل ثبت نشده'} · {u.billing?.phone||'تلفن ثبت نشده'}</Text></View><Ionicons name="chevron-back" size={18} color={t.teal}/></View>

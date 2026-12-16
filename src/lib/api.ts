@@ -172,7 +172,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
     request<WcProduct[]>('/wc/v3/products', { per_page: 1, status: 'publish' }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1 }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1, after: new Date(last30From).toISOString() }),
-    request<{ id:number; first_name:string; last_name:string; email:string; orders_count:number; total_spent:string }[]>('/wc/v3/customers', { per_page: 5, orderby: 'registered_date', order: 'desc' }),
+    request<{ id:number; first_name:string; last_name:string; email:string; orders_count:number; total_spent:string }[]>('/wc/v3/customers', { per_page: 5, orderby: 'date', order: 'desc' }),
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'pending' }),
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'processing' }),
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'on-hold' }),
@@ -309,7 +309,7 @@ export async function fetchProducts(
   return request<WcProduct[]>('/wc/v3/products', {
     per_page: 30,
     page,
-    orderby: 'registered_date',
+    orderby: 'date',
     order: 'desc',
     ...(search ? { search } : {}),
     ...(filters.status ? { status: filters.status === 'all' ? 'any' : filters.status } : {}),
