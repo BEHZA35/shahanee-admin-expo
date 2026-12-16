@@ -11,7 +11,7 @@ const s=StyleSheet.create({
  title:{fontSize:23,lineHeight:36,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:16},
  filters:{flexDirection:'row-reverse',flexWrap:'wrap',gap:7,marginBottom:14,justifyContent:'flex-start'},
- filter:{paddingVertical:10,paddingHorizontal:9,borderRadius:15,borderWidth:1,flexGrow:1,flexBasis:'21%',minWidth:76,minHeight:44,alignItems:'center',justifyContent:'center'},
+ filter:{paddingVertical:9,paddingHorizontal:7,borderRadius:15,borderWidth:1,flexGrow:1,flexBasis:'22%',minWidth:78,minHeight:56,alignItems:'center',justifyContent:'center'},
  searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:15,marginTop:5},
  search:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,minHeight:52,textAlign:'right',textAlignVertical:'center',includeFontPadding:false,fontFamily:'IRANYekanX',fontSize:12},
  card:{borderWidth:1,borderRadius:22,padding:17,marginBottom:12,elevation:2,shadowColor:'#27413E',shadowOpacity:0.05,shadowRadius:12,shadowOffset:{width:0,height:4}},
@@ -104,7 +104,7 @@ export default function OrdersScreen(){
    <TextInput value={search} onChangeText={setSearch} onSubmitEditing={applySearch} returnKeyType="search" placeholder="شماره سفارش یا عبارت جست‌وجو..." placeholderTextColor={t.muted} style={[s.search,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/>
    <Pressable onPress={applySearch} style={{backgroundColor:t.teal,borderRadius:12,width:46,alignItems:'center',justifyContent:'center'}}><Ionicons name="search" size={19} color="#fff"/></Pressable>
   </View>
-  <View style={s.filters}>{filters.map(f=><Pressable key={f.id} onPress={()=>selectFilter(f.id)} style={[s.filter,{borderColor:t.border,backgroundColor:filter===f.id?t.teal:t.card}]}><Text style={{color:filter===f.id?'#fff':t.text,fontSize:11,textAlign:'center',lineHeight:18,flexShrink:1,flexWrap:'wrap',includeFontPadding:false}}>{f.label}</Text></Pressable>)}</View>
+  <View style={s.filters}>{filters.map(f=><Pressable key={f.id} onPress={()=>selectFilter(f.id)} style={[s.filter,{borderColor:t.border,backgroundColor:filter===f.id?t.teal:t.card}]}><Text style={{color:filter===f.id?'#fff':t.text,fontSize:10,textAlign:'center',lineHeight:20,width:'100%',flexShrink:1,flexWrap:'wrap',includeFontPadding:false}}>{f.label}</Text></Pressable>)}</View>
   {loading?<ActivityIndicator color={t.teal} style={{marginTop:30}}/>:items.length?items.map(o=><View key={o.id} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <Pressable onPress={()=>details(o)}>
     <View style={s.row}><View style={{flex:1}}><Text style={[s.name,{color:t.text}]}>سفارش #{faNum(o.id)}</Text><Text style={[s.meta,{color:t.muted}]}>{o.billing?.first_name||''} {o.billing?.last_name||''} · {faDate(o.date_created)}</Text></View><Text style={{color:t.teal,fontFamily:'IRANYekanX-Bold'}}>{faGroup(Number(o.total))} {currencyLabel(o.currency)}</Text></View>

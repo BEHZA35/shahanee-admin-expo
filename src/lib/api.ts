@@ -64,7 +64,7 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}) {
   }
 }
 
-async function request<T>(path: string, query: Record<string, string | number> = {}) {
+async function request<T>(path: string, query: Record<string, string | number | boolean> = {}) {
   if (!creds) throw new Error('not_logged_in');
 
   const qs = Object.entries(query)
@@ -83,6 +83,7 @@ async function request<T>(path: string, query: Record<string, string | number> =
     try {
       const body = await res.json();
       code = body?.code ? ` (${body.code})` : '';
+      if (body?.message) code += `: ${String(body.message)}`;
     } catch {}
     throw new Error(`HTTP ${res.status}${code}`);
   }
@@ -172,7 +173,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
     request<WcProduct[]>('/wc/v3/products', { per_page: 1, status: 'publish' }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1 }),
     request<unknown[]>('/wc/v3/customers', { per_page: 1, after: new Date(last30From).toISOString() }),
-    request<{ id:number; first_name:string; last_name:string; email:string; orders_count:number; total_spent:string }[]>('/wc/v3/customers', { per_page: 5, orderby: 'date', order: 'desc' }),
+    request<{ id:number; first_name:string; last_name:string; email:string; orders_count:number; total_spent:string }[]>('/wc/v3/customers', { per_page: 5, orderby: 'registered_date', order: 'desc' }),
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'pending' }),
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'processing' }),
     request<WcOrder[]>('/wc/v3/orders', { per_page: 1, status: 'on-hold' }),
@@ -312,13 +313,13 @@ export async function fetchProducts(
     orderby: 'date',
     order: 'desc',
     ...(search ? { search } : {}),
-    ...(filters.status ? { status: filters.status === 'all' ? 'any' : filters.status } : {}),
+    ...(filters.status && filters.status !== 'all' ? { status: filters.status } : {}),
     ...(filters.stockStatus && filters.stockStatus !== 'all' ? { stock_status: filters.stockStatus } : {}),
   });
 }
 
 export async function fetchCategories(page = 1) {
-  return request<WcCategory[]>('/wc/v3/products/categories', { per_page: 100, page, hide_empty: 'false', orderby: 'name', order: 'asc' });
+  return request<WcCategory[]>('/wc/v3/products/categories', { per_page: 100, page, hide_empty: false, orderby: 'name', order: 'asc' });
 }
 
 export async function saveProduct(input: {
@@ -405,7 +406,7 @@ export type WcCustomer = {
   shipping?: WcCustomerAddress;
 };
 export async function fetchCustomers(page = 1, search = '') {
-  return request<WcCustomer[]>('/wc/v3/customers', { per_page: 30, page, orderby: 'date', order: 'desc', ...(search ? { search } : {}) });
+  return request<WcCustomer[]>('/wc/v3/customers', { per_page: 30, page, orderby: 'registered_date', order: 'desc', ...(search ? { search } : {}) });
 }
 export async function fetchCustomerOrders(customerId: number) {
   return request<WcOrderFull[]>('/wc/v3/orders', {

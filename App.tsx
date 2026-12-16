@@ -39,6 +39,7 @@ function Tabs() {
           height: 70, paddingTop: 9, paddingBottom: 8,
           borderRadius: 23, backgroundColor: t.tabBar,
           borderTopWidth: 0, borderWidth: 1, borderColor: t.border,
+          flexDirection: 'row-reverse',
           elevation: 13, shadowColor: '#344C48', shadowOpacity: 0.11,
           shadowRadius: 17, shadowOffset: { width: 0, height: 6 },
           direction: 'rtl',
