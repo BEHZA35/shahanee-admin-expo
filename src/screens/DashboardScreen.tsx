@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppState, Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+import * as Notifications from 'expo-notifications';
 import {
   View, Text, ScrollView, Image, Pressable, StyleSheet,
   RefreshControl, ActivityIndicator,
@@ -8,7 +11,7 @@ import Svg, { Path, Circle, Line } from 'react-native-svg';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../auth';
 import { useTheme, Palette, useThemeMode } from '../theme';
-import { fetchDashboard, DashboardData } from '../lib/api';
+import { fetchDashboard, fetchOrders, DashboardData } from '../lib/api';
 import { faNum, faGroup, faToman, pctText, currencyLabel } from '../lib/format';
 
 const stylesFor = (t: Palette) => StyleSheet.create({
@@ -97,6 +100,69 @@ export default function DashboardScreen() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setInterval> | undefined;
+
+    const setup = async () => {
+      try {
+        if (Platform.OS === 'android') {
+          await Notifications.setNotificationChannelAsync('orders', {
+            name: 'سفارش‌های شاهانه',
+            importance: Notifications.AndroidImportance.HIGH,
+            vibrationPattern: [0, 250, 150, 250],
+          });
+        }
+
+        const permission = await Notifications.getPermissionsAsync();
+        const granted = permission.granted || (await Notifications.requestPermissionsAsync()).granted;
+        if (!granted || !active) return;
+
+        const latest = await fetchOrders(1, '');
+        const newestId = latest.data[0]?.id;
+        const stored = await SecureStore.getItemAsync('shahanee_last_notified_order');
+        if (newestId && !stored) {
+          await SecureStore.setItemAsync('shahanee_last_notified_order', String(newestId));
+        }
+
+        const check = async () => {
+          if (!active || AppState.currentState !== 'active') return;
+          try {
+            const result = await fetchOrders(1, '');
+            const newest = result.data[0];
+            const previous = Number(await SecureStore.getItemAsync('shahanee_last_notified_order') || 0);
+            if (newest?.id && previous && newest.id > previous) {
+              await Notifications.scheduleNotificationAsync({
+                content: {
+                  title: 'سفارش جدید شاهانه',
+                  body: `سفارش شماره ${newest.id} ثبت شده است.`,
+                  data: { orderId: newest.id },
+                  sound: 'default',
+                },
+                trigger: null,
+              });
+            }
+            if (newest?.id && newest.id > previous) {
+              await SecureStore.setItemAsync('shahanee_last_notified_order', String(newest.id));
+            }
+          } catch {
+            // خطای اعلان نباید داشبورد را مختل کند.
+          }
+        };
+
+        timer = setInterval(check, 60000);
+      } catch {
+        // اعلان‌ها اختیاری‌اند و خطای آن‌ها مانع استفاده از برنامه نیست.
+      }
+    };
+
+    setup();
+    return () => {
+      active = false;
+      if (timer) clearInterval(timer);
+    };
+  }, []);
 
   const stats = [
     { label: 'فروش سال جاری', value: data ? faGroup(data.revenue) : '—', icon: 'wallet-outline' as const, color: t.orange, delta: data?.revenueDelta },
