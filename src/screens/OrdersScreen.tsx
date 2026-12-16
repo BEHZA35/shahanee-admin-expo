@@ -6,14 +6,14 @@ import { faDate, faGroup, faNum, currencyLabel } from '../lib/format';
 import { fetchOrders, updateOrderStatus, updateOrderTracking, fetchOrderRefunds, createOrderRefund, fetchOrderNotes, createOrderNote, getOrderTrackingCode, normalizePostTrackingCode, WcOrderFull } from '../lib/api';
 
 const s=StyleSheet.create({
- page:{flex:1},content:{padding:16,paddingBottom:110},
- title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
+ page:{flex:1},content:{padding:18,paddingTop:17,paddingBottom:120},
+ title:{fontSize:23,lineHeight:36,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:16},
  filters:{flexDirection:'row-reverse',flexWrap:'wrap',gap:7,marginBottom:14,justifyContent:'flex-start'},
  filter:{paddingVertical:10,paddingHorizontal:9,borderRadius:15,borderWidth:1,flexGrow:1,flexBasis:'21%',minWidth:76,minHeight:44,alignItems:'center',justifyContent:'center'},
- searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:13},
- search:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,minHeight:48,textAlign:'right',textAlignVertical:'center',includeFontPadding:false,fontFamily:'IRANYekanX',fontSize:12},
- card:{borderWidth:1,borderRadius:21,padding:16,marginBottom:12,elevation:2,shadowColor:'#8A735E',shadowOpacity:0.06,shadowRadius:10,shadowOffset:{width:0,height:4}},
+ searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:15,marginTop:5},
+ search:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,minHeight:52,textAlign:'right',textAlignVertical:'center',includeFontPadding:false,fontFamily:'IRANYekanX',fontSize:12},
+ card:{borderWidth:1,borderRadius:22,padding:17,marginBottom:12,elevation:2,shadowColor:'#27413E',shadowOpacity:0.05,shadowRadius:12,shadowOffset:{width:0,height:4}},
  row:{flexDirection:'row-reverse',justifyContent:'space-between',alignItems:'center'},
  name:{fontSize:14,lineHeight:25,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  meta:{fontSize:11,lineHeight:21,textAlign:'right',marginTop:5,flexShrink:1},
