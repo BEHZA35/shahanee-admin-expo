@@ -12,7 +12,7 @@ const s=StyleSheet.create({
  filters:{flexDirection:'row-reverse',flexWrap:'wrap',gap:7,marginBottom:14,justifyContent:'flex-start'},
  filter:{paddingVertical:10,paddingHorizontal:9,borderRadius:15,borderWidth:1,flexGrow:1,flexBasis:'21%',minWidth:76,minHeight:44,alignItems:'center',justifyContent:'center'},
  searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:13},
- search:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,textAlign:'right',fontFamily:'IRANYekanX',fontSize:12},
+ search:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,minHeight:48,textAlign:'right',textAlignVertical:'center',includeFontPadding:false,fontFamily:'IRANYekanX',fontSize:12},
  card:{borderWidth:1,borderRadius:21,padding:16,marginBottom:12,elevation:2,shadowColor:'#8A735E',shadowOpacity:0.06,shadowRadius:10,shadowOffset:{width:0,height:4}},
  row:{flexDirection:'row-reverse',justifyContent:'space-between',alignItems:'center'},
  name:{fontSize:14,lineHeight:25,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
