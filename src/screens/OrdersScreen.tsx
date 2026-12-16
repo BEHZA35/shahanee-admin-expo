@@ -4,7 +4,7 @@ import { ActivityIndicator, Alert, Linking, Modal, Pressable, ScrollView, Share,
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme';
 import { faDate, faGroup, faNum, currencyLabel } from '../lib/format';
-import { fetchOrders, updateOrderStatus, updateOrderTracking, fetchOrderRefunds, createOrderRefund, fetchOrderNotes, createOrderNote, getOrderTrackingCode, normalizePostTrackingCode, WcOrderFull, WcOrderNote } from '../lib/api';
+import { fetchOrders, updateOrderStatus, updateOrderTracking, fetchOrderRefunds, createOrderRefund, fetchOrderNotes, createOrderNote, getOrderTrackingCode, normalizePostTrackingCode, WcOrderFull } from '../lib/api';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:18,paddingTop:17,paddingBottom:120},
@@ -42,10 +42,6 @@ export default function OrdersScreen(){
  const [refundReason,setRefundReason]=useState('');
  const [savingRefund,setSavingRefund]=useState(false);
  const [noteOrder,setNoteOrder]=useState<number|null>(null);
- const [detailOrder,setDetailOrder]=useState<WcOrderFull|null>(null);
- const [notesOrderView,setNotesOrderView]=useState<number|null>(null);
- const [orderNotes,setOrderNotes]=useState<WcOrderNote[]>([]);
- const [notesLoading,setNotesLoading]=useState(false);
  const [noteText,setNoteText]=useState('');
  const [savingNote,setSavingNote]=useState(false);
  const load=useCallback(async()=>{
@@ -96,13 +92,13 @@ export default function OrdersScreen(){
   finally{setSavingNote(false);}
  };
  const showNotes=async(id:number)=>{
-  setNotesOrderView(id);setOrderNotes([]);setNotesLoading(true);
-  try{const r=await fetchOrderNotes(id);setOrderNotes(r.data);}
-  catch(e:any){setNotesOrderView(null);Alert.alert('دریافت یادداشت‌ها ناموفق بود',String(e?.message||''));}
-  finally{setNotesLoading(false);}
+  try{const r=await fetchOrderNotes(id);Alert.alert('یادداشت‌های سفارش #'+id,r.data.length?r.data.map(x=>`${x.customer_note?'یادداشت مشتری':'یادداشت داخلی'} · ${faDate(x.date_created)}\\n${x.note}`).join('\\n\\n'):'برای این سفارش یادداشتی ثبت نشده است.');}
+  catch(e:any){Alert.alert('دریافت یادداشت‌ها ناموفق بود',String(e?.message||''));}
  };
  const address=(a:any)=>[a?.address_1,a?.address_2,a?.city,a?.state,a?.postcode,a?.country].filter(Boolean).join('، ')||'ثبت نشده';
- const details=(o:WcOrderFull)=>setDetailOrder(o);
+ const details=(o:WcOrderFull)=>Alert.alert('جزئیات سفارش #'+o.id,
+  `مشتری: ${o.billing?.first_name||''} ${o.billing?.last_name||''}\\nتلفن: ${o.billing?.phone||'—'}\\nایمیل: ${o.billing?.email||'—'}\\n\\nنشانی صورتحساب:\\n${address(o.billing)}\\n\\nنشانی ارسال:\\n${address(o.shipping||o.billing)}\\n\\nروش پرداخت: ${o.payment_method_title||'—'}\\nروش ارسال: ${o.shipping_lines?.map(x=>x.method_title).filter(Boolean).join('، ')||'—'}\\nهزینه ارسال: ${faGroup((o.shipping_lines||[]).reduce((n,x)=>n+Number(x.total||0),0))}\\nتاریخ: ${faDate(o.date_created)}\\n\\nاقلام:\\n${(o.line_items||[]).map(x=>`${x.name} × ${x.quantity} — ${faGroup(Number(x.total))}`).join('\\n')||'بدون قلم'}`);
+
  return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content}>
   <ScreenHeader title="مدیریت سفارش‌ها" subtitle="پیگیری، وضعیت پرداخت، مرسوله و جزئیات سفارش‌ها" icon="receipt-outline" />
   <View style={s.searchRow}>
@@ -170,51 +166,5 @@ export default function OrdersScreen(){
     </View>
    </View>
   </Modal>
-   <Modal visible={!!detailOrder} transparent animationType="fade" onRequestClose={()=>setDetailOrder(null)}>
-    <View style={{flex:1,backgroundColor:'rgba(0,0,0,0.58)',justifyContent:'center',padding:16}}>
-     <View style={{maxHeight:'88%',backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:20,overflow:'hidden'}}>
-      <View style={{padding:16,borderBottomWidth:1,borderBottomColor:t.border,flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between'}}>
-       <Text style={{color:t.text,fontFamily:'IRANYekanX-Bold',fontSize:15,flex:1,textAlign:'right'}}>جزئیات سفارش #{detailOrder?faNum(detailOrder.id):''}</Text>
-       <Pressable onPress={()=>setDetailOrder(null)} hitSlop={10}><Ionicons name="close-circle" size={25} color={t.muted}/></Pressable>
-      </View>
-      {detailOrder&&<ScrollView contentContainerStyle={{padding:16}} showsVerticalScrollIndicator>
-       {[
-        ['مشتری',[detailOrder.billing?.first_name,detailOrder.billing?.last_name].filter(Boolean).join(' ')||'—'],
-        ['تلفن',detailOrder.billing?.phone||'—'],['ایمیل',detailOrder.billing?.email||'—'],
-        ['نشانی صورتحساب',address(detailOrder.billing)],['نشانی ارسال',address(detailOrder.shipping||detailOrder.billing)],
-        ['روش پرداخت',detailOrder.payment_method_title||'—'],
-        ['روش ارسال',detailOrder.shipping_lines?.map(x=>x.method_title).filter(Boolean).join('، ')||'—'],
-        ['هزینه ارسال',faGroup((detailOrder.shipping_lines||[]).reduce((n,x)=>n+Number(x.total||0),0))],
-        ['تاریخ',faDate(detailOrder.date_created)],
-       ].map(([label,value])=><View key={String(label)} style={{marginBottom:12}}>
-        <Text style={{color:t.muted,fontSize:10,textAlign:'right',marginBottom:3}}>{label}</Text>
-        <Text style={{color:t.text,fontSize:12,lineHeight:23,textAlign:'right',flexWrap:'wrap'}}>{value}</Text>
-       </View>)}
-       <Text style={{color:t.text,fontFamily:'IRANYekanX-Bold',fontSize:13,textAlign:'right',marginTop:8,marginBottom:8}}>اقلام سفارش</Text>
-       {(detailOrder.line_items||[]).length?detailOrder.line_items.map(line=><View key={line.id} style={{paddingVertical:10,borderBottomWidth:1,borderBottomColor:t.border}}>
-        <Text style={{color:t.text,fontSize:12,lineHeight:23,textAlign:'right',flexWrap:'wrap'}}>{line.name}</Text>
-        <Text style={{color:t.muted,fontSize:10,textAlign:'right',marginTop:4}}>{faNum(line.quantity)} عدد · {faGroup(Number(line.total))}</Text>
-       </View>):<Text style={{color:t.muted,textAlign:'right'}}>بدون قلم</Text>}
-       <Text style={{color:t.teal,fontFamily:'IRANYekanX-Bold',fontSize:13,textAlign:'right',marginTop:14}}>مبلغ کل: {faGroup(Number(detailOrder.total))} {currencyLabel(detailOrder.currency)}</Text>
-      </ScrollView>}
-     </View>
-    </View>
-   </Modal>
-   <Modal visible={notesOrderView!==null} transparent animationType="fade" onRequestClose={()=>setNotesOrderView(null)}>
-    <View style={{flex:1,backgroundColor:'rgba(0,0,0,0.58)',justifyContent:'center',padding:16}}>
-     <View style={{maxHeight:'88%',backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:20,overflow:'hidden'}}>
-      <View style={{padding:16,borderBottomWidth:1,borderBottomColor:t.border,flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between'}}>
-       <Text style={{color:t.text,fontFamily:'IRANYekanX-Bold',fontSize:15,flex:1,textAlign:'right'}}>یادداشت‌های سفارش #{notesOrderView?faNum(notesOrderView):''}</Text>
-       <Pressable onPress={()=>setNotesOrderView(null)} hitSlop={10}><Ionicons name="close-circle" size={25} color={t.muted}/></Pressable>
-      </View>
-      {notesLoading?<ActivityIndicator color={t.teal} style={{margin:28}}/>:<ScrollView contentContainerStyle={{padding:16}}>
-       {orderNotes.length?orderNotes.map(note=><View key={note.id} style={{paddingVertical:12,borderBottomWidth:1,borderBottomColor:t.border}}>
-        <Text style={{color:t.teal,fontFamily:'IRANYekanX-Bold',fontSize:11,textAlign:'right'}}>{note.customer_note?'یادداشت مشتری':'یادداشت داخلی'} · {faDate(note.date_created)}</Text>
-        <Text style={{color:t.text,fontSize:12,lineHeight:24,textAlign:'right',marginTop:6,flexWrap:'wrap'}}>{note.note}</Text>
-       </View>):<Text style={{color:t.muted,textAlign:'center',padding:20}}>برای این سفارش یادداشتی ثبت نشده است.</Text>}
-      </ScrollView>}
-     </View>
-    </View>
-   </Modal>
 </View>;
 }
