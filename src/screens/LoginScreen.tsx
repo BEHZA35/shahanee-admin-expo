@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  View, Text, TextInput, Pressable, Image, ImageBackground, ActivityIndicator,
+  View, Text, TextInput, Pressable, Image, ActivityIndicator,
   StyleSheet, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,16 +9,15 @@ import { useAuth } from '../auth';
 
 const makeStyles = (t: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: t.bg },
-  backdrop: { flex: 1 },
-  shade: { ...StyleSheet.absoluteFillObject, backgroundColor: t.bg === '#172326' ? 'rgba(12,25,28,0.90)' : 'rgba(18,45,47,0.78)' },
-  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 22, paddingVertical: 28 },
-  topLine: { alignItems: 'center', marginBottom: 22 },
+  backdrop: { flex: 1, backgroundColor: t.bg },
+  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 22, paddingTop: 34, paddingBottom: 28 },
+  topLine: { alignItems: 'center', marginBottom: 24 },
   logoWrap: { width: 104, height: 104, borderRadius: 30, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', alignItems: 'center', justifyContent: 'center', marginBottom: 14, elevation: 12, shadowColor: '#071E20', shadowOpacity: 0.24, shadowRadius: 20, shadowOffset: { width: 0, height: 9 } },
   logo: { width: 88, height: 88 },
-  eyebrow: { color: '#B9E8E4', fontSize: 10, letterSpacing: 2, fontFamily: 'IRANYekanX-Bold', marginBottom: 7 },
-  title: { color: '#FFFFFF', fontSize: 23, textAlign: 'center', fontFamily: 'IRANYekanX-Bold' },
-  subtitle: { color: 'rgba(255,255,255,0.78)', fontSize: 11, textAlign: 'center', marginTop: 8, lineHeight: 21 },
-  panel: { backgroundColor: t.bg === '#172326' ? 'rgba(31,49,52,0.96)' : 'rgba(255,255,255,0.96)', borderRadius: 27, padding: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.46)', elevation: 15, shadowColor: '#061B1D', shadowOpacity: 0.2, shadowRadius: 24, shadowOffset: { width: 0, height: 10 } },
+  eyebrow: { color: t.teal, fontSize: 10, letterSpacing: 2, fontFamily: 'IRANYekanX-Bold', marginBottom: 7 },
+  title: { color: t.text, fontSize: 23, textAlign: 'center', fontFamily: 'IRANYekanX-Bold' },
+  subtitle: { color: t.muted, fontSize: 11, textAlign: 'center', marginTop: 8, lineHeight: 21 },
+  panel: { backgroundColor: t.card, borderRadius: 25, padding: 20, borderWidth: 1, borderColor: t.border, elevation: 15, shadowColor: '#061B1D', shadowOpacity: 0.2, shadowRadius: 24, shadowOffset: { width: 0, height: 10 } },
   panelHead: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   panelTitle: { color: t.text, fontSize: 15, textAlign: 'right', fontFamily: 'IRANYekanX-Bold' },
   secureMark: { width: 36, height: 36, borderRadius: 12, backgroundColor: t.teal + '18', alignItems: 'center', justifyContent: 'center' },
@@ -28,7 +27,7 @@ const makeStyles = (t: Palette) => StyleSheet.create({
   buttonText: { color: '#FFFFFF', fontSize: 14, fontFamily: 'IRANYekanX-Bold' },
   error: { color: '#C6534A', textAlign: 'center', fontSize: 11, lineHeight: 20, marginBottom: 12, backgroundColor: '#C6534A12', padding: 10, borderRadius: 12 },
   hint: { color: t.muted, fontSize: 10, textAlign: 'center', lineHeight: 19, marginTop: 14 },
-  footer: { color: 'rgba(255,255,255,0.68)', fontSize: 9, textAlign: 'center', marginTop: 22, letterSpacing: 1 },
+  footer: { color: t.muted, fontSize: 9, textAlign: 'center', marginTop: 22, letterSpacing: 1 },
   divider: { height: 1, backgroundColor: t.border, marginTop: 17, marginBottom: 3 },
 });
 
@@ -43,7 +42,6 @@ function loginErrorMessage(message: string) {
 
 export default function LoginScreen() {
   const t = useTheme();
-  const loginBanner = t.bg === '#172326' ? require('../../assets/banner-dark.png') : require('../../assets/banner-light.png');
   const s = useMemo(() => makeStyles(t), [t]);
   const { signIn, connectionIssue } = useAuth();
   const [site, setSite] = useState('https://shahanee.com');
@@ -70,8 +68,7 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ImageBackground source={loginBanner} resizeMode="cover" style={s.backdrop} blurRadius={7}>
-        <View pointerEvents="none" style={s.shade} />
+      <View style={s.backdrop}>
         <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
           <View style={s.topLine}>
             <View style={s.logoWrap}>
@@ -102,7 +99,7 @@ export default function LoginScreen() {
           </View>
           <Text style={s.footer}>SHĀHANEE  ·  استایل شیک برای کودکان خاص</Text>
         </ScrollView>
-      </ImageBackground>
+      </View>
     </KeyboardAvoidingView>
   );
 }
