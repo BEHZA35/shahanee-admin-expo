@@ -223,8 +223,7 @@ export default function CatalogScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: t.bg }]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.heading, { color: t.text }]}>مدیریت کاتالوگ</Text>
-        <Text style={[styles.sub, { color: t.muted }]}>محصولات، دسته‌بندی‌ها و موجودی فروشگاه شاهانه</Text>
+        <ScreenHeader title="مدیریت کاتالوگ" subtitle="محصولات، دسته‌بندی‌ها و موجودی فروشگاه شاهانه" icon="cube-outline" />
         <View style={[styles.switch, { backgroundColor: t.border }]}>
           {(['products', 'categories'] as Mode[]).map(m => (
             <Pressable key={m} onPress={() => { setMode(m); resetForm(); }} style={[styles.switchBtn, mode === m && { backgroundColor: t.card, elevation: 2 }]}>
