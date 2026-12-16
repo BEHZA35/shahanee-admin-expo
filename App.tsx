@@ -39,9 +39,9 @@ function Tabs() {
           borderTopWidth: 0, borderWidth: 1, borderColor: t.border,
           elevation: 13, shadowColor: '#344C48', shadowOpacity: 0.11,
           shadowRadius: 17, shadowOffset: { width: 0, height: 6 },
-          direction: 'rtl',
+          flexDirection: 'row-reverse',
         },
-        tabBarItemStyle: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', direction: 'rtl' },
+        tabBarItemStyle: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center' },
         tabBarLabelStyle: { fontFamily: 'IRANYekanX-Bold', fontSize: 10, textAlign: 'center', writingDirection: 'rtl', includeFontPadding: false, marginTop: 2 },
         tabBarIcon: ({ color, focused }) => {
           const icons: Record<string, any> = {

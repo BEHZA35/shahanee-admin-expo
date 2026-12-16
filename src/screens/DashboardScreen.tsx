@@ -18,7 +18,9 @@ const stylesFor = (t: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: t.bg },
   content: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 112 },
   top: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 },
-  logo: { width: 118, height: 54 },
+  logoFrame: { width: 68, height: 66, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center', elevation: 5, shadowColor: '#536D69', shadowOpacity: 0.10, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
+  logo: { width: 50, height: 46 },
+  brandTitle: { color: t.teal, fontSize: 9, lineHeight: 15, fontFamily: 'IRANYekanX-Bold', textAlign: 'center', marginTop: 2 },
   greeting: { color: t.muted, fontSize: 10, textAlign: 'right' },
   name: { color: t.text, fontSize: 15, fontFamily: 'IRANYekanX-Bold', textAlign: 'right', marginTop: 3 },
   iconButton: { width: 42, height: 42, borderRadius: 15, backgroundColor: t.card, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' },
@@ -190,7 +192,10 @@ export default function DashboardScreen() {
           </View>
           {localLockConfigured && <Pressable onPress={lockApp} style={s.iconButton}><Ionicons name="lock-closed-outline" size={18} color={t.orange} /></Pressable>}
         </View>
-        <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
+        <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+          <View style={s.logoFrame}><Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" /></View>
+          <Text style={s.brandTitle}>پنل شاهانه</Text>
+        </View>
         <Pressable onPress={() => setMode(resolved === 'light' ? 'dark' : 'light')} style={s.iconButton}>
           <Ionicons name={resolved === 'light' ? 'moon-outline' : 'sunny-outline'} size={19} color={t.teal} />
         </Pressable>

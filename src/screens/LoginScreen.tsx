@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  View, Text, TextInput, Pressable, Image, ActivityIndicator,
+  View, Text, TextInput, Pressable, Image, ImageBackground, ActivityIndicator,
   StyleSheet, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,24 +9,25 @@ import { useAuth } from '../auth';
 
 const makeStyles = (t: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: t.bg },
-  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28 },
+  scrim: { flex: 1, backgroundColor: 'rgba(248,246,241,0.18)' },
+  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingTop: 34, paddingBottom: 28 },
   hero: { alignItems: 'center', marginBottom: 26 },
   logoWrap: {
-    width: 126, height: 126, borderRadius: 38, backgroundColor: '#FFFFFF',
-    alignItems: 'center', justifyContent: 'center', marginBottom: 18,
-    borderWidth: 1, borderColor: t.border, elevation: 7,
-    shadowColor: '#536D69', shadowOpacity: 0.10, shadowRadius: 18,
+    width: 112, height: 112, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.82)',
+    alignItems: 'center', justifyContent: 'center', marginBottom: 12,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.88)', elevation: 8,
+    shadowColor: '#536D69', shadowOpacity: 0.16, shadowRadius: 20,
     shadowOffset: { width: 0, height: 8 },
   },
-  logo: { width: 104, height: 104 },
+  logo: { width: 88, height: 88 },
   eyebrow: { color: t.teal, fontSize: 11, letterSpacing: 2, fontFamily: 'IRANYekanX-Bold', marginBottom: 8 },
   title: { color: t.text, fontSize: 22, textAlign: 'center', fontFamily: 'IRANYekanX-Bold' },
   subtitle: { color: t.muted, fontSize: 12, textAlign: 'center', marginTop: 8, lineHeight: 21 },
   panel: {
-    backgroundColor: t.card, borderRadius: 26, padding: 20,
-    borderWidth: 1, borderColor: t.border, elevation: 4,
-    shadowColor: '#526B67', shadowOpacity: 0.07, shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
+    backgroundColor: 'rgba(255,255,255,0.76)', borderRadius: 26, padding: 20,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.88)', elevation: 8,
+    shadowColor: '#526B67', shadowOpacity: 0.14, shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
   },
   panelTitle: { color: t.text, fontSize: 15, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', marginBottom: 18 },
   label: { color: t.muted, fontSize: 11, textAlign: 'right', marginBottom: 7, fontFamily: 'IRANYekanX-Bold' },
@@ -43,7 +44,7 @@ const makeStyles = (t: Palette) => StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
   },
   buttonText: { color: '#FFFFFF', fontSize: 15, fontFamily: 'IRANYekanX-Bold' },
-  error: { color: '#C6534A', textAlign: 'center', fontSize: 11, lineHeight: 20, marginBottom: 12 },
+  error: { color: '#A83D35', textAlign: 'center', fontSize: 11, lineHeight: 20, marginBottom: 12, padding: 10, borderRadius: 13, overflow: 'hidden', backgroundColor: 'rgba(255,244,241,0.78)', borderWidth: 1, borderColor: 'rgba(198,83,74,0.22)' },
   hint: { color: t.muted, fontSize: 10, textAlign: 'center', lineHeight: 19, marginTop: 18 },
   footer: { color: t.muted, fontSize: 10, textAlign: 'center', marginTop: 24 },
   divider: { height: 1, backgroundColor: t.border, marginVertical: 16 },
@@ -81,13 +82,15 @@ export default function LoginScreen() {
   };
 
   return (
+    <ImageBackground source={require('../../assets/shahanee-login-splash-final.jpg')} style={s.screen} resizeMode="cover">
+    <View style={s.scrim}>
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
         <View style={s.hero}>
           <View style={s.logoWrap}>
-            <Image source={require('../../assets/shahanee-login-splash-final.jpg')} style={s.logo} resizeMode="contain" />
+            <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
           </View>
-          <Text style={s.eyebrow}>SHAHANEE • ADMIN</Text>
+          <Text style={s.eyebrow}>پنل شاهانه</Text>
           <Text style={s.title}>به شاهانه خوش آمدید</Text>
           <Text style={s.subtitle}>مدیریت فروشگاه، سفارش‌ها و محصولات{ '\n' }در یک فضای آرام و یکپارچه</Text>
         </View>
@@ -111,5 +114,7 @@ export default function LoginScreen() {
         <Text style={s.footer}>SHĀHANEE  ·  مدیریت هوشمند فروشگاه</Text>
       </ScrollView>
     </KeyboardAvoidingView>
+    </View>
+    </ImageBackground>
   );
 }
