@@ -5,7 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as FileSystem from 'expo-file-system';
 import AvatarIllustration from '../components/AvatarIllustration';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, useThemeMode, ThemeMode } from '../theme';
+import { useTheme, useThemeMode, ThemeMode, fontOptions, FontFamilyName } from '../theme';
 import { useAuth } from '../auth';
 import { createShopManager, deleteShopManager, updateShopManager, updateCurrentProfile, fetchDashboard, fetchStaff, WpStaff } from '../lib/api';
 
@@ -25,7 +25,7 @@ const s=StyleSheet.create({
  staffRow:{flexDirection:'row-reverse',alignItems:'center',paddingVertical:10,borderBottomWidth:1},
 });
 export default function SettingsScreen(){
- const t=useTheme(); const {mode,setMode}=useThemeMode(); const {user,signOut,biometricEnabled,setBiometricEnabled,saveLocalLock,localLockConfigured}=useAuth();
+ const t=useTheme(); const {mode,setMode,fontFamilyName,setFontFamily}=useThemeMode(); const {user,signOut,biometricEnabled,setBiometricEnabled,saveLocalLock,localLockConfigured}=useAuth();
  const [checking,setChecking]=useState(false);
  const [staff,setStaff]=useState<WpStaff[]>([]);
  const [staffLoading,setStaffLoading]=useState(false);
@@ -105,6 +105,15 @@ export default function SettingsScreen(){
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <View style={s.row}><Ionicons name="color-palette-outline" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>نمایش و پوسته</Text><Text style={[s.desc,{color:t.muted}]}>حالت برنامه را مستقل از تنظیمات گوشی انتخاب کنید.</Text></View></View>
    <View style={s.options}>{choices.map(x=><Pressable key={x.id} onPress={()=>setMode(x.id)} style={[s.option,{borderColor:mode===x.id?t.teal:t.border,backgroundColor:mode===x.id?t.teal+'20':t.bg}]}><Ionicons name={x.icon} size={19} color={mode===x.id?t.teal:t.muted}/><Text style={{color:mode===x.id?t.teal:t.text,fontSize:11,marginTop:4,fontFamily:'IRANYekanX-Bold'}}>{x.title}</Text></Pressable>)}</View>
+   <Text style={{color:t.text,textAlign:'right',fontFamily:'IRANYekanX-Bold',fontSize:12,marginTop:18}}>نوع فونت برنامه</Text>
+   <Text style={{color:t.muted,textAlign:'right',fontSize:10,lineHeight:19,marginTop:4}}>فونت انتخابی پس از راه‌اندازی دوباره، در تمام بخش‌های برنامه اعمال می‌شود.</Text>
+   <View style={{gap:8,marginTop:10}}>
+    {fontOptions.map(option=><Pressable key={option.id} onPress={async()=>{if(fontFamilyName===option.id)return;await setFontFamily(option.id as FontFamilyName);Alert.alert('فونت ذخیره شد','برای اعمال فونت جدید در همه صفحات، برنامه را کاملاً ببندید و دوباره باز کنید.');}} style={{padding:13,borderRadius:14,borderWidth:fontFamilyName===option.id?2:1,borderColor:fontFamilyName===option.id?t.teal:t.border,backgroundColor:fontFamilyName===option.id?t.teal+'12':t.bg}}>
+     <View style={{flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between'}}><Text style={{color:t.text,fontFamily:'IRANYekanX-Bold',fontSize:12}}>{option.title}</Text>{fontFamilyName===option.id&&<Ionicons name="checkmark-circle" size={19} color={t.teal}/>}</View>
+     <Text style={{color:t.muted,textAlign:'right',fontSize:10,marginTop:3}}>{option.description}</Text>
+     <Text style={{color:t.text,textAlign:'right',fontSize:16,marginTop:8,fontFamily:'IRANYekanX'}}>شاهانه؛ استایل شیک برای کودکان خاص</Text>
+    </Pressable>)}
+   </View>
   </View>
   <View style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <View style={s.row}><Ionicons name="finger-print" size={24} color={t.teal}/><View style={{flex:1}}><Text style={[s.label,{color:t.text}]}>ورود امن با اثر انگشت یا چهره</Text><Text style={[s.desc,{color:t.muted}]}>در ورود بعدی، اثر انگشت، تشخیص چهره یا رمز قفل صفحه گوشی درخواست می‌شود. اطلاعات ورود وردپرس در حافظه امن دستگاه می‌ماند.</Text></View></View>
