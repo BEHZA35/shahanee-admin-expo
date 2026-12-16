@@ -8,7 +8,7 @@ import { useTheme } from '../theme';
 import { fetchProducts, fetchCategories, saveProduct, saveCategory, saveProductVariations, fetchProductVariations, uploadProductImage, WcProduct, WcCategory } from '../lib/api';
 
 type Mode = 'products' | 'categories';
-const plainProductText = (value = '') => value.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&#8217;|&#39;/gi, '’').replace(/&quot;/gi, '"').replace(/\\s+/g, ' ').trim();
+const plainProductText = (value = '') => value.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&#8217;|&#39;/gi, '’').replace(/&quot;/gi, '"').replace(/\s+/g, ' ').trim();
 const normalizeDigits = (value: string) => value.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/٬/g, '').replace(/٫/g, '.');
 
 const styles = StyleSheet.create({
