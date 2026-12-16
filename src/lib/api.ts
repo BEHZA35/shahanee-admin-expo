@@ -328,7 +328,16 @@ export type WcOrderFull = {
 
 export async function fetchProfitSummary(days = 30) {
   const since = new Date(Date.now() - days * DAY).toISOString();
-  const orders = await request<WcOrderFull[]>('/wc/v3/orders', { per_page: 100, page: 1, after: since, status: 'any', orderby: 'date', order: 'desc' });
+  const firstPage = await request<WcOrderFull[]>('/wc/v3/orders', { per_page: 100, page: 1, after: since, status: 'any', orderby: 'date', order: 'desc' });
+  const allOrders = [...firstPage.data];
+  // WooCommerce may contain more than 100 orders in a long reporting window.
+  // Read subsequent pages up to a defensive cap to avoid silently using only page one.
+  for (let page = 2; page <= 10 && firstPage.data.length === 100; page++) {
+    const next = await request<WcOrderFull[]>('/wc/v3/orders', { per_page: 100, page, after: since, status: 'any', orderby: 'date', order: 'desc' });
+    allOrders.push(...next.data);
+    if (next.data.length < 100) break;
+  }
+  const orders = { data: allOrders };
   const productIds = [...new Set(orders.data.flatMap(o => (o.line_items || []).map(x => x.product_id)).filter(Boolean))];
   const productCosts = new Map<number, number>();
   for (const id of productIds) {
