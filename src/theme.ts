@@ -3,34 +3,80 @@ import { useColorScheme } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
-const MODE_KEY = 'shahanee_theme_mode_v2';
+const MODE_KEY = 'shahanee_theme_mode';
+
 export const palettes = {
   light: {
-    bg: '#FFF8F1', card: '#FFFFFF', border: '#F0E5DA',
-    banner1: '#FFF0DC', banner2: '#E4F8F6',
-    text: '#263638', muted: '#78878A', teal: '#08AEB1',
-    orange: '#FF8500', purple: '#8977E8', green: '#28B978',
-    up: '#239B67', tabBar: '#FFFFFF',
+    bg: '#F8F6F1',
+    card: '#FFFFFF',
+    border: '#EAE5DA',
+    banner1: '#FFF1DE',
+    banner2: '#DDF1EF',
+    text: '#263438',
+    muted: '#829092',
+    teal: '#159F9B',
+    orange: '#E99A55',
+    purple: '#9385C8',
+    green: '#68A88A',
+    up: '#4C9B79',
+    tabBar: '#FFFFFF',
   },
   dark: {
-    bg: '#11191D', card: '#1B272C', border: '#2B3A40',
-    banner1: '#172A2E', banner2: '#1B3035',
-    text: '#F3F5F5', muted: '#A0ACB0', teal: '#16B7C2',
-    orange: '#FF9A24', purple: '#8878F2', green: '#2BD46F',
-    up: '#33D982', tabBar: '#172328',
+    bg: '#172326',
+    card: '#213236',
+    border: '#34494B',
+    banner1: '#263C3D',
+    banner2: '#294A49',
+    text: '#F5F1E8',
+    muted: '#A8B6B3',
+    teal: '#61C4B9',
+    orange: '#F0AE70',
+    purple: '#B1A2E3',
+    green: '#83C5A3',
+    up: '#83C5A3',
+    tabBar: '#1C2B2E',
   },
 };
+
 export type Palette = typeof palettes.light;
-type ThemeContextValue = { mode: ThemeMode; resolved: 'light' | 'dark'; setMode: (mode: ThemeMode) => Promise<void> };
-const ThemeContext = createContext<ThemeContextValue>({ mode: 'system', resolved: 'light', setMode: async () => {} });
+type ThemeContextValue = {
+  mode: ThemeMode;
+  resolved: 'light' | 'dark';
+  setMode: (mode: ThemeMode) => Promise<void>;
+};
+const ThemeContext = createContext<ThemeContextValue>({
+  mode: 'light',
+  resolved: 'light',
+  setMode: async () => {},
+});
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const [mode, setModeState] = useState<ThemeMode>('light');
-  useEffect(() => { SecureStore.getItemAsync(MODE_KEY).then(v => { if (v === 'light' || v === 'dark' || v === 'system') setModeState(v); }).catch(() => {}); }, []);
-  const setMode = async (next: ThemeMode) => { setModeState(next); await SecureStore.setItemAsync(MODE_KEY, next); };
-  const resolved = mode === 'system' ? (system === 'light' ? 'light' : 'dark') : mode;
+
+  useEffect(() => {
+    SecureStore.getItemAsync(MODE_KEY)
+      .then(value => {
+        if (value === 'light' || value === 'dark' || value === 'system') setModeState(value);
+      })
+      .catch(() => {});
+  }, []);
+
+  const setMode = async (next: ThemeMode) => {
+    setModeState(next);
+    await SecureStore.setItemAsync(MODE_KEY, next);
+  };
+
+  const resolved = mode === 'system' ? (system === 'dark' ? 'dark' : 'light') : mode;
   const value = useMemo(() => ({ mode, resolved, setMode }), [mode, resolved]);
+
   return React.createElement(ThemeContext.Provider, { value }, children);
 }
-export function useThemeMode() { return useContext(ThemeContext); }
-export function useTheme(): Palette { return palettes[useThemeMode().resolved]; }
+
+export function useThemeMode() {
+  return useContext(ThemeContext);
+}
+
+export function useTheme(): Palette {
+  return palettes[useThemeMode().resolved];
+}
