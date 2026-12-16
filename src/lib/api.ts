@@ -323,6 +323,7 @@ export type WcOrderFull = {
   shipping_lines?: { total: string; method_title?: string }[];
   tax_lines?: { tax_total: string; shipping_tax_total?: string }[];
   refunds?: { total: string }[];
+  meta_data?: { id?: number; key: string; value: any }[];
 };
 
 export async function fetchProfitSummary(days = 30) {
@@ -409,8 +410,22 @@ export async function updateOrderStatus(id: number, status: string) {
   return writeRequest<WcOrderFull>(`/wc/v3/orders/${id}`, 'PUT', { status });
 }
 
+export function normalizePostTrackingCode(value: string) {
+  return value
+    .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+    .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/\s+/g, '');
+}
+
+export function getOrderTrackingCode(order: Pick<WcOrderFull, 'meta_data'>) {
+  const value = order.meta_data?.find(item => item.key === '_shahanee_tracking_number')?.value;
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+}
+
 export async function updateOrderTracking(id: number, trackingCode: string) {
-  return writeRequest<WcOrderFull>(`/wc/v3/orders/${id}`, 'PUT', { meta_data: [{ key: '_shahanee_tracking_number', value: trackingCode.trim() }] });
+  const normalized = normalizePostTrackingCode(trackingCode);
+  if (!/^\d{24}$/.test(normalized)) throw new Error('کد رهگیری پست باید دقیقاً ۲۴ رقم باشد.');
+  return writeRequest<WcOrderFull>(`/wc/v3/orders/${id}`, 'PUT', { meta_data: [{ key: '_shahanee_tracking_number', value: normalized }] });
 }
 
 

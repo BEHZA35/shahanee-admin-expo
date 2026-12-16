@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme';
 import { faDate, faGroup, faNum, currencyLabel } from '../lib/format';
-import { fetchOrders, updateOrderStatus, updateOrderTracking, fetchOrderRefunds, createOrderRefund, fetchOrderNotes, createOrderNote, WcOrderFull } from '../lib/api';
+import { fetchOrders, updateOrderStatus, updateOrderTracking, fetchOrderRefunds, createOrderRefund, fetchOrderNotes, createOrderNote, getOrderTrackingCode, normalizePostTrackingCode, WcOrderFull } from '../lib/api';
 
 const s=StyleSheet.create({
  page:{flex:1},content:{padding:16,paddingBottom:110},
@@ -59,9 +59,10 @@ export default function OrdersScreen(){
   finally{setBusy(null);}
  };
  const saveTracking=async()=>{
-  if(!trackingOrder||!trackingCode.trim()){Alert.alert('کد رهگیری لازم است','کد رهگیری پستی را وارد کنید.');return;}
+  const normalizedCode=normalizePostTrackingCode(trackingCode);
+  if(!trackingOrder||!/^\d{24}$/.test(normalizedCode)){Alert.alert('کد رهگیری نامعتبر است','کد رهگیری مرسوله پست باید دقیقاً ۲۴ رقم باشد.');return;}
   setSavingTracking(true);
-  try{await updateOrderTracking(trackingOrder,trackingCode.trim());Alert.alert('ذخیره شد','کد رهگیری در اطلاعات سفارش ذخیره شد.');setTrackingOrder(null);setTrackingCode('');}
+  try{await updateOrderTracking(trackingOrder,normalizedCode);Alert.alert('ذخیره شد','کد رهگیری ۲۴ رقمی در اطلاعات سفارش ذخیره شد.');setTrackingOrder(null);setTrackingCode('');await load();}
   catch(e:any){Alert.alert('ذخیره کد رهگیری ناموفق بود',String(e?.message||''));}
   finally{setSavingTracking(false);}
  };
@@ -111,6 +112,7 @@ export default function OrdersScreen(){
    </Pressable>
    {busy===o.id?<ActivityIndicator color={t.teal} style={{marginTop:12}}/>:<View style={s.actions}>
     <Pressable onPress={()=>{setTrackingOrder(o.id);setTrackingCode('');}} style={[s.action,{backgroundColor:t.teal+'20'}]}><Text style={{color:t.teal,fontSize:10}}>ثبت کد رهگیری</Text></Pressable>
+    {!!getOrderTrackingCode(o)&&<><Pressable onPress={()=>Linking.openURL('https://tracking.post.ir').catch(()=>Alert.alert('خطا','باز کردن سامانه پست ممکن نشد.'))} style={[s.action,{backgroundColor:'#0799A520'}]}><Text style={{color:t.teal,fontSize:10}}>پیگیری در پست</Text></Pressable><Pressable onPress={()=>Share.share({message:`کد رهگیری مرسوله سفارش شاهانه #${o.id}: ${getOrderTrackingCode(o)}\nسامانه رسمی پست: https://tracking.post.ir`})} style={[s.action,{backgroundColor:t.border}]}><Text style={{color:t.text,fontSize:10}}>اشتراک کد رهگیری</Text></Pressable></>}
     <Pressable onPress={()=>refundHistory(o.id)} style={[s.action,{backgroundColor:t.border}]}><Text style={{color:t.text,fontSize:10}}>سوابق بازپرداخت</Text></Pressable>
     <Pressable onPress={()=>{setRefundOrder(o.id);setRefundAmount('');setRefundReason('');}} style={[s.action,{backgroundColor:'#FFF1E6'}]}><Text style={{color:'#A64B00',fontSize:10}}>ثبت بازپرداخت</Text></Pressable>
     <Pressable onPress={()=>{setNoteOrder(o.id);setNoteText('');}} style={[s.action,{backgroundColor:t.border}]}><Text style={{color:t.text,fontSize:10}}>یادداشت داخلی</Text></Pressable>
@@ -126,8 +128,9 @@ export default function OrdersScreen(){
    <View style={{flex:1,backgroundColor:'rgba(0,0,0,0.6)',justifyContent:'center',padding:22}}>
     <View style={{backgroundColor:t.card,borderColor:t.border,borderWidth:1,borderRadius:18,padding:18}}>
      <Text style={{color:t.text,textAlign:'right',fontFamily:'IRANYekanX-Bold',fontSize:15}}>ثبت کد رهگیری سفارش #{trackingOrder?faNum(trackingOrder):''}</Text>
-     <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:7}}>کد رهگیری مرسوله را وارد کنید. این مقدار در اطلاعات سفارش ووکامرس ذخیره می‌شود.</Text>
-     <TextInput value={trackingCode} onChangeText={setTrackingCode} placeholder="کد رهگیری پستی" placeholderTextColor={t.muted} autoCapitalize="characters" style={{borderWidth:1,borderColor:t.border,backgroundColor:t.bg,color:t.text,borderRadius:12,padding:12,textAlign:'right',marginTop:14}} />
+     <Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:7}}>کد ۲۴ رقمی درج‌شده روی رسید شرکت ملی پست را وارد کنید. ارقام فارسی و انگلیسی پذیرفته می‌شوند؛ کد در اطلاعات سفارش ذخیره می‌شود.</Text>
+     <TextInput value={trackingCode} onChangeText={setTrackingCode} keyboardType="number-pad" maxLength={30} placeholder="کد رهگیری ۲۴ رقمی پست" placeholderTextColor={t.muted} autoCapitalize="characters" style={{borderWidth:1,borderColor:t.border,backgroundColor:t.bg,color:t.text,borderRadius:12,padding:12,textAlign:'right',marginTop:14}} />
+     <Pressable onPress={()=>Linking.openURL('https://tracking.post.ir').catch(()=>Alert.alert('خطا','باز کردن سامانه پست ممکن نشد.'))} style={{marginTop:10,padding:10,borderRadius:10,backgroundColor:t.border,alignItems:'center'}}><Text style={{color:t.teal,fontSize:11}}>باز کردن سامانه رسمی رهگیری پست</Text></Pressable>
      <View style={{flexDirection:'row-reverse',gap:8,marginTop:14}}>
       <Pressable onPress={saveTracking} disabled={savingTracking} style={{flex:1,backgroundColor:t.teal,borderRadius:11,padding:12,alignItems:'center'}}>{savingTracking?<ActivityIndicator color="#fff"/>:<Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold'}}>ذخیره کد</Text>}</Pressable>
       <Pressable onPress={()=>setTrackingOrder(null)} style={{flex:1,backgroundColor:t.border,borderRadius:11,padding:12,alignItems:'center'}}><Text style={{color:t.text}}>انصراف</Text></Pressable>
