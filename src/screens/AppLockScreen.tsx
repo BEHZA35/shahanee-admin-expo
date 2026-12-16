@@ -13,7 +13,7 @@ export default function AppLockScreen() {
   const [error,setError]=useState('');
   const run=async(fn:()=>Promise<void>)=>{setBusy(true);setError('');try{await fn();}catch(e:any){const m=String(e?.message||'');setError(m==='local_lock_invalid'?'نام کاربری یا رمز اپلیکیشن اشتباه است.':m==='biometric_not_available'?'قفل بیومتریک روی گوشی تنظیم نشده است.':'احراز هویت انجام نشد؛ دوباره تلاش کنید.');}finally{setBusy(false);}};
   return <View style={[styles.page,{backgroundColor:t.bg}]}>
-    <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain"/>
+    <Image source={require('../../assets/shahanee-login-splash-final.jpg')} style={styles.logo} resizeMode="contain"/>
     <TextInput value={username} onChangeText={setUsername} autoCapitalize="none" placeholder="نام کاربری اپلیکیشن" placeholderTextColor={t.muted} style={[styles.input,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/>
     <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="رمز عبور اپلیکیشن" placeholderTextColor={t.muted} style={[styles.input,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/>
     {connectionIssue&&<Text style={styles.error}>قفل اپ درست است؛ اما اتصال وردپرس برقرار نشد. اطلاعات REST API یا دسترسی افزونه امنیتی سایت را بررسی کنید.</Text>}{!!error&&<Text style={styles.error}>{error==='connection_error'?'اتصال وردپرس ناموفق بود. صفحه ورود وردپرس را بررسی کنید.':error}</Text>}
