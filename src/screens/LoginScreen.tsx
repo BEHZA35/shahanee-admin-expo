@@ -85,7 +85,7 @@ export default function LoginScreen() {
       <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
         <View style={s.hero}>
           <View style={s.logoWrap}>
-            <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
+            <Image source={require('../../assets/shahanee-login-splash-final.jpg')} style={s.logo} resizeMode="contain" />
           </View>
           <Text style={s.eyebrow}>SHAHANEE • ADMIN</Text>
           <Text style={s.title}>به شاهانه خوش آمدید</Text>
