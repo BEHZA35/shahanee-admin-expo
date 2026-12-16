@@ -172,7 +172,7 @@ export default function DashboardScreen() {
   ];
 
   const quick = [
-    { label: 'افزودن کالا', icon: 'add-circle-outline' as const, route: 'more', color: t.teal },
+    { label: 'افزودن کالا', icon: 'add-circle-outline' as const, route: 'catalog', color: t.teal },
     { label: 'سفارش‌ها', icon: 'receipt-outline' as const, route: 'orders', color: t.orange },
     { label: 'گزارش‌ها', icon: 'stats-chart-outline' as const, route: 'reports', color: t.purple },
     { label: 'مشتریان', icon: 'people-outline' as const, route: 'customers', color: t.green },
