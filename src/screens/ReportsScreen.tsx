@@ -117,7 +117,7 @@ export default function ReportsScreen(){
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
     <Text style={[s.sectionTitle,{color:t.text}]}>پرفروش‌ترین محصولات · {rangeLabel}</Text>
-    {data.topProducts.length?data.topProducts.map((p,i)=><View key={p.id} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.teal,width:24,fontFamily:'IRANYekanX-Bold'}}>{faNum(i+1)}</Text><Text numberOfLines={1} style={{color:t.text,flex:1,textAlign:'right',fontSize:11}}>{p.name}</Text><Text style={{color:t.muted,fontSize:10,marginStart:8}}>{faNum(p.quantity)} عدد</Text></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>گزارش پرفروش‌ها موجود نیست یا فروشی ثبت نشده است.</Text>}
+    {data.topProducts.length?data.topProducts.map((p,i)=><View key={p.id} style={[s.row,{borderBottomColor:t.border}]}><Text style={{color:t.teal,width:24,fontFamily:'IRANYekanX-Bold'}}>{faNum(i+1)}</Text><Text style={{color:t.text,flex:1,minWidth:0,flexShrink:1,flexWrap:'wrap',textAlign:'right',fontSize:11,lineHeight:21,includeFontPadding:false}}>{p.name}</Text><Text style={{color:t.muted,fontSize:10,marginStart:8}}>{faNum(p.quantity)} عدد</Text></View>):<Text style={{color:t.muted,textAlign:'right',fontSize:11,marginTop:12}}>گزارش پرفروش‌ها موجود نیست یا فروشی ثبت نشده است.</Text>}
    </View>
    <View style={[s.section,{backgroundColor:t.card,borderColor:t.border}]}>
     <Text style={[s.sectionTitle,{color:t.text}]}>مشتریان تازه‌ثبت‌نام‌شده</Text>
