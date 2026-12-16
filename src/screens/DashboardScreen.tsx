@@ -16,32 +16,32 @@ import { faNum, faGroup, faToman, pctText, currencyLabel } from '../lib/format';
 
 const stylesFor = (t: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: t.bg },
-  content: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 112 },
+  content: { paddingHorizontal: 18, paddingTop: 17, paddingBottom: 120 },
   top: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 },
   logo: { width: 118, height: 54 },
   greeting: { color: t.muted, fontSize: 10, textAlign: 'right' },
   name: { color: t.text, fontSize: 15, fontFamily: 'IRANYekanX-Bold', textAlign: 'right', marginTop: 3 },
   iconButton: { width: 42, height: 42, borderRadius: 15, backgroundColor: t.card, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' },
-  hero: { borderRadius: 25, padding: 20, backgroundColor: '#DDF0EC', overflow: 'hidden', marginBottom: 22, minHeight: 148, justifyContent: 'center' },
-  heroKicker: { color: '#39847E', fontSize: 10, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', letterSpacing: 1 },
-  heroTitle: { color: '#234744', fontSize: 20, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', marginTop: 9 },
-  heroSub: { color: '#54736F', fontSize: 11, textAlign: 'right', marginTop: 7, lineHeight: 19 },
-  heroMark: { position: 'absolute', left: -20, bottom: -34, width: 150, height: 150, borderRadius: 75, backgroundColor: '#C6E5DF' },
+  hero: { borderRadius: 26, padding: 21, backgroundColor: t.bg === '#172326' ? '#294A49' : '#DDF0EC', overflow: 'hidden', marginBottom: 22, minHeight: 158, justifyContent: 'center', borderWidth: 1, borderColor: t.border },
+  heroKicker: { color: t.bg === '#172326' ? '#9DD8D1' : '#39847E', fontSize: 10, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', letterSpacing: 1 },
+  heroTitle: { color: t.bg === '#172326' ? '#F0FAF8' : '#234744', fontSize: 20, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', marginTop: 9 },
+  heroSub: { color: t.bg === '#172326' ? '#C0DCD6' : '#54736F', fontSize: 11, textAlign: 'right', marginTop: 7, lineHeight: 19 },
+  heroMark: { position: 'absolute', left: -20, bottom: -34, width: 150, height: 150, borderRadius: 75, backgroundColor: t.bg === '#172326' ? '#3A6662' : '#C6E5DF' },
   sectionRow: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, marginTop: 3 },
   sectionTitle: { color: t.text, fontSize: 14, fontFamily: 'IRANYekanX-Bold', textAlign: 'right' },
   sectionHint: { color: t.muted, fontSize: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 8 },
-  stat: { width: '48.4%', backgroundColor: t.card, borderRadius: 20, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: t.border },
+  stat: { width: '48.4%', backgroundColor: t.card, borderRadius: 21, padding: 15, marginBottom: 12, borderWidth: 1, borderColor: t.border, elevation: 2, shadowColor: '#263B3A', shadowOpacity: 0.045, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
   statTop: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' },
   statIcon: { width: 37, height: 37, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   statValue: { color: t.text, fontSize: 19, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', marginTop: 13 },
   statLabel: { color: t.muted, fontSize: 10, textAlign: 'right', marginTop: 4 },
   delta: { color: t.up, fontSize: 9, textAlign: 'right', marginTop: 8 },
-  panel: { backgroundColor: t.card, borderRadius: 22, padding: 17, borderWidth: 1, borderColor: t.border, marginBottom: 15 },
+  panel: { backgroundColor: t.card, borderRadius: 23, padding: 17, borderWidth: 1, borderColor: t.border, marginBottom: 15, elevation: 1, shadowColor: '#263B3A', shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
   panelTitle: { color: t.text, fontSize: 13, fontFamily: 'IRANYekanX-Bold', textAlign: 'right' },
   panelSub: { color: t.muted, fontSize: 9, textAlign: 'right', marginTop: 4 },
   quickGrid: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'space-between' },
-  quick: { width: '31.5%', minHeight: 86, borderRadius: 17, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', marginBottom: 9, padding: 8, borderWidth: 1, borderColor: t.border },
+  quick: { width: '31.5%', minHeight: 91, borderRadius: 18, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', marginBottom: 9, padding: 8, borderWidth: 1, borderColor: t.border },
   quickIcon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginBottom: 7 },
   quickLabel: { color: t.text, fontSize: 10, textAlign: 'center', fontFamily: 'IRANYekanX-Bold' },
   row: { flexDirection: 'row-reverse', alignItems: 'center', paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: t.border },
@@ -185,7 +185,7 @@ export default function DashboardScreen() {
       <View style={s.top}>
         <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 9 }}>
           <View>
-            <Text style={s.greeting}>خوش آمدید</Text>
+            <Text style={s.greeting}>فضای مدیریت فروشگاه</Text>
             <Text style={s.name}>{user?.name || 'مدیر شاهانه'}</Text>
           </View>
           {localLockConfigured && <Pressable onPress={lockApp} style={s.iconButton}><Ionicons name="lock-closed-outline" size={18} color={t.orange} /></Pressable>}
@@ -199,7 +199,7 @@ export default function DashboardScreen() {
       <View style={s.hero}>
         <View style={s.heroMark} />
         <Text style={s.heroKicker}>SHAHANEE  /  ADMIN SPACE</Text>
-        <Text style={s.heroTitle}>همه‌چیز تحت کنترل شماست</Text>
+        <Text style={s.heroTitle}>امروز، شاهانه را هوشمندتر مدیریت کنید</Text>
         <Text style={s.heroSub}>مدیریت هوشمند فروشگاه شاهانه، ساده‌تر و دلنشین‌تر</Text>
       </View>
 
