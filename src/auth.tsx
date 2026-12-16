@@ -47,29 +47,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        const raw = await SecureStore.getItemAsync(KEY);
+        // Always show the WordPress login screen after a cold app launch.
+        // Stored credentials are retained for sign-in updates, but are never
+        // used to silently bypass the login screen.
         const biometric = await SecureStore.getItemAsync(BIOMETRIC_KEY);
         const localLock = await SecureStore.getItemAsync(APP_LOCK_KEY);
         setBiometricEnabledState(biometric === 'true');
         setLocalLockConfigured(!!localLock);
-        if (raw && localLock) {
-          // Show the local app lock first. Validate the saved WordPress session only
-          // after the user unlocks; a REST/API failure must not look like a bad app PIN.
-          setHasSavedSession(true);
-          setLocked(true);
-        } else if (raw) {
-          const u = await login(JSON.parse(raw) as Credentials);
-          if (!canManage(u)) {
-            logout();
-            await SecureStore.deleteItemAsync(KEY);
-          } else {
-            setUser(u);
-            setLocked(false);
-          }
-        }
-      } catch (e: any) {
-        const msg = String(e?.message ?? '');
-        if (msg.includes('401') || msg.includes('403')) await SecureStore.deleteItemAsync(KEY);
+        setHasSavedSession(false);
+        setLocked(false);
       } finally { setReady(true); }
     })();
   }, []);
