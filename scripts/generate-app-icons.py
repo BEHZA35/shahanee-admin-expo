@@ -9,7 +9,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
-SOURCE = ASSETS / "shahane-launcher-source.png"
+SOURCE = ASSETS / "file_00000000e49c821082584b4b29236edd.png"
 APP_ICON = ASSETS / "app-icon.png"
 ANDROID_FOREGROUND = ASSETS / "adaptive-icon-foreground.png"
 
