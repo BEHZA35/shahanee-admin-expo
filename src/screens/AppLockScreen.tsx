@@ -15,7 +15,7 @@ export default function AppLockScreen() {
   return <ImageBackground source={require('../../assets/shahanee-login-splash-final.jpg')} resizeMode="cover" blurRadius={8} style={styles.page}>
     <View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{backgroundColor:t.bg==='#172326'?'rgba(12,25,28,0.91)':'rgba(18,45,47,0.80)'}]}/>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={styles.logoFrame}><Image source={require('../../assets/shahanee-login-splash-final.jpg')} style={styles.logo} resizeMode="contain"/></View>
+      <View style={styles.logoFrame}><Image source={require('../../assets/app-icon.png')} style={styles.logo} resizeMode="contain"/></View>
       <Text style={styles.brand}>پنل شاهانه</Text>
       <Text style={styles.caption}>خوش آمدید؛ برای ادامه هویت خود را تأیید کنید.</Text>
       <View style={[styles.panel,{backgroundColor:t.card,borderColor:t.border}]}>
