@@ -42,15 +42,18 @@ function Tabs() {
           flexDirection: 'row-reverse',
           elevation: 13, shadowColor: '#344C48', shadowOpacity: 0.11,
           shadowRadius: 17, shadowOffset: { width: 0, height: 6 },
-          direction: 'rtl',
+          direction: 'ltr',
         },
-        tabBarItemStyle: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', direction: 'rtl' },
+        tabBarItemStyle: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', direction: 'ltr' },
         tabBarLabelStyle: { fontFamily: 'IRANYekanX-Bold', fontSize: 10, textAlign: 'center', writingDirection: 'rtl', includeFontPadding: false, marginTop: 2 },
         tabBarIcon: ({ color, focused }) => {
           const icons: Record<string, any> = {
             home: focused ? 'home' : 'home-outline',
             orders: focused ? 'receipt' : 'receipt-outline',
             reports: focused ? 'analytics' : 'analytics-outline',
+            customers: focused ? 'people' : 'people-outline',
+            settings: focused ? 'settings' : 'settings-outline',
+            catalog: focused ? 'cube' : 'cube-outline',
             more: focused ? 'apps' : 'apps-outline',
           };
           return <Ionicons name={icons[route.name] || 'apps-outline'} size={focused ? 23 : 21} color={color} />;
@@ -58,12 +61,12 @@ function Tabs() {
       })}
     >
       <Tab.Screen name="home" component={DashboardScreen} options={{ tabBarLabel: 'خانه' }} />
-      <Tab.Screen name="orders" component={OrdersScreen} options={{ tabBarLabel: 'سفارش‌ها' }} />
       <Tab.Screen name="reports" component={ReportsScreen} options={{ tabBarLabel: 'گزارش‌ها' }} />
-      <Tab.Screen name="more" component={MoreScreen} options={{ tabBarLabel: 'همه بخش‌ها' }} />
-      <Tab.Screen name="catalog" component={CatalogScreen} options={{ tabBarButton: () => null }} />
-      <Tab.Screen name="customers" component={CustomersScreen} options={{ tabBarButton: () => null }} />
-      <Tab.Screen name="settings" component={SettingsScreen} options={{ tabBarButton: () => null }} />
+      <Tab.Screen name="orders" component={OrdersScreen} options={{ tabBarLabel: 'سفارش‌ها' }} />
+      <Tab.Screen name="customers" component={CustomersScreen} options={{ tabBarLabel: 'مشتریان' }} />
+      <Tab.Screen name="settings" component={SettingsScreen} options={{ tabBarLabel: 'تنظیمات' }} />
+      <Tab.Screen name="catalog" component={CatalogScreen} options={{ tabBarLabel: 'کالاها' }} />
+      <Tab.Screen name="more" component={MoreScreen} options={{ tabBarButton: () => null }} />
     </Tab.Navigator>
   );
 }
