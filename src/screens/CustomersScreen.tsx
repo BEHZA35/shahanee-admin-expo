@@ -6,12 +6,12 @@ import {fetchCustomers,fetchCustomerOrders,WcCustomer,WcOrderFull} from '../lib/
 import {faDate,faGroup,faNum} from '../lib/format';
 
 const s=StyleSheet.create({
- page:{flex:1},content:{padding:16,paddingBottom:110},
- title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
+ page:{flex:1},content:{padding:18,paddingTop:17,paddingBottom:120},
+ title:{fontSize:23,lineHeight:36,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:15},
- searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:14},
- field:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,minHeight:48,textAlign:'right',textAlignVertical:'center',includeFontPadding:false,fontFamily:'IRANYekanX',fontSize:12},
- card:{borderWidth:1,borderRadius:21,padding:16,marginBottom:12,elevation:2,shadowColor:'#8A735E',shadowOpacity:0.06,shadowRadius:10,shadowOffset:{width:0,height:4}},
+ searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:16,marginTop:5},
+ field:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,minHeight:52,textAlign:'right',textAlignVertical:'center',includeFontPadding:false,fontFamily:'IRANYekanX',fontSize:12},
+ card:{borderWidth:1,borderRadius:22,padding:17,marginBottom:12,elevation:2,shadowColor:'#27413E',shadowOpacity:0.05,shadowRadius:12,shadowOffset:{width:0,height:4}},
  row:{flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between'},
  name:{fontSize:13,lineHeight:23,fontFamily:'IRANYekanX-Bold',textAlign:'right',flexShrink:1},
  meta:{fontSize:10,lineHeight:19,textAlign:'right',marginTop:5,flexShrink:1},
