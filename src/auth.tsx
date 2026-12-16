@@ -120,8 +120,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const unlockBiometric = async () => {
-    const raw = await SecureStore.getItemAsync(KEY);
-    if (!raw) throw new Error('session_missing');
     const hardware = await LocalAuthentication.hasHardwareAsync();
     const enrolled = await LocalAuthentication.isEnrolledAsync();
     if (!hardware || !enrolled) throw new Error('biometric_not_available');
@@ -131,10 +129,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       disableDeviceFallback: false,
     });
     if (!result.success) throw new Error('biometric_not_confirmed');
-    const u = await login(JSON.parse(raw) as Credentials);
-    if (!canManage(u)) throw new Error('no_access');
-    setUser(u);
-    setLocked(false);
+
+    // When the app is only locally locked and the WordPress user is still in
+    // memory, successful device authentication is sufficient. Avoid a network
+    // request so biometric unlock continues to work offline.
+    if (user) {
+      setLocked(false);
+      setConnectionIssue(false);
+      return;
+    }
+
+    const raw = await SecureStore.getItemAsync(KEY);
+    if (!raw) throw new Error('session_missing');
+    try {
+      const u = await login(JSON.parse(raw) as Credentials);
+      if (!canManage(u)) {
+        logout();
+        throw new Error('no_access');
+      }
+      setUser(u);
+      setHasSavedSession(false);
+      setConnectionIssue(false);
+      setLocked(false);
+    } catch (e: any) {
+      setConnectionIssue(true);
+      throw new Error(e?.message === 'no_access' ? 'no_access' : 'connection_error');
+    }
   };
 
   const setBiometricEnabled = async (enabled: boolean) => {
