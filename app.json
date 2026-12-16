@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "icon": "./assets/app-icon.png",
+    "icon": "./assets/file_00000000e49c821082584b4b29236edd.png",
     "plugins": [
       [
         "expo-build-properties",
@@ -27,7 +27,7 @@
     "android": {
       "package": "ir.shahanee.admin",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon-foreground.png",
+        "foregroundImage": "./assets/file_00000000e49c821082584b4b29236edd.png",
         "backgroundColor": "#E9FBFC"
       }
     },
