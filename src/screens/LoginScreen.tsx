@@ -62,7 +62,7 @@ export default function LoginScreen() {
 
   return (
     <View style={s.screen}>
-      <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
+      <Image source={require('../../assets/shahanee-login-splash-final.jpg')} style={s.logo} resizeMode="contain" />
       <Text style={s.title}>ورود به پنل مدیریت</Text>
       <TextInput style={s.input} value={site} onChangeText={setSite} autoCapitalize="none" keyboardType="url" placeholder="آدرس سایت" placeholderTextColor={t.muted} />
       <TextInput style={s.input} value={username} onChangeText={setUsername} autoCapitalize="none" placeholder="نام کاربری وردپرس" placeholderTextColor={t.muted} />
