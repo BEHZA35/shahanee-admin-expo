@@ -8,13 +8,13 @@ import { fetchDashboard, fetchSalesSeries, fetchProfitSummary, DashboardData, Sa
 import { faGroup, faNum, currencyLabel } from '../lib/format';
 
 const s=StyleSheet.create({
- page:{flex:1},content:{padding:16,paddingBottom:110},
- title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
+ page:{flex:1},content:{padding:18,paddingTop:17,paddingBottom:120},
+ title:{fontSize:23,lineHeight:36,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:16},
  grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'},
- card:{width:'48%',borderWidth:1,borderRadius:21,padding:16,marginBottom:13,elevation:2,shadowColor:'#8A735E',shadowOpacity:0.06,shadowRadius:10,shadowOffset:{width:0,height:4}},
+ card:{width:'48%',borderWidth:1,borderRadius:22,padding:16,marginBottom:13,elevation:2,shadowColor:'#27413E',shadowOpacity:0.05,shadowRadius:12,shadowOffset:{width:0,height:4}},
  label:{fontSize:11,lineHeight:20,textAlign:'right',flexShrink:1},value:{fontSize:17,lineHeight:28,textAlign:'right',fontFamily:'IRANYekanX-Bold',marginTop:8,flexShrink:1},
- section:{borderWidth:1,borderRadius:22,padding:17,marginTop:6,marginBottom:13,elevation:2,shadowColor:'#8A735E',shadowOpacity:0.05,shadowRadius:9,shadowOffset:{width:0,height:3}},
+ section:{borderWidth:1,borderRadius:23,padding:18,marginTop:6,marginBottom:13,elevation:2,shadowColor:'#27413E',shadowOpacity:0.04,shadowRadius:10,shadowOffset:{width:0,height:3}},
  day:{flexDirection:'row-reverse',alignItems:'center',marginTop:13},
  barBg:{height:8,borderRadius:5,flex:1,marginHorizontal:10,overflow:'hidden'},
  bar:{height:8,borderRadius:5},
