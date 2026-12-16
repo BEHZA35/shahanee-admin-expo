@@ -1,3 +1,4 @@
+import ScreenHeader from '../components/ScreenHeader';
 import React,{useCallback,useEffect,useState} from 'react';
 import {ActivityIndicator,Alert,Linking,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
@@ -73,8 +74,7 @@ export default function CustomersScreen(){
   </View>):<Text style={{color:t.muted,textAlign:'center',marginTop:16}}>برای این مشتری سفارشی ثبت نشده است.</Text>}
  </ScrollView></View>;
  return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content}>
-  <Text style={[s.title,{color:t.text}]}>مدیریت مشتریان</Text>
-  <Text style={[s.sub,{color:t.muted}]}>جست‌وجو، پرونده مشتری و سوابق خرید</Text>
+  <ScreenHeader title="مدیریت مشتریان" subtitle="پرونده خریداران، اطلاعات تماس و سوابق خرید" icon="people-outline" />
   <View style={s.searchRow}><TextInput value={search} onChangeText={setSearch} onSubmitEditing={()=>{setApplied(search.trim());setPage(1);}} returnKeyType="search" placeholder="نام، ایمیل یا نام کاربری..." placeholderTextColor={t.muted} style={[s.field,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/><Pressable onPress={()=>{setApplied(search.trim());setPage(1);}} style={{width:46,borderRadius:12,backgroundColor:t.teal,alignItems:'center',justifyContent:'center'}}><Ionicons name="search" size={19} color="#fff"/></Pressable></View>
   {loading?<ActivityIndicator color={t.teal} style={{marginTop:30}}/>:items.length?items.map(u=><Pressable key={u.id} onPress={()=>openCustomer(u)} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <View style={s.row}><View style={{flex:1}}><Text style={[s.name,{color:t.text}]}>{fullName(u)}</Text><Text style={[s.meta,{color:t.muted}]}>{u.email||'ایمیل ثبت نشده'} · {u.billing?.phone||'تلفن ثبت نشده'}</Text></View><Ionicons name="chevron-back" size={18} color={t.teal}/></View>
