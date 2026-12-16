@@ -39,7 +39,7 @@ function Tabs() {
           height: 70, paddingTop: 9, paddingBottom: 8,
           borderRadius: 23, backgroundColor: t.tabBar,
           borderTopWidth: 0, borderWidth: 1, borderColor: t.border,
-          flexDirection: 'row-reverse',
+          flexDirection: 'row',
           elevation: 13, shadowColor: '#344C48', shadowOpacity: 0.11,
           shadowRadius: 17, shadowOffset: { width: 0, height: 6 },
           direction: 'ltr',
@@ -60,12 +60,12 @@ function Tabs() {
         },
       })}
     >
-      <Tab.Screen name="home" component={DashboardScreen} options={{ tabBarLabel: 'خانه' }} />
-      <Tab.Screen name="reports" component={ReportsScreen} options={{ tabBarLabel: 'گزارش‌ها' }} />
-      <Tab.Screen name="orders" component={OrdersScreen} options={{ tabBarLabel: 'سفارش‌ها' }} />
-      <Tab.Screen name="customers" component={CustomersScreen} options={{ tabBarLabel: 'مشتریان' }} />
-      <Tab.Screen name="settings" component={SettingsScreen} options={{ tabBarLabel: 'تنظیمات' }} />
       <Tab.Screen name="catalog" component={CatalogScreen} options={{ tabBarLabel: 'کالاها' }} />
+      <Tab.Screen name="settings" component={SettingsScreen} options={{ tabBarLabel: 'تنظیمات' }} />
+      <Tab.Screen name="customers" component={CustomersScreen} options={{ tabBarLabel: 'مشتریان' }} />
+      <Tab.Screen name="orders" component={OrdersScreen} options={{ tabBarLabel: 'سفارش‌ها' }} />
+      <Tab.Screen name="reports" component={ReportsScreen} options={{ tabBarLabel: 'گزارش‌ها' }} />
+      <Tab.Screen name="home" component={DashboardScreen} options={{ tabBarLabel: 'خانه' }} />
       <Tab.Screen name="more" component={MoreScreen} options={{ tabBarButton: () => null }} />
     </Tab.Navigator>
   );
