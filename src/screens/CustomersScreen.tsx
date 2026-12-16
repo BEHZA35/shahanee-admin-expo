@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useState} from 'react';
 import {ActivityIndicator,Alert,Linking,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {useTheme} from '../theme';
-import {fetchCustomers,fetchCustomerOrders,WcCustomer} from '../lib/api';
+import {fetchCustomers,fetchCustomerOrders,WcCustomer,WcOrderFull} from '../lib/api';
 import {faDate,faGroup,faNum} from '../lib/format';
 
 const s=StyleSheet.create({
