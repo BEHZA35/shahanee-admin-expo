@@ -25,7 +25,11 @@
       "expo-notifications"
     ],
     "android": {
-      "package": "ir.shahanee.admin"
+      "package": "ir.shahanee.admin",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/logo.png",
+        "backgroundColor": "#F0FAF9"
+      }
     },
     "ios": {
       "bundleIdentifier": "ir.shahanee.admin",
