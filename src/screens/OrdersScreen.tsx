@@ -1,3 +1,4 @@
+import ScreenHeader from '../components/ScreenHeader';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -98,8 +99,7 @@ export default function OrdersScreen(){
  const details=(o:WcOrderFull)=>Alert.alert('جزئیات سفارش #'+o.id,
   `مشتری: ${o.billing?.first_name||''} ${o.billing?.last_name||''}\nتلفن: ${o.billing?.phone||'—'}\nایمیل: ${o.billing?.email||'—'}\n\nنشانی صورتحساب:\n${address(o.billing)}\n\nنشانی ارسال:\n${address(o.shipping||o.billing)}\n\nروش پرداخت: ${o.payment_method_title||'—'}\nروش ارسال: ${o.shipping_lines?.map(x=>x.method_title).filter(Boolean).join('، ')||'—'}\nهزینه ارسال: ${faGroup((o.shipping_lines||[]).reduce((n,x)=>n+Number(x.total||0),0))}\nتاریخ: ${faDate(o.date_created)}\n\nاقلام:\n${(o.line_items||[]).map(x=>`${x.name} × ${x.quantity} — ${faGroup(Number(x.total))}`).join('\n')||'بدون قلم'}`);
  return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content}>
-  <Text style={[s.title,{color:t.text}]}>مدیریت سفارش‌ها</Text>
-  <Text style={[s.sub,{color:t.muted}]}>جست‌وجو، مشاهده جزئیات و به‌روزرسانی مستقیم سفارش‌های ووکامرس</Text>
+  <ScreenHeader title="مدیریت سفارش‌ها" subtitle="پیگیری، وضعیت پرداخت، مرسوله و جزئیات سفارش‌ها" icon="receipt-outline" />
   <View style={s.searchRow}>
    <TextInput value={search} onChangeText={setSearch} onSubmitEditing={applySearch} returnKeyType="search" placeholder="شماره سفارش یا عبارت جست‌وجو..." placeholderTextColor={t.muted} style={[s.search,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/>
    <Pressable onPress={applySearch} style={{backgroundColor:t.teal,borderRadius:12,width:46,alignItems:'center',justifyContent:'center'}}><Ionicons name="search" size={19} color="#fff"/></Pressable>
