@@ -10,10 +10,10 @@ import { useAuth } from '../auth';
 import { createShopManager, deleteShopManager, updateShopManager, updateCurrentProfile, fetchDashboard, fetchStaff, WpStaff } from '../lib/api';
 
 const s=StyleSheet.create({
- page:{flex:1},content:{padding:18,paddingBottom:110},
- title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
+ page:{flex:1},content:{padding:18,paddingTop:17,paddingBottom:120},
+ title:{fontSize:23,lineHeight:36,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:18},
- card:{borderWidth:1,borderRadius:21,padding:17,marginBottom:13,elevation:2,shadowColor:'#8A735E',shadowOpacity:0.05,shadowRadius:10,shadowOffset:{width:0,height:4}},
+ card:{borderWidth:1,borderRadius:23,padding:18,marginBottom:13,elevation:2,shadowColor:'#27413E',shadowOpacity:0.045,shadowRadius:12,shadowOffset:{width:0,height:4}},
  row:{flexDirection:'row-reverse',alignItems:'center',gap:12},
  label:{fontSize:13,lineHeight:24,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  desc:{fontSize:11,textAlign:'right',marginTop:4,lineHeight:22,flexShrink:1},
