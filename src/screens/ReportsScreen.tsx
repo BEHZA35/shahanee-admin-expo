@@ -1,3 +1,4 @@
+import ScreenHeader from '../components/ScreenHeader';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -90,8 +91,7 @@ export default function ReportsScreen(){
   finally{setExporting(false);}
  };
  return <View style={[s.page,{backgroundColor:t.bg}]}><ScrollView contentContainerStyle={s.content} refreshControl={undefined}>
-  <Text style={[s.title,{color:t.text}]}>گزارش‌های فروش</Text>
-  <Text style={[s.sub,{color:t.muted}]}>تحلیل داده‌های واقعی دریافتی از REST API ووکامرس</Text>
+  <ScreenHeader title="گزارش‌های فروش" subtitle="تحلیل عملکرد فروشگاه بر پایه داده‌های ووکامرس" icon="analytics-outline" />
   <Pressable onPress={exportCsv} disabled={!data||exporting} style={[s.button,{backgroundColor:t.teal,opacity:!data||exporting?0.6:1}]}>
    {exporting?<ActivityIndicator color="#fff"/>:<Ionicons name="download-outline" size={18} color="#fff"/>}
    <Text style={{color:'#fff',fontFamily:'IRANYekanX-Bold',fontSize:12}}>خروجی اکسل‌خوان CSV گزارش‌ها</Text>
