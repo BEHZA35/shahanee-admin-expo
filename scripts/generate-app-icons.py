@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate platform-ready Shahane launcher artwork from the existing brand logo.
+"""Generate platform-ready launcher icons from the complete Shahane wordmark.
 
-Only the emblem is used; the Persian/Latin wordmark is intentionally excluded.
-The source logo and all application screens remain unchanged.
+The complete supplied logo is preserved: crown/face emblem, Persian wordmark,
+Latin wordmark and bottom waves. Only transparent outer margins are trimmed.
 """
 from pathlib import Path
 from PIL import Image
@@ -18,32 +18,22 @@ def main():
         raise SystemExit(f"Missing source logo: {SOURCE}")
 
     logo = Image.open(SOURCE).convert("RGBA")
-    w, h = logo.size
-
-    # The original Shahane mark sits in the upper portion of logo.png.
-    # This square crop keeps the crown/face emblem and excludes the wordmark.
-    side = int(min(w * 0.60, h * 0.60))
-    cx = w / 2
-    top = int(h * 0.02)
-    crop_box = (
-        int(cx - side / 2),
-        top,
-        int(cx + side / 2),
-        top + side,
-    )
-    emblem = logo.crop(crop_box)
+    bounds = logo.getbbox()
+    if bounds:
+        logo = logo.crop(bounds)
 
     # iOS / legacy launcher icon: full square canvas, no pre-rounded corners.
+    # Fit the entire logo (including both wordmarks and waves) without cropping.
     canvas = Image.new("RGBA", (1024, 1024), "#FFFFFF")
-    art = emblem.copy()
-    art.thumbnail((920, 920), Image.Resampling.LANCZOS)
+    art = logo.copy()
+    art.thumbnail((900, 970), Image.Resampling.LANCZOS)
     canvas.alpha_composite(art, ((1024 - art.width) // 2, (1024 - art.height) // 2))
     canvas.convert("RGB").save(APP_ICON, format="PNG", optimize=True)
 
-    # Android adaptive foreground: transparent artwork inside the safe zone.
+    # Android adaptive foreground: preserve the complete logo within the safe zone.
     foreground = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
-    art = emblem.copy()
-    art.thumbnail((326, 326), Image.Resampling.LANCZOS)
+    art = logo.copy()
+    art.thumbnail((286, 308), Image.Resampling.LANCZOS)
     foreground.alpha_composite(art, ((432 - art.width) // 2, (432 - art.height) // 2))
     foreground.save(ANDROID_FOREGROUND, format="PNG", optimize=True)
 
