@@ -79,12 +79,14 @@ async function request<T>(path: string, query: Record<string, string | number> =
     },
   });
   if (!res.ok) {
-    let code = '';
+    let detail = '';
     try {
       const body = await res.json();
-      code = body?.code ? ` (${body.code})` : '';
+      const code = body?.code ? ` (${body.code})` : '';
+      const message = typeof body?.message === 'string' ? body.message : '';
+      detail = `${code}${message ? `: ${message}` : ''}`;
     } catch {}
-    throw new Error(`HTTP ${res.status}${code}`);
+    throw new Error(`HTTP ${res.status}${detail}`);
   }
 
   return {
@@ -309,7 +311,7 @@ export async function fetchProducts(
   return request<WcProduct[]>('/wc/v3/products', {
     per_page: 30,
     page,
-    orderby: 'registered_date',
+    orderby: 'date',
     order: 'desc',
     ...(search ? { search } : {}),
     ...(filters.status ? { status: filters.status === 'all' ? 'any' : filters.status } : {}),
@@ -405,7 +407,7 @@ export type WcCustomer = {
   shipping?: WcCustomerAddress;
 };
 export async function fetchCustomers(page = 1, search = '') {
-  return request<WcCustomer[]>('/wc/v3/customers', { per_page: 30, page, orderby: 'date', order: 'desc', ...(search ? { search } : {}) });
+  return request<WcCustomer[]>('/wc/v3/customers', { per_page: 30, page, orderby: 'registered_date', order: 'desc', ...(search ? { search } : {}) });
 }
 export async function fetchCustomerOrders(customerId: number) {
   return request<WcOrderFull[]>('/wc/v3/orders', {
