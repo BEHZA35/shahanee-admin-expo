@@ -8,6 +8,7 @@ import { useTheme } from '../theme';
 import { fetchProducts, fetchCategories, saveProduct, saveCategory, saveProductVariations, fetchProductVariations, uploadProductImage, WcProduct, WcCategory } from '../lib/api';
 
 type Mode = 'products' | 'categories';
+const plainProductText = (value = '') => value.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&#8217;|&#39;/gi, '’').replace(/&quot;/gi, '"').replace(/\\s+/g, ' ').trim();
 const normalizeDigits = (value: string) => value.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/٬/g, '').replace(/٫/g, '.');
 
 const styles = StyleSheet.create({
@@ -20,8 +21,8 @@ const styles = StyleSheet.create({
   search: { borderWidth: 1, borderRadius: 17, paddingHorizontal: 15, paddingVertical: 12, minHeight: 48, textAlign: 'right', textAlignVertical: 'center', includeFontPadding: false, marginBottom: 13, fontFamily: 'IRANYekanX' },
   action: { borderRadius: 14, paddingVertical: 13, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, marginBottom: 14 },
   row: { borderWidth: 1, borderRadius: 22, padding: 16, marginBottom: 12, flexDirection: 'row-reverse', alignItems: 'center', elevation: 2, shadowColor: '#27413E', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
-  rowTitle: { fontSize: 14, lineHeight: 25, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', flexShrink: 1 },
-  rowMeta: { fontSize: 11, lineHeight: 21, textAlign: 'right', marginTop: 4, flexShrink: 1 },
+  rowTitle: { fontSize: 14, lineHeight: 26, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', flexShrink: 1, flexWrap: 'wrap', includeFontPadding: false },
+  rowMeta: { fontSize: 11, lineHeight: 22, textAlign: 'right', marginTop: 5, flexShrink: 1, flexWrap: 'wrap', includeFontPadding: false },
   fieldLabel: { fontSize: 12, lineHeight: 21, textAlign: 'right', marginBottom: 6, marginTop: 10, flexShrink: 1 },
   field: { borderWidth: 1, borderRadius: 12, padding: 12, textAlign: 'right', textAlignVertical: 'center', includeFontPadding: false, fontFamily: 'IRANYekanX', minHeight: 48 },
   formCard: { borderWidth: 1, borderRadius: 24, padding: 18, marginTop: 4, elevation: 2, shadowColor: '#27413E', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
@@ -347,6 +348,7 @@ export default function CatalogScreen() {
                 {p.images?.[0]?.src ? <Image source={{ uri: p.images[0].src }} style={{ width: 54, height: 54, borderRadius: 12, marginLeft: 12 }} /> : <View style={{ width: 54, height: 54, borderRadius: 12, backgroundColor: t.bg, marginLeft: 12, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="image-outline" size={20} color={t.muted} /></View>}
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.rowTitle, { color: t.text }]}>{p.name}</Text>
+                  {!!(p.short_description || p.description) && <Text style={[styles.rowMeta, { color: t.muted }]}>{plainProductText(p.short_description || p.description || '')}</Text>}
                   <Text style={[styles.rowMeta, { color: t.muted }]}>{p.price ? `${p.price} تومان` : 'بدون قیمت'} · SKU: {p.sku || '—'} · {p.status === 'publish' ? 'منتشرشده' : 'پیش‌نویس'} · {p.stock_status === 'instock' ? 'موجود' : 'ناموجود'}</Text>
                 </View>
                 <Ionicons name="create-outline" size={20} color={t.teal} />
