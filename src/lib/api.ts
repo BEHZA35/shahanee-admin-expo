@@ -309,7 +309,7 @@ export async function fetchProducts(
   return request<WcProduct[]>('/wc/v3/products', {
     per_page: 30,
     page,
-    orderby: 'registered_date',
+    orderby: 'date',
     order: 'desc',
     ...(search ? { search } : {}),
     ...(filters.status ? { status: filters.status === 'all' ? 'any' : filters.status } : {}),
