@@ -43,6 +43,7 @@ function loginErrorMessage(message: string) {
 
 export default function LoginScreen() {
   const t = useTheme();
+  const loginBanner = t.bg === '#172326' ? require('../../assets/banner-dark.png') : require('../../assets/banner-light.png');
   const s = useMemo(() => makeStyles(t), [t]);
   const { signIn, connectionIssue } = useAuth();
   const [site, setSite] = useState('https://shahanee.com');
@@ -69,7 +70,7 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ImageBackground source={require('../../assets/shahanee-login-splash-final.jpg')} resizeMode="cover" style={s.backdrop} blurRadius={7}>
+      <ImageBackground source={loginBanner} resizeMode="cover" style={s.backdrop} blurRadius={7}>
         <View pointerEvents="none" style={s.shade} />
         <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
           <View style={s.topLine}>
