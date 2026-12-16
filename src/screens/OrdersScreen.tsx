@@ -10,7 +10,7 @@ const s=StyleSheet.create({
  title:{fontSize:22,lineHeight:34,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  sub:{fontSize:12,textAlign:'right',marginTop:4,marginBottom:16},
  filters:{flexDirection:'row-reverse',flexWrap:'wrap',gap:7,marginBottom:14,justifyContent:'flex-start'},
- filter:{paddingVertical:10,paddingHorizontal:14,borderRadius:15,borderWidth:1},
+ filter:{paddingVertical:10,paddingHorizontal:9,borderRadius:15,borderWidth:1,flexGrow:1,flexBasis:'21%',minWidth:76,minHeight:44,alignItems:'center',justifyContent:'center'},
  searchRow:{flexDirection:'row-reverse',gap:8,marginBottom:13},
  search:{flex:1,borderWidth:1,borderRadius:16,paddingHorizontal:14,paddingVertical:12,textAlign:'right',fontFamily:'IRANYekanX',fontSize:12},
  card:{borderWidth:1,borderRadius:21,padding:16,marginBottom:12,elevation:2,shadowColor:'#8A735E',shadowOpacity:0.06,shadowRadius:10,shadowOffset:{width:0,height:4}},
@@ -18,7 +18,7 @@ const s=StyleSheet.create({
  name:{fontSize:14,lineHeight:25,textAlign:'right',fontFamily:'IRANYekanX-Bold',flexShrink:1},
  meta:{fontSize:11,lineHeight:21,textAlign:'right',marginTop:5,flexShrink:1},
  actions:{flexDirection:'row-reverse',flexWrap:'wrap',gap:7,marginTop:12},
- action:{paddingVertical:8,paddingHorizontal:10,borderRadius:10},
+ action:{paddingVertical:9,paddingHorizontal:7,borderRadius:10,flexGrow:1,flexBasis:'30%',minWidth:96,minHeight:42,alignItems:'center',justifyContent:'center'},
  pager:{flexDirection:'row-reverse',justifyContent:'space-between',alignItems:'center',paddingVertical:14}
 });
 const filters=[{id:'',label:'همه'},{id:'pending',label:'پرداخت‌نشده'},{id:'processing',label:'در حال انجام'},{id:'on-hold',label:'در انتظار'},{id:'completed',label:'تکمیل‌شده'},{id:'cancelled',label:'لغوشده'},{id:'refunded',label:'مستردشده'},{id:'failed',label:'ناموفق'}];
@@ -104,7 +104,7 @@ export default function OrdersScreen(){
    <TextInput value={search} onChangeText={setSearch} onSubmitEditing={applySearch} returnKeyType="search" placeholder="شماره سفارش یا عبارت جست‌وجو..." placeholderTextColor={t.muted} style={[s.search,{backgroundColor:t.card,borderColor:t.border,color:t.text}]}/>
    <Pressable onPress={applySearch} style={{backgroundColor:t.teal,borderRadius:12,width:46,alignItems:'center',justifyContent:'center'}}><Ionicons name="search" size={19} color="#fff"/></Pressable>
   </View>
-  <View style={s.filters}>{filters.map(f=><Pressable key={f.id} onPress={()=>selectFilter(f.id)} style={[s.filter,{borderColor:t.border,backgroundColor:filter===f.id?t.teal:t.card}]}><Text style={{color:filter===f.id?'#fff':t.text,fontSize:10}}>{f.label}</Text></Pressable>)}</View>
+  <View style={s.filters}>{filters.map(f=><Pressable key={f.id} onPress={()=>selectFilter(f.id)} style={[s.filter,{borderColor:t.border,backgroundColor:filter===f.id?t.teal:t.card}]}><Text style={{color:filter===f.id?'#fff':t.text,fontSize:11,textAlign:'center',lineHeight:18,flexShrink:1,flexWrap:'wrap',includeFontPadding:false}}>{f.label}</Text></Pressable>)}</View>
   {loading?<ActivityIndicator color={t.teal} style={{marginTop:30}}/>:items.length?items.map(o=><View key={o.id} style={[s.card,{backgroundColor:t.card,borderColor:t.border}]}>
    <Pressable onPress={()=>details(o)}>
     <View style={s.row}><View style={{flex:1}}><Text style={[s.name,{color:t.text}]}>سفارش #{faNum(o.id)}</Text><Text style={[s.meta,{color:t.muted}]}>{o.billing?.first_name||''} {o.billing?.last_name||''} · {faDate(o.date_created)}</Text></View><Text style={{color:t.teal,fontFamily:'IRANYekanX-Bold'}}>{faGroup(Number(o.total))} {currencyLabel(o.currency)}</Text></View>
