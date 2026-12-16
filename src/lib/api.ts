@@ -307,19 +307,29 @@ export async function fetchProducts(
   search = '',
   filters: { status?: 'all' | 'publish' | 'draft'; stockStatus?: 'all' | 'instock' | 'outofstock' } = {},
 ) {
-  return request<WcProduct[]>('/wc/v3/products', {
-    per_page: 30,
-    page,
-    orderby: 'date',
-    order: 'desc',
-    ...(search ? { search } : {}),
+  const baseQuery = { per_page: 20, page, ...(search ? { search } : {}) };
+  const query = {
+    ...baseQuery,
     ...(filters.status && filters.status !== 'all' ? { status: filters.status } : {}),
     ...(filters.stockStatus && filters.stockStatus !== 'all' ? { stock_status: filters.stockStatus } : {}),
-  });
+  };
+  try {
+    return await request<WcProduct[]>('/wc/v3/products', query);
+  } catch (error) {
+    // Older WooCommerce/security configurations may reject optional filter parameters.
+    if (!(error instanceof Error) || !error.message.startsWith('HTTP 400')) throw error;
+    if (filters.status && filters.status !== 'all' || filters.stockStatus && filters.stockStatus !== 'all') throw error;
+    return request<WcProduct[]>('/wc/v3/products', baseQuery);
+  }
 }
 
 export async function fetchCategories(page = 1) {
-  return request<WcCategory[]>('/wc/v3/products/categories', { per_page: 100, page, hide_empty: false, orderby: 'name', order: 'asc' });
+  try {
+    return await request<WcCategory[]>('/wc/v3/products/categories', { per_page: 100, page, hide_empty: false });
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.startsWith('HTTP 400')) throw error;
+    return request<WcCategory[]>('/wc/v3/products/categories', { per_page: 20, page });
+  }
 }
 
 export async function saveProduct(input: {
@@ -406,11 +416,18 @@ export type WcCustomer = {
   shipping?: WcCustomerAddress;
 };
 export async function fetchCustomers(page = 1, search = '') {
-  return request<WcCustomer[]>('/wc/v3/customers', { per_page: 30, page, orderby: 'registered_date', order: 'desc', ...(search ? { search } : {}) });
+  const query = { per_page: 20, page, ...(search ? { search } : {}) };
+  try {
+    return await request<WcCustomer[]>('/wc/v3/customers', { ...query, orderby: 'registered_date', order: 'desc' });
+  } catch (error) {
+    // Retry without optional sorting for hosts that reject registered_date.
+    if (!(error instanceof Error) || !error.message.startsWith('HTTP 400')) throw error;
+    return request<WcCustomer[]>('/wc/v3/customers', query);
+  }
 }
 export async function fetchCustomerOrders(customerId: number) {
   return request<WcOrderFull[]>('/wc/v3/orders', {
-    per_page: 50, page: 1, customer: customerId, orderby: 'date', order: 'desc',
+    per_page: 50, page: 1, customer: customerId,
   });
 }
 
