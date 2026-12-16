@@ -45,7 +45,7 @@ const stylesFor = (t: Palette) => StyleSheet.create({
   quickIcon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginBottom: 7 },
   quickLabel: { color: t.text, fontSize: 10, textAlign: 'center', fontFamily: 'IRANYekanX-Bold' },
   row: { flexDirection: 'row-reverse', alignItems: 'center', paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: t.border },
-  rowName: { flex: 1, color: t.text, fontSize: 10, textAlign: 'right' },
+  rowName: { flex: 1, minWidth: 0, flexShrink: 1, flexWrap: 'wrap', lineHeight: 18, color: t.text, fontSize: 10, textAlign: 'right' },
   rowMeta: { color: t.muted, fontSize: 9, marginStart: 10 },
   empty: { color: t.muted, fontSize: 10, textAlign: 'center', paddingVertical: 18 },
   error: { color: '#C6534A', textAlign: 'center', fontSize: 10, marginBottom: 12 },
@@ -249,7 +249,7 @@ export default function DashboardScreen() {
         {!data ? <ActivityIndicator color={t.teal} /> : data.lowStockProducts.length ? data.lowStockProducts.slice(0, 5).map(product => (
           <Pressable key={product.id} style={s.row} onPress={() => navigation.navigate('more')}>
             <Text style={{ color: t.orange, fontSize: 10, marginEnd: 10 }}>{faNum(product.stock_quantity)} عدد</Text>
-            <Text style={s.rowName} numberOfLines={1}>{product.name}</Text>
+            <Text style={s.rowName}>{product.name}</Text>
           </Pressable>
         )) : <Text style={s.empty}>محصولی با موجودی کم ثبت نشده است.</Text>}
       </View>
@@ -259,7 +259,7 @@ export default function DashboardScreen() {
         {!data ? <ActivityIndicator color={t.teal} /> : data.topProducts.length ? data.topProducts.slice(0, 5).map((product, index) => (
           <View key={product.id} style={s.row}>
             <Text style={{ color: t.teal, fontSize: 10, fontFamily: 'IRANYekanX-Bold', marginEnd: 10 }}>{faNum(index + 1)}</Text>
-            <Text style={s.rowName} numberOfLines={1}>{product.name}</Text>
+            <Text style={s.rowName}>{product.name}</Text>
             <Text style={s.rowMeta}>{faNum(product.quantity)} عدد</Text>
           </View>
         )) : <Text style={s.empty}>داده‌ای برای نمایش وجود ندارد.</Text>}
