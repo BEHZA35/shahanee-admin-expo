@@ -24,7 +24,7 @@ export default function AppLockScreen() {
         <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="رمز عبور اپلیکیشن" placeholderTextColor={t.muted} style={[styles.input,{backgroundColor:t.bg,borderColor:t.border,color:t.text}]}/>
         {connectionIssue&&<Text style={styles.error}>قفل اپ درست است؛ اما اتصال وردپرس برقرار نشد. اطلاعات REST API یا دسترسی افزونه امنیتی سایت را بررسی کنید.</Text>}{!!error&&<Text style={styles.error}>{error}</Text>}
         <Pressable disabled={busy} onPress={()=>run(()=>unlockLocal(username,password))} style={[styles.button,{backgroundColor:t.orange,opacity: busy ? 0.7 : 1}]}>{busy?<ActivityIndicator color="#fff"/>:<><Ionicons name="lock-open-outline" size={18} color="#fff"/><Text style={styles.buttonText}>ورود با رمز شخصی</Text></>}</Pressable>
-        {biometricEnabled&&<Pressable disabled={busy} onPress={()=>run(unlockBiometric)} style={[styles.button,{backgroundColor:t.teal,opacity:busy?.7:1}]}>{busy?<ActivityIndicator color="#fff"/>:<><Ionicons name="finger-print" size={21} color="#fff"/><Text style={styles.buttonText}>ورود با اثر انگشت</Text></>}</Pressable>}
+        {biometricEnabled&&<Pressable disabled={busy} onPress={()=>run(unlockBiometric)} style={[styles.button,{backgroundColor:t.teal,opacity: busy ? 0.7 : 1}]}>{busy?<ActivityIndicator color="#fff"/>:<><Ionicons name="finger-print" size={21} color="#fff"/><Text style={styles.buttonText}>ورود با اثر انگشت</Text></>}</Pressable>}
       </View>
       <Text style={styles.footer}>SHAHANEE  •  مدیریت هوشمند فروشگاه</Text>
     </ScrollView>
