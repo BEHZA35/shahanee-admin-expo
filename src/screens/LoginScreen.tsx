@@ -1,43 +1,67 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, TextInput, Pressable, Image, ActivityIndicator, StyleSheet } from 'react-native';
+import {
+  View, Text, TextInput, Pressable, Image, ActivityIndicator,
+  StyleSheet, KeyboardAvoidingView, Platform, ScrollView,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme, Palette } from '../theme';
 import { useAuth } from '../auth';
 
-const makeStyles = (t: Palette) =>
-  StyleSheet.create({
-    screen: { flex: 1, padding: 24, justifyContent: 'center', backgroundColor: t.bg },
-    logo: { width: 220, height: 190, alignSelf: 'center', marginBottom: 8 },
-    title: { fontSize: 18, color: t.text, textAlign: 'center', marginBottom: 20, fontFamily: 'IRANYekanX-Bold' },
-    input: {
-      backgroundColor: t.card,
-      borderWidth: 1,
-      borderColor: t.border,
-      borderRadius: 14,
-      padding: 14,
-      marginBottom: 12,
-      color: t.text,
-      textAlign: 'right',
-    },
-    error: { color: '#E53935', textAlign: 'center', marginBottom: 8 },
-    button: { backgroundColor: t.orange, borderRadius: 14, padding: 15, alignItems: 'center', marginTop: 6 },
-    buttonText: { color: '#fff', fontSize: 16, fontFamily: 'IRANYekanX-Bold' },
-    hint: { color: t.muted, fontSize: 12, textAlign: 'center', marginTop: 18, lineHeight: 20 },
-  });
+const makeStyles = (t: Palette) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: t.bg },
+  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28 },
+  hero: { alignItems: 'center', marginBottom: 26 },
+  logoWrap: {
+    width: 126, height: 126, borderRadius: 38, backgroundColor: '#FFFFFF',
+    alignItems: 'center', justifyContent: 'center', marginBottom: 18,
+    borderWidth: 1, borderColor: t.border, elevation: 7,
+    shadowColor: '#536D69', shadowOpacity: 0.10, shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+  },
+  logo: { width: 104, height: 104 },
+  eyebrow: { color: t.teal, fontSize: 11, letterSpacing: 2, fontFamily: 'IRANYekanX-Bold', marginBottom: 8 },
+  title: { color: t.text, fontSize: 22, textAlign: 'center', fontFamily: 'IRANYekanX-Bold' },
+  subtitle: { color: t.muted, fontSize: 12, textAlign: 'center', marginTop: 8, lineHeight: 21 },
+  panel: {
+    backgroundColor: t.card, borderRadius: 26, padding: 20,
+    borderWidth: 1, borderColor: t.border, elevation: 4,
+    shadowColor: '#526B67', shadowOpacity: 0.07, shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+  },
+  panelTitle: { color: t.text, fontSize: 15, textAlign: 'right', fontFamily: 'IRANYekanX-Bold', marginBottom: 18 },
+  label: { color: t.muted, fontSize: 11, textAlign: 'right', marginBottom: 7, fontFamily: 'IRANYekanX-Bold' },
+  field: {
+    minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: t.border,
+    backgroundColor: t.bg, color: t.text, paddingHorizontal: 14,
+    textAlign: 'right', fontSize: 13, marginBottom: 15,
+  },
+  button: {
+    minHeight: 54, borderRadius: 16, backgroundColor: t.teal,
+    alignItems: 'center', justifyContent: 'center', marginTop: 5,
+    flexDirection: 'row', gap: 9, elevation: 3,
+    shadowColor: t.teal, shadowOpacity: 0.22, shadowRadius: 9,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  buttonText: { color: '#FFFFFF', fontSize: 15, fontFamily: 'IRANYekanX-Bold' },
+  error: { color: '#C6534A', textAlign: 'center', fontSize: 11, lineHeight: 20, marginBottom: 12 },
+  hint: { color: t.muted, fontSize: 10, textAlign: 'center', lineHeight: 19, marginTop: 18 },
+  footer: { color: t.muted, fontSize: 10, textAlign: 'center', marginTop: 24 },
+  divider: { height: 1, backgroundColor: t.border, marginVertical: 16 },
+});
 
 function loginErrorMessage(message: string) {
   if (message === 'no_access') return 'این حساب دسترسی مدیر کل یا مدیر فروشگاه ندارد.';
-  if (message.includes('HTTP 401')) return 'وردپرس نام کاربری یا رمز برنامه را نپذیرفت. نام کاربری باید نام ورود وردپرس باشد، نه نام نمایشی.';
-  if (message.includes('HTTP 403')) return 'وردپرس دسترسی این حساب به REST API را رد کرد. نقش کاربر یا افزونه امنیتی سایت را بررسی کنید.';
-  if (message.includes('HTTP 404')) return 'مسیر REST API پیدا نشد. آدرس سایت یا فعال‌بودن REST API را بررسی کنید.';
-  if (message.includes('Network request failed')) return 'ارتباط با سایت برقرار نشد. اینترنت و آدرس سایت را بررسی کنید.';
-  return 'ورود انجام نشد. لطفاً اطلاعات ورود و دسترسی REST API سایت را بررسی کنید.';
+  if (message.includes('HTTP 401')) return 'نام کاربری یا رمز برنامه وردپرس صحیح نیست.';
+  if (message.includes('HTTP 403')) return 'وردپرس دسترسی این حساب به REST API را رد کرد.';
+  if (message.includes('HTTP 404')) return 'مسیر REST API پیدا نشد؛ آدرس سایت را بررسی کنید.';
+  if (message.includes('Network request failed')) return 'ارتباط با سایت برقرار نشد. اینترنت را بررسی کنید.';
+  return 'ورود انجام نشد. اطلاعات ورود و دسترسی سایت را بررسی کنید.';
 }
 
 export default function LoginScreen() {
   const t = useTheme();
   const s = useMemo(() => makeStyles(t), [t]);
   const { signIn, connectionIssue } = useAuth();
-
   const [site, setSite] = useState('https://shahanee.com');
   const [username, setUsername] = useState('');
   const [appPassword, setAppPassword] = useState('');
@@ -48,11 +72,7 @@ export default function LoginScreen() {
     setBusy(true);
     setError(null);
     try {
-      await signIn({
-        siteUrl: site.trim(),
-        username: username.trim(),
-        appPassword: appPassword.trim(),
-      });
+      await signIn({ siteUrl: site.trim(), username: username.trim(), appPassword: appPassword.trim() });
     } catch (e: any) {
       setError(loginErrorMessage(String(e?.message ?? '')));
     } finally {
@@ -61,18 +81,35 @@ export default function LoginScreen() {
   };
 
   return (
-    <View style={s.screen}>
-      <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" />
-      <Text style={s.title}>ورود به پنل مدیریت</Text>
-      <TextInput style={s.input} value={site} onChangeText={setSite} autoCapitalize="none" keyboardType="url" placeholder="آدرس سایت" placeholderTextColor={t.muted} />
-      <TextInput style={s.input} value={username} onChangeText={setUsername} autoCapitalize="none" placeholder="نام کاربری وردپرس" placeholderTextColor={t.muted} />
-      <TextInput style={s.input} value={appPassword} onChangeText={setAppPassword} secureTextEntry autoCapitalize="none" placeholder="رمز برنامه" placeholderTextColor={t.muted} />
-      {connectionIssue && <Text style={s.error}>قفل شخصی اپ پذیرفته شد، اما اتصال ذخیره‌شده به وردپرس برقرار نشد. نام کاربری وردپرس و Application Password را دوباره بررسی کنید.</Text>}
-      {!!error && <Text style={s.error}>{error}</Text>}
-      <Pressable style={s.button} onPress={submit} disabled={busy}>
-        {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.buttonText}>ورود</Text>}
-      </Pressable>
-      <Text style={s.hint}>رمز برنامه را در وردپرس بسازید: کاربران ← پروفایل ← رمزهای برنامه (Application Passwords)</Text>
-    </View>
+    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
+        <View style={s.hero}>
+          <View style={s.logoWrap}>
+            <Image source={require('../../assets/shahanee-login-splash-final.jpg')} style={s.logo} resizeMode="contain" />
+          </View>
+          <Text style={s.eyebrow}>SHAHANEE • ADMIN</Text>
+          <Text style={s.title}>به شاهانه خوش آمدید</Text>
+          <Text style={s.subtitle}>مدیریت فروشگاه، سفارش‌ها و محصولات{ '\n' }در یک فضای آرام و یکپارچه</Text>
+        </View>
+
+        <View style={s.panel}>
+          <Text style={s.panelTitle}>ورود مدیر فروشگاه</Text>
+          <Text style={s.label}>آدرس سایت</Text>
+          <TextInput style={s.field} value={site} onChangeText={setSite} autoCapitalize="none" keyboardType="url" placeholder="https://shahanee.com" placeholderTextColor={t.muted} />
+          <Text style={s.label}>نام کاربری وردپرس</Text>
+          <TextInput style={s.field} value={username} onChangeText={setUsername} autoCapitalize="none" placeholder="نام کاربری" placeholderTextColor={t.muted} />
+          <Text style={s.label}>رمز برنامه</Text>
+          <TextInput style={s.field} value={appPassword} onChangeText={setAppPassword} secureTextEntry autoCapitalize="none" placeholder="Application Password" placeholderTextColor={t.muted} />
+          {connectionIssue && <Text style={s.error}>اتصال ذخیره‌شده به وردپرس برقرار نشد. اطلاعات ورود را دوباره بررسی کنید.</Text>}
+          {!!error && <Text style={s.error}>{error}</Text>}
+          <Pressable style={[s.button, busy && { opacity: 0.7 }]} onPress={submit} disabled={busy}>
+            {busy ? <ActivityIndicator color="#FFFFFF" /> : <><Ionicons name="lock-open-outline" size={18} color="#FFFFFF" /><Text style={s.buttonText}>ورود امن به پنل</Text></>}
+          </Pressable>
+          <View style={s.divider} />
+          <Text style={s.hint}>برای ساخت رمز برنامه: وردپرس ← کاربران ← شناسنامه ← رمزهای برنامه</Text>
+        </View>
+        <Text style={s.footer}>SHĀHANEE  ·  مدیریت هوشمند فروشگاه</Text>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
