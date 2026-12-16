@@ -296,7 +296,7 @@ export default function CatalogScreen() {
                 <Ionicons name="images-outline" size={19} color={t.teal} />
                 <Text style={{ color: t.teal, fontFamily: 'IRANYekanX-Bold' }}>انتخاب تصویر از گالری</Text>
               </Pressable>
-              <Text style={[styles.note, { color: t.muted }]}>{pickedImages.length ? `${pickedImages.length} تصویر جدید انتخاب شده؛ پس از ذخیره در رسانه وردپرس بارگذاری می‌شود.` : `تصاویر فعلی: ${editingProduct?.images?.length || 0} · تصاویر جدید به گالری فعلی اضافه می‌شوند و تصاویر قبلی حفظ خواهند شد.`}</Text>
+              <Text style={[styles.note, { color: t.muted }]}>{pickedImages.length ? `${pickedImages.length} تصویر جدید انتخاب شده؛ پس از ذخیره در رسانه وردپرس بارگذاری می‌شود.` : `تصاویر فعلی: ${editingProduct?.images?.length || 0} · در صورت انتخاب تصویر جدید، به گالری اضافه می‌شود؛ تصاویر قبلی حفظ می‌شوند.`}</Text>
               {pickedImages.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', gap: 8, marginTop: 8 }}>{pickedImages.map((img, i) => <Image key={img.assetId || img.uri || String(i)} source={{ uri: img.uri }} style={{ width: 68, height: 68, borderRadius: 12 }} />)}</ScrollView>}
               <Text style={[styles.fieldLabel, { color: t.muted }]}>وضعیت انتشار</Text>
               <View style={styles.inline}>
